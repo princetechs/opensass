@@ -1,0 +1,118 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.0].define(version: 2026_02_05_123222) do
+  create_table "containers", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.string "docker_id"
+    t.string "status", default: "created"
+    t.integer "host_port"
+    t.string "health_status", default: "unknown"
+    t.datetime "started_at"
+    t.datetime "stopped_at"
+    t.datetime "last_health_check"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["docker_id"], name: "index_containers_on_docker_id", unique: true
+    t.index ["host_port"], name: "index_containers_on_host_port", unique: true
+    t.index ["project_id"], name: "index_containers_on_project_id"
+    t.index ["status"], name: "index_containers_on_status"
+  end
+
+  create_table "llm_configs", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.string "provider", null: false
+    t.string "api_key"
+    t.string "llm_model"
+    t.boolean "is_primary", default: false
+    t.boolean "enabled", default: true
+    t.json "settings", default: {}
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "is_primary"], name: "index_llm_configs_on_project_id_and_is_primary"
+    t.index ["project_id"], name: "index_llm_configs_on_project_id"
+    t.index ["provider"], name: "index_llm_configs_on_provider"
+  end
+
+  create_table "memberships", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "tenant_id", null: false
+    t.string "role", default: "member"
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["role"], name: "index_memberships_on_role"
+    t.index ["tenant_id"], name: "index_memberships_on_tenant_id"
+    t.index ["user_id", "tenant_id"], name: "index_memberships_on_user_id_and_tenant_id", unique: true
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "projects", force: :cascade do |t|
+    t.integer "tenant_id", null: false
+    t.integer "created_by_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.string "status", default: "pending"
+    t.string "gateway_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_projects_on_created_by_id"
+    t.index ["status"], name: "index_projects_on_status"
+    t.index ["tenant_id", "name"], name: "index_projects_on_tenant_id_and_name", unique: true
+    t.index ["tenant_id"], name: "index_projects_on_tenant_id"
+  end
+
+  create_table "tenants", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "subdomain", null: false
+    t.string "plan", default: "free"
+    t.json "settings", default: {}
+    t.boolean "active", default: true
+    t.datetime "trial_ends_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_tenants_on_active"
+    t.index ["subdomain"], name: "index_tenants_on_subdomain", unique: true
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.string "reset_password_token"
+    t.datetime "reset_password_sent_at"
+    t.datetime "remember_created_at"
+    t.integer "sign_in_count", default: 0, null: false
+    t.datetime "current_sign_in_at"
+    t.datetime "last_sign_in_at"
+    t.string "current_sign_in_ip"
+    t.string "last_sign_in_ip"
+    t.string "confirmation_token"
+    t.datetime "confirmed_at"
+    t.datetime "confirmation_sent_at"
+    t.string "unconfirmed_email"
+    t.string "first_name"
+    t.string "last_name"
+    t.boolean "admin", default: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+  end
+
+  add_foreign_key "containers", "projects"
+  add_foreign_key "llm_configs", "projects"
+  add_foreign_key "memberships", "tenants"
+  add_foreign_key "memberships", "users"
+  add_foreign_key "projects", "tenants"
+  add_foreign_key "projects", "users", column: "created_by_id"
+end
