@@ -1,0 +1,31 @@
+<div class="card" style="max-width: 500px; margin: 2rem auto;">
+  <h1>Create Organization</h1>
+  <p class="text-muted" style="margin-bottom: 2rem;">Setup your workspace to get started.</p>
+
+  <%= form_with model: @tenant do |form| %>
+    <% if @tenant.errors.any? %>
+      <div id="errors" class="flash alert">
+        <ul style="list-style-position: inside;">
+          <% @tenant.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= form.label :name, "Organization Name" %>
+      <%= form.text_field :name, placeholder: "Acme Corp" %>
+    </div>
+
+    <div>
+      <%= form.label :subdomain, "Subdomain" %>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <%= form.text_field :subdomain, placeholder: "acme" %>
+        <span class="text-muted">.openclaw.com</span>
+      </div>
+    </div>
+
+    <%= form.submit "Get Started" %>
+  <% end %>
+</div>

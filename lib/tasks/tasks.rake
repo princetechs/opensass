@@ -14,7 +14,8 @@ namespace :tasks do
       next if File.basename(file) == 'README.md'
 
       task_name = File.basename(file, '.md')
-      spec_file = spec_dir.join("#{task_name}_spec.rb")
+      task_num = task_name.split('_').first
+      spec_file = spec_dir.join("task_#{task_num}_spec.rb")
 
       status = if File.exist?(spec_file)
         result = system("bundle exec rspec #{spec_file} --format progress 2>/dev/null")
@@ -39,7 +40,8 @@ namespace :tasks do
       next if File.basename(file) == 'README.md'
 
       task_name = File.basename(file, '.md')
-      spec_file = spec_dir.join("#{task_name}_spec.rb")
+      task_num = task_name.split('_').first
+      spec_file = spec_dir.join("task_#{task_num}_spec.rb")
 
       if File.exist?(spec_file)
         !system("bundle exec rspec #{spec_file} --format progress 2>/dev/null")

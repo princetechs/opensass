@@ -1,0 +1,59 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+    <div>
+      <h1><%= @project.name %></h1>
+      <p style="color: var(--text-muted);"><%= @project.description %></p>
+    </div>
+    <div class="actions" style="margin-top: 0;">
+      <%= link_to 'Edit', edit_project_path(@project), class: 'btn', style: "background: transparent; color: var(--text-main); border: 1px solid var(--border-color);" %>
+      <%= button_to 'Delete', @project, method: :delete, class: 'btn btn-danger', data: { confirm: 'Are you sure?' } %>
+    </div>
+  </div>
+
+  <% if @container %>
+    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
+      <h3>Container</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.875rem;">Status</span>
+          <div style="font-weight: 600;"><%= @container.status %></div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.875rem;">Port</span>
+          <div style="font-weight: 600;"><%= @container.host_port %></div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.875rem;">Health</span>
+          <div style="font-weight: 600;"><%= @container.health_status %></div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.875rem;">Uptime</span>
+          <div style="font-weight: 600;"><%= @container.uptime_formatted %></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <% if @container.stopped? || @container.status == 'created' %>
+          <%= button_to 'Start', start_project_container_path(@project, @container), class: 'btn' %>
+        <% end %>
+        <% if @container.running? %>
+          <%= button_to 'Stop', stop_project_container_path(@project, @container), class: 'btn', style: "background: #d97706;" %>
+          <%= button_to 'Restart', restart_project_container_path(@project, @container), class: 'btn', style: "background: var(--primary);" %>
+          <%= link_to 'Logs', project_container_path(@project, @container), class: 'btn', style: "background: transparent; color: var(--text-main); border: 1px solid var(--border-color);" %>
+        <% end %>
+      </div>
+
+      <% if @project.webchat_url %>
+        <div style="margin-top: 1rem;">
+          <a href="<%= @project.webchat_url %>" target="_blank" style="color: var(--secondary); font-weight: 600;">
+            Open WebChat →
+          </a>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem; color: var(--text-muted);">
+      Container provisioning...
+    </div>
+  <% end %>
+</div>

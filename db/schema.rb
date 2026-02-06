@@ -10,7 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_05_123222) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_05_123358) do
+  create_table "api_tokens", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "tenant_id", null: false
+    t.string "name", null: false
+    t.string "token_digest", null: false
+    t.datetime "last_used_at"
+    t.datetime "expires_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_api_tokens_on_tenant_id"
+    t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
+    t.index ["user_id", "tenant_id"], name: "index_api_tokens_on_user_id_and_tenant_id"
+    t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
+
   create_table "containers", force: :cascade do |t|
     t.integer "project_id", null: false
     t.string "docker_id"
@@ -109,6 +125,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_05_123222) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "api_tokens", "tenants"
+  add_foreign_key "api_tokens", "users"
   add_foreign_key "containers", "projects"
   add_foreign_key "llm_configs", "projects"
   add_foreign_key "memberships", "tenants"

@@ -1,0 +1,42 @@
+<h1>Edit LLM Configuration</h1>
+
+<%= form_with model: [@project, @llm_config] do |form| %>
+  <% if @llm_config.errors.any? %>
+    <div id="errors">
+      <ul>
+        <% @llm_config.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :provider %>
+    <%= form.select :provider, LlmConfig.providers %>
+  </div>
+
+  <div>
+    <%= form.label :llm_model %>
+    <%= form.text_field :llm_model %>
+  </div>
+
+  <div>
+    <%= form.label :api_key %>
+    <%= form.password_field :api_key, placeholder: "Enter new key or leave blank" %>
+  </div>
+
+  <div>
+    <%= form.label :is_primary %>
+    <%= form.check_box :is_primary %>
+  </div>
+
+  <div>
+    <%= form.label :enabled %>
+    <%= form.check_box :enabled %>
+  </div>
+
+  <%= form.submit "Update" %>
+<% end %>
+
+<%= link_to "Back", project_path(@project) %>

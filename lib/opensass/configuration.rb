@@ -19,7 +19,8 @@ module OpenSass
                   :port_range_start,
                   :port_range_end,
                   :container_memory_limit,
-                  :container_cpu_limit
+                  :container_cpu_limit,
+                  :gateway_mode
 
     def initialize
       @app_name = "OpenClawSaaS"
@@ -30,6 +31,7 @@ module OpenSass
       @port_range_end = 20000
       @container_memory_limit = "1g"
       @container_cpu_limit = 1.0
+      @gateway_mode = "local"
     end
 
     def port_range

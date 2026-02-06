@@ -1,0 +1,27 @@
+<h1>Edit Project</h1>
+
+<%= form_with model: @project do |form| %>
+  <% if @project.errors.any? %>
+    <div id="errors">
+      <ul>
+        <% @project.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name %>
+  </div>
+
+  <div>
+    <%= form.label :description %>
+    <%= form.text_area :description %>
+  </div>
+
+  <%= form.submit "Update Project" %>
+<% end %>
+
+<%= link_to "Back", @project %>

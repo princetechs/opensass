@@ -1,0 +1,40 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <h1>Dashboard</h1>
+  <%= link_to "Launch New Project", new_project_path, class: "btn" %>
+</div>
+
+<div class="stats">
+  <div>
+    <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Total Projects</span>
+    <span style="font-size: 2rem; color: var(--primary);"><%= @stats[:total_projects] %></span>
+  </div>
+  <div>
+    <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Running Containers</span>
+    <span style="font-size: 2rem; color: var(--secondary);"><%= @stats[:running_containers] %></span>
+  </div>
+  <div>
+    <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Pending Projects</span>
+    <span style="font-size: 2rem; color: var(--text-main);"><%= @stats[:pending_projects] %></span>
+  </div>
+</div>
+
+<h2>Recent Projects</h2>
+<% if @recent_projects.any? %>
+  <% @recent_projects.each do |project| %>
+    <div class="project" style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h3 style="margin-bottom: 0.5rem;"><%= link_to project.name, project %></h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;"><%= project.description %></p>
+      </div>
+      <span style="padding: 0.25rem 0.75rem; background: var(--primary-light); color: var(--primary); border-radius: 99px; font-size: 0.875rem; font-weight: 600;">
+        <%= project.status.humanize %>
+      </span>
+    </div>
+  <% end %>
+<% else %>
+  <div class="card" style="text-align: center; padding: 4rem 2rem;">
+    <h3 style="color: var(--text-muted); margin-bottom: 1rem;">No projects found</h3>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Get started by launching your first OpenClaw instance.</p>
+    <%= link_to "Initiate OpenClaw Instance", new_project_path, class: "btn" %>
+  </div>
+<% end %>

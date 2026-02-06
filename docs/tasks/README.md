@@ -34,26 +34,27 @@ bin/rails tasks:status
 
 | Task | Name | Status |
 |------|------|--------|
-| 001 | Project Setup & Configuration | Pending |
-| 002 | User Authentication (Devise) | Pending |
-| 003 | Tenant & Membership Models | Pending |
-| 004 | Project & Container Models | Pending |
-| 005 | LLM Configuration Model | Pending |
-| 006 | API Token Authentication | Pending |
-| 007 | Docker Client Service | Pending |
-| 008 | Container Provisioner Service | Pending |
-| 009 | Container Lifecycle Services | Pending |
-| 010 | Container Health Monitoring | Pending |
-| 011 | Web UI - Projects Controller | Pending |
-| 012 | Web UI - Containers Controller | Pending |
-| 013 | API - Projects Controller | Pending |
-| 014 | API - Containers Controller | Pending |
-| 015 | API - LLM Config Controller | Pending |
-| 016 | Background Jobs | Pending |
-| 017 | Multi-Tenant Scoping | Pending |
-| 018 | Integration Tests | Pending |
-| 019 | UI Polish & Styling | Pending |
-| 020 | Production Deployment Config | Pending |
+| 001 | Project Setup & Configuration | Complete |
+| 002 | User Authentication (Devise) | Complete |
+| 003 | Tenant & Membership Models | Complete |
+| 004 | Project & Container Models | Complete |
+| 005 | LLM Configuration Model | Complete |
+| 006 | API Token Authentication | Complete |
+| 007 | Docker Client Service | Complete |
+| 008 | Container Provisioner Service | Complete |
+| 009 | Container Lifecycle Services | Complete |
+| 010 | Container Health Monitoring | Complete |
+| 011 | Web UI - Projects Controller | Complete |
+| 012 | Web UI - Containers Controller | Complete |
+| 013 | API - Projects Controller | Complete |
+| 014 | API - Containers Controller | Complete |
+| 015 | API - LLM Config Controller | Complete |
+| 016 | Background Jobs | Complete |
+| 017 | Multi-Tenant Scoping | Complete |
+| 018 | Integration Tests | Complete |
+| 019 | UI Polish & Styling | Complete |
+| 020 | Production Deployment Config | Complete |
+| 021 | OpenClaw Gateway Authorization | Pending |
 
 ## Quick Commands
 

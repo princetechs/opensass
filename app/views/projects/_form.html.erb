@@ -1,0 +1,22 @@
+<%= form_with model: @project, class: 'bg-white rounded-lg shadow p-6' do |f| %>
+  <% if @project.errors.any? %>
+    <div class="bg-red-100 border-l-4 border-red-500 p-4 mb-4">
+      <ul><% @project.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="mb-4">
+    <%= f.label :name, class: 'block text-sm font-medium mb-1' %>
+    <%= f.text_field :name, class: 'w-full border rounded px-3 py-2', required: true %>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :description, class: 'block text-sm font-medium mb-1' %>
+    <%= f.text_area :description, rows: 3, class: 'w-full border rounded px-3 py-2' %>
+  </div>
+
+  <div class="flex justify-end space-x-2">
+    <%= link_to 'Cancel', projects_path, class: 'px-4 py-2 border rounded' %>
+    <%= f.submit class: 'px-4 py-2 bg-blue-600 text-white rounded cursor-pointer' %>
+  </div>
+<% end %>

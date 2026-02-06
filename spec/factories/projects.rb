@@ -4,7 +4,7 @@ FactoryBot.define do
   factory :project do
     tenant
     created_by factory: :user
-    name { Faker::App.unique.name }
+    sequence(:name) { |n| "#{Faker::App.name} #{n}" }
     description { Faker::Lorem.paragraph }
     status { "pending" }
 

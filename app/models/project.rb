@@ -51,12 +51,12 @@ class Project < ApplicationRecord
   # Instance methods
   def webchat_url
     return nil unless container&.host_port
-    "http://localhost:#{container.host_port}"
+    "http://localhost:#{container.host_port}/?token=#{gateway_token}"
   end
 
   def api_url
     return nil unless container&.host_port
-    "http://localhost:#{container.host_port}/api"
+    "http://localhost:#{container.host_port}/api?token=#{gateway_token}"
   end
 
   private

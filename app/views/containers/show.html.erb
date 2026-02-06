@@ -1,0 +1,31 @@
+<h1>Container for <%= @project.name %></h1>
+
+<% if @container %>
+  <div class="container-info">
+    <p><strong>Status:</strong> <%= @container.status %></p>
+    <p><strong>Docker ID:</strong> <%= @container.docker_id %></p>
+    <p><strong>Port:</strong> <%= @container.host_port %></p>
+    <p><strong>Health:</strong> <%= @container.health_status %></p>
+    <% if @container.started_at %>
+      <p><strong>Uptime:</strong> <%= @container.uptime_formatted %></p>
+    <% end %>
+  </div>
+
+  <div class="actions">
+    <% if @container.created? || @container.stopped? %>
+      <%= button_to "Start", start_project_container_path(@project, @container), method: :post %>
+    <% elsif @container.running? %>
+      <%= button_to "Stop", stop_project_container_path(@project, @container), method: :post %>
+      <%= button_to "Restart", restart_project_container_path(@project, @container), method: :post %>
+    <% end %>
+  </div>
+
+  <% if @logs.present? %>
+    <h2>Logs</h2>
+    <pre><%= @logs %></pre>
+  <% end %>
+<% else %>
+  <p>No container provisioned yet.</p>
+<% end %>
+
+<%= link_to "Back to Project", @project %>

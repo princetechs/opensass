@@ -1,15 +1,43 @@
+# frozen_string_literal: true
+
 Rails.application.routes.draw do
   devise_for :users
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # Dashboard
+  root "dashboard#index"
+  resources :tenants, only: [:new, :create]
+
+  mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
+
+  # Projects
+  resources :projects do
+    resources :containers, only: [:show] do
+      member do
+        post :start
+        post :stop
+        post :restart
+      end
+    end
+    resources :llm_configs, only: [:index, :new, :create, :edit, :update, :destroy]
+  end
+
+  # API namespace
+  namespace :api do
+    namespace :v1 do
+      resources :projects, only: [:index, :show, :create, :update, :destroy] do
+        resources :containers, only: [:show] do
+          member do
+            post :start
+            post :stop
+            post :restart
+            get :logs
+          end
+        end
+        resources :llm_configs, only: [:index, :create, :update, :destroy]
+      end
+    end
+  end
+
+  # Health check
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end
