@@ -1,40 +1,80 @@
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-  <h1>Dashboard</h1>
-  <%= link_to "Launch New Project", new_project_path, class: "btn" %>
-</div>
-
-<div class="stats">
+<div class="dashboard-header">
   <div>
-    <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Total Projects</span>
-    <span style="font-size: 2rem; color: var(--primary);"><%= @stats[:total_projects] %></span>
+    <h1>Dashboard</h1>
+    <p class="subtitle">Overview of your infrastructure</p>
   </div>
-  <div>
-    <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Running Containers</span>
-    <span style="font-size: 2rem; color: var(--secondary);"><%= @stats[:running_containers] %></span>
-  </div>
-  <div>
-    <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Pending Projects</span>
-    <span style="font-size: 2rem; color: var(--text-main);"><%= @stats[:pending_projects] %></span>
-  </div>
-</div>
-
-<h2>Recent Projects</h2>
-<% if @recent_projects.any? %>
-  <% @recent_projects.each do |project| %>
-    <div class="project" style="display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <h3 style="margin-bottom: 0.5rem;"><%= link_to project.name, project %></h3>
-        <p style="color: var(--text-muted); font-size: 0.9rem;"><%= project.description %></p>
-      </div>
-      <span style="padding: 0.25rem 0.75rem; background: var(--primary-light); color: var(--primary); border-radius: 99px; font-size: 0.875rem; font-weight: 600;">
-        <%= project.status.humanize %>
-      </span>
-    </div>
+  <%= link_to new_project_path, class: "btn" do %>
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    New Project
   <% end %>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+    </div>
+    <div class="stat-content">
+      <span class="stat-label">Total Projects</span>
+      <span class="stat-value"><%= @stats[:total_projects] %></span>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon" style="background: rgba(6, 182, 212, 0.1); color: var(--secondary);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    </div>
+    <div class="stat-content">
+      <span class="stat-label">Active Containers</span>
+      <span class="stat-value"><%= @stats[:running_containers] %></span>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div class="stat-content">
+      <span class="stat-label">Pending</span>
+      <span class="stat-value"><%= @stats[:pending_projects] %></span>
+    </div>
+  </div>
+</div>
+
+<div class="section-header">
+  <h2>Recent Projects</h2>
+</div>
+
+<% if @recent_projects.any? %>
+  <div class="projects-list">
+    <% @recent_projects.each do |project| %>
+      <div class="project-item">
+        <div class="project-info">
+          <h3><%= link_to project.name, project, class: "project-link" %></h3>
+          <p class="project-desc"><%= project.description.present? ? project.description : "No description provided." %></p>
+        </div>
+        
+        <div class="project-meta">
+          <div class="status-badge <%= project.status %>">
+            <span class="status-dot"></span>
+            <%= project.status.humanize %>
+          </div>
+          <span class="project-date"><%= time_ago_in_words(project.created_at) %> ago</span>
+          
+           <%= link_to project, class: "btn-icon" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
 <% else %>
-  <div class="card" style="text-align: center; padding: 4rem 2rem;">
-    <h3 style="color: var(--text-muted); margin-bottom: 1rem;">No projects found</h3>
-    <p style="color: var(--text-muted); margin-bottom: 2rem;">Get started by launching your first OpenClaw instance.</p>
-    <%= link_to "Initiate OpenClaw Instance", new_project_path, class: "btn" %>
+  <div class="empty-state">
+    <div class="empty-icon">📂</div>
+    <h3>No projects yet</h3>
+    <p>Get started by launching your first OpenClaw instance.</p>
+    <%= link_to new_project_path, class: "btn" do %>
+      Launch OpenClaw Container
+    <% end %>
   </div>
 <% end %>

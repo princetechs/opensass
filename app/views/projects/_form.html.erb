@@ -1,22 +1,23 @@
-<%= form_with model: @project, class: 'bg-white rounded-lg shadow p-6' do |f| %>
+<%= form_with model: @project do |f| %>
   <% if @project.errors.any? %>
-    <div class="bg-red-100 border-l-4 border-red-500 p-4 mb-4">
+    <div class="flash alert">
       <ul><% @project.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul>
     </div>
   <% end %>
 
-  <div class="mb-4">
-    <%= f.label :name, class: 'block text-sm font-medium mb-1' %>
-    <%= f.text_field :name, class: 'w-full border rounded px-3 py-2', required: true %>
+  <div>
+    <%= f.label :name %>
+    <%= f.text_field :name, placeholder: "e.g. My Awesome Agent", autofocus: true %>
+    <p style="font-size: 0.875rem; color: var(--text-dim); margin-top: 0.5rem;">Give your project a unique name to identify it easily under your tenant.</p>
   </div>
 
-  <div class="mb-4">
-    <%= f.label :description, class: 'block text-sm font-medium mb-1' %>
-    <%= f.text_area :description, rows: 3, class: 'w-full border rounded px-3 py-2' %>
+  <div>
+    <%= f.label :description %>
+    <%= f.text_area :description, rows: 4, placeholder: "Describe the purpose of this project..." %>
   </div>
 
-  <div class="flex justify-end space-x-2">
-    <%= link_to 'Cancel', projects_path, class: 'px-4 py-2 border rounded' %>
-    <%= f.submit class: 'px-4 py-2 bg-blue-600 text-white rounded cursor-pointer' %>
+  <div class="actions" style="justify-content: flex-end; border-top: 1px solid var(--border-light); padding-top: 2rem; margin-top: 2rem;">
+    <%= link_to 'Cancel', projects_path, class: 'btn btn-secondary' %>
+    <%= f.submit class: 'btn' %>
   </div>
 <% end %>

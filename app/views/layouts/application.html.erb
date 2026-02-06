@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>OpenClawSaaS</title>
+  <title><%= content_for?(:title) ? yield(:title) : "dplyr" %></title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
 </head>
 <body class="bg-gray-50 min-h-screen">
   <nav class="bg-gray-900 text-white p-4">
     <div class="container mx-auto flex justify-between items-center">
-      <a href="/" class="text-xl font-bold">OpenClawSaaS</a>
+      <a href="/" class="text-xl font-bold">dplyr</a>
       <% if current_user %>
         <span><%= current_user.email %> | <%= link_to 'Logout', destroy_user_session_path, method: :delete %></span>
       <% end %>

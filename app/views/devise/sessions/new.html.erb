@@ -1,26 +1,37 @@
-<h2>Log in</h2>
-
-<%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
+<div class="container" style="max-width: 400px; margin: 4rem auto 0; text-align: center;">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem; background: none; color: var(--text-main); -webkit-text-fill-color: initial;">Welcome Back</h1>
+    <p style="color: var(--text-muted);">Sign in to your dplyr account</p>
   </div>
 
-  <div class="field">
-    <p><%= f.label :password %></p>
-    <p><%= f.password_field :password, autocomplete: "current-password" %></p>
+  <div class="card" style="text-align: left;">
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <div>
+        <%= f.label :email %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@example.com" %>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between;">
+          <%= f.label :password %>
+        </div>
+        <%= f.password_field :password, autocomplete: "current-password", placeholder: "••••••••" %>
+      </div>
+
+      <% if devise_mapping.rememberable? %>
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+          <%= f.check_box :remember_me, style: "width: auto; margin-bottom: 0;" %>
+          <%= f.label :remember_me, style: "margin-bottom: 0; font-weight: normal; font-size: 0.9rem;" %>
+        </div>
+      <% end %>
+
+      <div class="actions">
+        <%= f.submit "Sign In", class: "btn", style: "width: 100%;" %>
+      </div>
+    <% end %>
   </div>
-
-  <% if devise_mapping.rememberable? %>
-    <div class="field">
-      <p><%= f.check_box :remember_me %></p>
-      <p><%= f.label :remember_me %></p>
-    </div>
-  <% end %>
-
-  <div class="actions">
-    <%= f.submit "Log in" %>
+  
+  <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+    Don't have an account? <%= link_to "Sign up", new_registration_path(resource_name) %>
   </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+</div>

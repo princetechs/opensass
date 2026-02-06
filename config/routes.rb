@@ -4,28 +4,30 @@ Rails.application.routes.draw do
   devise_for :users
 
   # Dashboard
-  root "dashboard#index"
-  resources :tenants, only: [:new, :create]
+  # Dashboard
+  get "dashboard", to: "dashboard#index", as: :dashboard
+  root "pages#home"
+  resources :tenants, only: [ :new, :create ]
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
   # Projects
   resources :projects do
-    resources :containers, only: [:show] do
+    resources :containers, only: [ :show ] do
       member do
         post :start
         post :stop
         post :restart
       end
     end
-    resources :llm_configs, only: [:index, :new, :create, :edit, :update, :destroy]
+    resources :llm_configs, only: [ :index, :new, :create, :edit, :update, :destroy ]
   end
 
   # API namespace
   namespace :api do
     namespace :v1 do
-      resources :projects, only: [:index, :show, :create, :update, :destroy] do
-        resources :containers, only: [:show] do
+      resources :projects, only: [ :index, :show, :create, :update, :destroy ] do
+        resources :containers, only: [ :show ] do
           member do
             post :start
             post :stop
@@ -33,7 +35,7 @@ Rails.application.routes.draw do
             get :logs
           end
         end
-        resources :llm_configs, only: [:index, :create, :update, :destroy]
+        resources :llm_configs, only: [ :index, :create, :update, :destroy ]
       end
     end
   end

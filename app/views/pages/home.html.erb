@@ -1,0 +1,87 @@
+<% content_for :title, "dplyr - Instant OpenClaw Deployment" %>
+
+<div class="landing-page">
+  <div class="glow-bg"></div>
+  
+  <section class="landing-hero container">
+    <div style="margin-bottom: 2rem;">
+      <span style="background: rgba(99, 102, 241, 0.1); color: var(--primary); padding: 0.5rem 1rem; border-radius: 99px; font-size: 0.875rem; font-weight: 600; border: 1px solid rgba(99, 102, 241, 0.2);">
+        New: One-click GPU Provisioning
+      </span>
+    </div>
+    
+    <h1>Deploy OpenClaw <br/> <span style="color: var(--primary);">in 60 seconds</span></h1>
+    <p>Skip the infrastructure headaches. The simplest, fastest way to deploy your own private OpenClaw instance using our managed cloud.</p>
+    
+    <div class="landing-actions">
+      <%= link_to new_user_registration_path, class: "btn" do %>
+        Start Deploing <span style="margin-left: 0.5rem;">→</span>
+      <% end %>
+      
+      <%= link_to "#", class: "btn btn-secondary" do %>
+        View Interactive Demo
+      <% end %>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </div>
+        <h3>Lightning Fast</h3>
+        <p>Go from zero to a fully running OpenClaw instance in under 60 seconds. We've optimized every step of the provision process.</p>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <h3>Enterprise Secure</h3>
+        <p>Private VPCs, encrypted storage, and automated backups. Security is baked in, not bolted on.</p>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <h3>Team Ready</h3>
+        <p>Collaborate with your team. built-in role-based access control and audit logs for compliance.</p>
+      </div>
+
+       <div class="feature-card">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </div>
+        <h3>Auto-Scaling</h3>
+        <p>Handle traffic spikes with ease. Our infrastructure scales your OpenClaw instances automatically.</p>
+      </div>
+
+       <div class="feature-card">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        </div>
+        <h3>Monitoring</h3>
+        <p>Real-time logs, health checks, and alerts. Know exactly what's happening with your deployments.</p>
+      </div>
+
+       <div class="feature-card">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1.02v.04c0 1.96-3.18 2.05-3.18 4.35"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <h3>24/7 Support</h3>
+        <p>Dedicated support channel for all customers. We help you debug configuration and deployment issues.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer style="text-align: center; padding: 4rem 1rem; border-top: 1px solid var(--border-color); color: var(--text-muted);">
+    <p>&copy; 2024 dplyr by PrinceTechs. All rights reserved.</p>
+    <div style="margin-top: 1rem; display: flex; gap: 1rem; justify-content: center;">
+      <a href="#" style="color: var(--text-muted); hover: var(--primary);">Privacy</a>
+      <a href="#" style="color: var(--text-muted); hover: var(--primary);">Terms</a>
+      <a href="#" style="color: var(--text-muted); hover: var(--primary);">Twitter</a>
+    </div>
+  </footer>
+</div>

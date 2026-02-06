@@ -1,39 +1,38 @@
-<h2>Sign up</h2>
-
-<%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
-
-  <div class="field">
-    <p><%= f.label :first_name %></p>
-    <p><%= f.text_field :first_name, autofocus: true, placeholder: "John" %></p>
+<div class="container" style="max-width: 400px; margin: 4rem auto 0; text-align: center;">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem; background: none; color: var(--text-main); -webkit-text-fill-color: initial;">Create Account</h1>
+    <p style="color: var(--text-muted);">Start deploying in seconds</p>
   </div>
 
-  <div class="field">
-    <p><%= f.label :last_name %></p>
-    <p><%= f.text_field :last_name, placeholder: "Doe" %></p>
-  </div>
+  <div class="card" style="text-align: left;">
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
 
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autocomplete: "email" %></p>
-  </div>
+      <div>
+        <%= f.label :email %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@example.com" %>
+      </div>
 
-  <div class="field">
-    <p><%= f.label :password %></p>
-    <% if @minimum_password_length %>
-      <p><em>(<%= @minimum_password_length %> characters minimum)</em></p>
+      <div>
+        <%= f.label :password %>
+        <% if @minimum_password_length %>
+        <em style="font-size: 0.8rem; color: var(--text-dim); display: block; margin-bottom: 0.25rem;">(<%= @minimum_password_length %> characters minimum)</em>
+        <% end %>
+        <%= f.password_field :password, autocomplete: "new-password", placeholder: "••••••••" %>
+      </div>
+
+      <div>
+        <%= f.label :password_confirmation %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", placeholder: "••••••••" %>
+      </div>
+
+      <div class="actions">
+        <%= f.submit "Sign Up", class: "btn", style: "width: 100%;" %>
+      </div>
     <% end %>
-    <p><%= f.password_field :password, autocomplete: "new-password" %></p>
   </div>
-
-  <div class="field">
-    <p><%= f.label :password_confirmation %></p>
-    <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
+  
+  <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+    Already have an account? <%= link_to "Sign in", new_session_path(resource_name) %>
   </div>
-
-  <div class="actions">
-    <%= f.submit "Sign up" %>
-  </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+</div>

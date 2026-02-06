@@ -1,59 +1,118 @@
-<div class="card">
-  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-    <div>
-      <h1><%= @project.name %></h1>
-      <p style="color: var(--text-muted);"><%= @project.description %></p>
-    </div>
-    <div class="actions" style="margin-top: 0;">
-      <%= link_to 'Edit', edit_project_path(@project), class: 'btn', style: "background: transparent; color: var(--text-main); border: 1px solid var(--border-color);" %>
-      <%= button_to 'Delete', @project, method: :delete, class: 'btn btn-danger', data: { confirm: 'Are you sure?' } %>
-    </div>
-  </div>
-
-  <% if @container %>
-    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
-      <h3>Container</h3>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
-        <div>
-          <span style="color: var(--text-muted); font-size: 0.875rem;">Status</span>
-          <div style="font-weight: 600;"><%= @container.status %></div>
-        </div>
-        <div>
-          <span style="color: var(--text-muted); font-size: 0.875rem;">Port</span>
-          <div style="font-weight: 600;"><%= @container.host_port %></div>
-        </div>
-        <div>
-          <span style="color: var(--text-muted); font-size: 0.875rem;">Health</span>
-          <div style="font-weight: 600;"><%= @container.health_status %></div>
-        </div>
-        <div>
-          <span style="color: var(--text-muted); font-size: 0.875rem;">Uptime</span>
-          <div style="font-weight: 600;"><%= @container.uptime_formatted %></div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <% if @container.stopped? || @container.status == 'created' %>
-          <%= button_to 'Start', start_project_container_path(@project, @container), class: 'btn' %>
-        <% end %>
-        <% if @container.running? %>
-          <%= button_to 'Stop', stop_project_container_path(@project, @container), class: 'btn', style: "background: #d97706;" %>
-          <%= button_to 'Restart', restart_project_container_path(@project, @container), class: 'btn', style: "background: var(--primary);" %>
-          <%= link_to 'Logs', project_container_path(@project, @container), class: 'btn', style: "background: transparent; color: var(--text-main); border: 1px solid var(--border-color);" %>
-        <% end %>
-      </div>
-
-      <% if @project.webchat_url %>
-        <div style="margin-top: 1rem;">
-          <a href="<%= @project.webchat_url %>" target="_blank" style="color: var(--secondary); font-weight: 600;">
-            Open WebChat →
-          </a>
-        </div>
+<div class="dashboard-header">
+  <div style="flex: 1;">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+      <%= link_to dashboard_path, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-color);" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       <% end %>
+      <h1 style="margin: 0;"><%= @project.name %></h1>
+      <span class="status-badge <%= @container&.status || 'pending' %>">
+        <span class="status-dot"></span>
+        <%= @container&.status&.humanize || 'Pending' %>
+      </span>
+    </div>
+    <p class="subtitle"><%= @project.description %></p>
+  </div>
+  
+  <div class="actions" style="margin-top: 0; gap: 0.5rem;">
+    <%= link_to edit_project_path(@project), class: 'btn btn-secondary' do %>
+      Edit Project
+    <% end %>
+    
+    <%= button_to @project, method: :delete, class: 'btn', style: "background: rgba(220, 38, 38, 0.1); color: #ef4444; border: 1px solid rgba(220, 38, 38, 0.2);", data: { confirm: 'Are you sure?' } do %>
+      Delete
+    <% end %>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <% if @container %>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><activity path="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Container Health</span>
+        <span class="stat-value"><%= @container.health_status.humanize %></span>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+       <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Uptime</span>
+        <span class="stat-value"><%= @container.uptime_formatted %></span>
+      </div>
+    </div>
+    
+     <div class="stat-card">
+       <div class="stat-icon" style="background: rgba(6, 182, 212, 0.1); color: var(--secondary);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Port</span>
+        <span class="stat-value"><%= @container.host_port %></span>
+      </div>
     </div>
   <% else %>
-    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem; color: var(--text-muted);">
-      Container provisioning...
+     <div class="stat-card">
+       <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Status</span>
+        <span class="stat-value">Provisioning...</span>
+      </div>
     </div>
   <% end %>
 </div>
+
+<% if @container %>
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <div class="card">
+       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3>Container Control</h3>
+      </div>
+      
+      <div class="actions" style="margin-top: 0;">
+        <% if @container.stopped? || @container.status == 'created' %>
+          <%= button_to start_project_container_path(@project, @container), class: 'btn', style: "width: 100%;" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Start Container
+          <% end %>
+        <% end %>
+        
+        <% if @container.running? %>
+          <%= button_to restart_project_container_path(@project, @container), class: 'btn btn-secondary', style: "flex: 1; justify-content: center;" do %>
+             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Restart
+          <% end %>
+          
+          <%= button_to stop_project_container_path(@project, @container), class: 'btn', style: "background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); flex: 1; justify-content: center;" do %>
+             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+            Stop
+          <% end %>
+        <% end %>
+        
+         <%= link_to project_container_path(@project, @container), class: 'btn btn-secondary', style: "flex: 1; justify-content: center;" do %>
+             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="M4 17l6-6-6-6"></path><path d="M12 19h8"></path></svg>
+            View Logs
+          <% end %>
+      </div>
+    </div>
+    
+    <% if @project.webchat_url %>
+      <div class="card" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%); border: 1px solid rgba(99, 102, 241, 0.2);">
+        <h3>Access Application</h3>
+        <p style="margin-bottom: 1.5rem; color: var(--text-dim);">Your application is running and accessible via the webchat interface.</p>
+        
+        <a href="<%= @project.webchat_url %>" target="_blank" class="btn" style="width: 100%;">
+          Open WebChat
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.5rem;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        </a>
+      </div>
+    <% end %>
+  </div>
+<% end %>

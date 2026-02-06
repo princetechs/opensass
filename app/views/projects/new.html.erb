@@ -1,27 +1,17 @@
-<h1>New Project</h1>
-
-<%= form_with model: @project do |form| %>
-  <% if @project.errors.any? %>
-    <div id="errors">
-      <ul>
-        <% @project.errors.full_messages.each do |msg| %>
-          <li><%= msg %></li>
-        <% end %>
-      </ul>
+<div class="dashboard-header">
+  <div style="flex: 1;">
+     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+      <%= link_to projects_path, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-color);" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <% end %>
+      <h1 style="margin: 0;">New Project</h1>
     </div>
-  <% end %>
-
-  <div>
-    <%= form.label :name %>
-    <%= form.text_field :name %>
+    <p class="subtitle">Launch a new OpenClaw instance</p>
   </div>
+</div>
 
-  <div>
-    <%= form.label :description %>
-    <%= form.text_area :description %>
+<div class="container" style="max-width: 600px; margin: 0 auto;">
+  <div class="card">
+    <%= render 'form' %>
   </div>
-
-  <%= form.submit "Create Project" %>
-<% end %>
-
-<%= link_to "Back", projects_path %>
+</div>
