@@ -1,31 +1,33 @@
-<div class="card" style="max-width: 500px; margin: 2rem auto;">
-  <h1>Create Organization</h1>
-  <p class="text-muted" style="margin-bottom: 2rem;">Setup your workspace to get started.</p>
+<div class="container" style="max-width: 500px; margin: 4rem auto 0;">
+  <div style="margin-bottom: 2rem; text-align: center;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Create Organization</h1>
+    <p style="color: var(--text-muted);">Setup your workspace to get started.</p>
+  </div>
 
-  <%= form_with model: @tenant do |form| %>
-    <% if @tenant.errors.any? %>
-      <div id="errors" class="flash alert">
-        <ul style="list-style-position: inside;">
-          <% @tenant.errors.full_messages.each do |msg| %>
-            <li><%= msg %></li>
-          <% end %>
-        </ul>
+  <div class="card">
+    <%= form_with model: @tenant do |form| %>
+      <% if @tenant.errors.any? %>
+        <div class="flash alert">
+          <ul><% @tenant.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= form.label :name, "Organization Name" %>
+        <%= form.text_field :name, placeholder: "e.g. Acme Corp" %>
+      </div>
+
+      <div>
+        <%= form.label :subdomain, "Subdomain" %>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <%= form.text_field :subdomain, placeholder: "acme", style: "flex: 1;" %>
+          <span style="color: var(--text-muted); font-family: monospace;">.dplyr.com</span>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top: 2rem;">
+        <%= form.submit "Create & Continue", class: "btn", style: "width: 100%;" %>
       </div>
     <% end %>
-
-    <div>
-      <%= form.label :name, "Organization Name" %>
-      <%= form.text_field :name, placeholder: "Acme Corp" %>
-    </div>
-
-    <div>
-      <%= form.label :subdomain, "Subdomain" %>
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <%= form.text_field :subdomain, placeholder: "acme" %>
-        <span class="text-muted">.openclaw.com</span>
-      </div>
-    </div>
-
-    <%= form.submit "Get Started" %>
-  <% end %>
+  </div>
 </div>

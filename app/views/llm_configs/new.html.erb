@@ -1,42 +1,55 @@
-<h1>New LLM Configuration</h1>
-
-<%= form_with model: [@project, @llm_config] do |form| %>
-  <% if @llm_config.errors.any? %>
-    <div id="errors">
-      <ul>
-        <% @llm_config.errors.full_messages.each do |msg| %>
-          <li><%= msg %></li>
-        <% end %>
-      </ul>
+<div class="dashboard-header">
+ <div style="flex: 1;">
+     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+      <%= link_to project_llm_configs_path(@project), class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-color);" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <% end %>
+      <h1 style="margin: 0;">New LLM Configuration</h1>
     </div>
-  <% end %>
-
-  <div>
-    <%= form.label :provider %>
-    <%= form.select :provider, LlmConfig.providers %>
+    <p class="subtitle">Connect an AI model to your project</p>
   </div>
+</div>
 
-  <div>
-    <%= form.label :llm_model %>
-    <%= form.text_field :llm_model %>
+<div class="container" style="max-width: 600px; margin: 0 auto;">
+  <div class="card">
+    <%= form_with model: [@project, @llm_config] do |form| %>
+      <% if @llm_config.errors.any? %>
+        <div class="flash alert">
+          <ul><% @llm_config.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul>
+        </div>
+      <% end %>
+    
+      <div>
+        <%= form.label :provider %>
+        <%= form.select :provider, LlmConfig.providers.keys.map { |p| [p.titleize, p] }, {}, { class: "form-select" } %>
+      </div>
+    
+      <div>
+        <%= form.label :llm_model, "Model Name" %>
+        <%= form.text_field :llm_model, placeholder: "e.g. gpt-4-turbo" %>
+      </div>
+    
+      <div>
+        <%= form.label :api_key %>
+        <%= form.password_field :api_key, placeholder: "sk-..." %>
+      </div>
+      
+       <div style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <%= form.check_box :is_primary, style: "width: auto; margin: 0;" %>
+          <%= form.label :is_primary, "Set as Primary", style: "margin: 0; font-weight: normal;" %>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <%= form.check_box :enabled, style: "width: auto; margin: 0;" %>
+          <%= form.label :enabled, "Enable this configuration", style: "margin: 0; font-weight: normal;" %>
+        </div>
+      </div>
+    
+      <div class="actions" style="justify-content: flex-end;">
+         <%= link_to 'Cancel', project_llm_configs_path(@project), class: 'btn btn-secondary' %>
+        <%= form.submit "Save Configuration", class: "btn" %>
+      </div>
+    <% end %>
   </div>
-
-  <div>
-    <%= form.label :api_key %>
-    <%= form.password_field :api_key %>
-  </div>
-
-  <div>
-    <%= form.label :is_primary %>
-    <%= form.check_box :is_primary %>
-  </div>
-
-  <div>
-    <%= form.label :enabled %>
-    <%= form.check_box :enabled %>
-  </div>
-
-  <%= form.submit "Create" %>
-<% end %>
-
-<%= link_to "Back", project_path(@project) %>
+</div>

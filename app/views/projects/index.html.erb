@@ -1,21 +1,51 @@
-<div class="flex justify-between items-center mb-6">
-  <h1 class="text-2xl font-bold">Projects</h1>
-  <%= link_to 'New Project', new_project_path, class: 'bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700' %>
-</div>
-
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-  <% @projects.each do |project| %>
-    <div class="bg-white rounded-lg shadow p-6">
-      <div class="flex justify-between items-start mb-4">
-        <h2 class="text-xl font-semibold"><%= link_to project.name, project %></h2>
-        <span class="px-2 py-1 text-xs rounded <%= project.running? ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' %>">
-          <%= project.status %>
-        </span>
-      </div>
-      <p class="text-gray-600 mb-4"><%= truncate(project.description, length: 100) %></p>
-      <% if project.container %>
-        <div class="text-sm text-gray-500">Port: <%= project.container.host_port %></div>
-      <% end %>
+<div class="dashboard-header">
+  <div style="flex: 1;">
+     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+      <h1 style="margin: 0;">All Projects</h1>
     </div>
+    <p class="subtitle">Manage your OpenClaw instances</p>
+  </div>
+  <%= link_to new_project_path, class: "btn" do %>
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    New Project
   <% end %>
 </div>
+
+<% if @projects.any? %>
+  <div class="projects-list">
+    <% @projects.each do |project| %>
+      <div class="project-item">
+        <div class="project-info">
+          <h3><%= link_to project.name, project, class: "project-link" %></h3>
+          <p class="project-desc"><%= project.description.present? ? truncate(project.description, length: 120) : "No description provided." %></p>
+        </div>
+        
+        <div class="project-meta">
+           <% if project.container %>
+             <span style="font-family: monospace; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--text-dim);">
+               Port: <%= project.container.host_port %>
+             </span>
+           <% end %>
+        
+          <div class="status-badge <%= project.status %>">
+            <span class="status-dot"></span>
+            <%= project.status.humanize %>
+          </div>
+          
+           <%= link_to project, class: "btn-icon" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="empty-state">
+    <div class="empty-icon">📂</div>
+    <h3>No projects found</h3>
+    <p>Create your first project to get started.</p>
+    <%= link_to new_project_path, class: "btn" do %>
+      Create Project
+    <% end %>
+  </div>
+<% end %>
