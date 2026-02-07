@@ -2,6 +2,16 @@
 
 module Containers
   class Provisioner < BaseService
+    # Map our provider names to OpenClaw environment variable names
+    API_KEY_ENV_MAPPING = {
+      "anthropic" => "ANTHROPIC_API_KEY",
+      "openai" => "OPENAI_API_KEY",
+      "google" => "GEMINI_API_KEY",
+      "azure" => "AZURE_OPENAI_API_KEY",
+      "bedrock" => "AWS_ACCESS_KEY_ID",  # Bedrock uses AWS creds
+      "ollama" => nil  # No API key needed for local Ollama
+    }.freeze
+
     def initialize(project:)
       super()
       @project = project
@@ -15,7 +25,7 @@ module Containers
 
       port = allocate_port
       docker_container = create_docker_container(port)
-      
+
       @result = create_container_record(docker_container.id, port)
       @project.reload
     rescue StandardError => e
@@ -47,7 +57,7 @@ module Containers
         command: [
           "sh", "-c",
           "mkdir -p /home/node/.openclaw && " \
-          "echo '{\"gateway\":{\"mode\":\"#{OpenSass.config.gateway_mode}\",\"auth\":{\"token\":\"'\"$OPENCLAW_GATEWAY_TOKEN\"'\"},\"controlUi\":{\"allowInsecureAuth\":true}}}' > /home/node/.openclaw/openclaw.json && " \
+          "echo '#{build_openclaw_config_json}' > /home/node/.openclaw/openclaw.json && " \
           "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
         ]
       )
@@ -74,8 +84,6 @@ module Containers
     end
 
     def build_environment
-      config = @project.llm_configs.primary.first || @project.llm_configs.enabled.first
-
       env = {
         "OPENCLAW_GATEWAY_TOKEN" => @project.gateway_token,
         "OPENCLAW_GATEWAY_CONTROLUI_ALLOWINSECUREAUTH" => "true",
@@ -85,13 +93,48 @@ module Containers
         "PORT" => "3000"
       }
 
-      if config
-        env["LLM_PROVIDER"] = config.provider
-        env["LLM_MODEL"] = config.llm_model
-        env["LLM_API_KEY"] = config.api_key if config.has_api_key?
+      # Add API keys as environment variables for fallback
+      @project.llm_configs.enabled.each do |config|
+        env_var_name = API_KEY_ENV_MAPPING[config.provider]
+        env[env_var_name] = config.api_key if env_var_name && config.has_api_key?
       end
 
       env
+    end
+
+    # Build the complete OpenClaw config JSON
+    def build_openclaw_config_json
+      config = {
+        gateway: {
+          mode: OpenSass.config.gateway_mode,
+          auth: {
+            token: "'\"$OPENCLAW_GATEWAY_TOKEN\"'"
+          },
+          controlUi: {
+            allowInsecureAuth: true
+          }
+        },
+        env: build_api_keys_for_config
+      }
+
+      # Convert to JSON and escape for shell
+      JSON.generate(config).gsub("'", "'\\''")
+    end
+
+    # Build API keys hash for the env section of OpenClaw config
+    def build_api_keys_for_config
+      api_keys = {}
+
+      @project.llm_configs.enabled.each do |config|
+        next unless config.has_api_key?
+
+        env_var_name = API_KEY_ENV_MAPPING[config.provider]
+        next unless env_var_name
+
+        api_keys[env_var_name] = config.api_key
+      end
+
+      api_keys
     end
   end
 end
