@@ -4,7 +4,7 @@
       <%= link_to @project, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-color);" do %>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       <% end %>
-      <h1 style="margin: 0;">Container Logs</h1>
+      <h1 style="margin: 0;">Instance Logs</h1>
     </div>
     <p class="subtitle">Real-time logs for <%= @project.name %></p>
   </div>
@@ -17,7 +17,7 @@
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-content">
-        <span class="stat-label">Container ID</span>
+        <span class="stat-label">Instance ID</span>
         <span class="stat-value" style="font-size: 1rem; font-family: monospace;"><%= @container.docker_id&.first(12) %></span>
       </div>
     </div>
@@ -31,8 +31,6 @@
 </div>
 
 <div class="card" style="background: #0d1117; border-color: #30363d; padding: 0;">
-  <div style="padding: 1rem; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center;">
-    <span style="font-family: monospace; font-size: 0.9rem; color: #8b949e;">term.log</span>
-  </div>
+
   <pre style="padding: 1rem; overflow-x: auto; font-family: 'Menlo', 'Monaco', 'Courier New', monospace; font-size: 0.9rem; line-height: 1.5; color: #c9d1d9; max-height: 600px; overflow-y: auto; white-space: pre-wrap;"><%= @logs.presence || "No logs available." %></pre>
 </div>
