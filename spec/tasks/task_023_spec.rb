@@ -123,22 +123,30 @@ RSpec.describe "Task 023: User-Level API Keys", type: :task do
   describe "Containers::Provisioner with user" do
     let(:user) { create(:user) }
     let(:project) { create(:project) }
-    let(:client) { mock_docker_client }
+    let(:client) { instance_double(Docker::Client) }
 
     before do
-      stub_container_create(client)
-      stub_container_lifecycle(client)
-      stub_image_operations(client)
+      allow(Docker::Client).to receive(:instance).and_return(client)
+      allow(client).to receive(:image_exists?).and_return(true)
+      allow(client).to receive(:create_container).and_return(double(id: "container-123"))
+
+      # Allow file operations
+      allow(FileUtils).to receive(:mkdir_p)
+      allow(FileUtils).to receive(:chmod)
+      allow(File).to receive(:write)
+
       UserApiKey.create!(user: user, provider: "openai", api_key: "user-openai-key")
     end
 
-    it "uses user API key in config" do
+    it "mounts the config file" do
+      expect(Containers::ConfigBuilder).to receive(:call).with(project: project, user: user).and_call_original
+
       Containers::Provisioner.call(project: project, user: user)
 
       expect(client).to have_received(:create_container) do |args|
-        command = args[:command].last
-        expect(command).to include("OPENAI_API_KEY")
-        expect(command).to include("user-openai-key")
+        binds = args[:binds]
+        expect(binds.first).to include("openclaw.json")
+        expect(binds.first).to end_with(":/home/node/.openclaw/openclaw.json")
       end
     end
   end
