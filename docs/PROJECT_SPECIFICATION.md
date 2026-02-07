@@ -159,7 +159,7 @@ class ContainerInstance
   :resource_usage     # JSONB: {cpu: %, memory: %, disk: mb}
 end
 
-# LLMConfiguration - API keys for LLM providers
+# LLMConfiguration - API keys for LLM providers (project-level)
 class LLMConfiguration
   belongs_to :project
   
@@ -168,6 +168,16 @@ class LLMConfiguration
   :model_name         # Default model (e.g., "gpt-4o")
   :is_primary         # Primary provider flag
   :settings           # JSONB for provider-specific settings
+end
+
+# UserApiKey - API keys for LLM providers (user-level, takes precedence)
+class UserApiKey
+  belongs_to :user
+  
+  :provider           # openai | anthropic | google | azure | bedrock
+  :api_key            # Encrypted API key
+  :name               # User-friendly name for the key
+  :enabled            # Whether key is active
 end
 
 # UsageRecord - Track usage for billing

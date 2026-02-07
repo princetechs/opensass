@@ -1,0 +1,56 @@
+<div class="container">
+  <div style="margin-bottom: 2rem;">
+    <%= link_to "← Back to API Keys", user_api_keys_path, style: "color: #58a6ff; text-decoration: none;" %>
+  </div>
+
+  <div class="card" style="max-width: 600px;">
+    <h2 style="margin: 0 0 1.5rem;">🔑 Add API Key</h2>
+
+    <%= form_with model: @api_key, local: true do |f| %>
+      <% if @api_key.errors.any? %>
+        <div style="background: #f8514926; border: 1px solid #f85149; border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem;">
+          <strong style="color: #f85149;">Please fix the following errors:</strong>
+          <ul style="margin: 0.5rem 0 0; padding-left: 1.5rem; color: #f85149;">
+            <% @api_key.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div style="margin-bottom: 1.5rem;">
+        <%= f.label :provider, style: "display: block; margin-bottom: 0.5rem; color: #c9d1d9; font-weight: 500;" %>
+        <%= f.select :provider, UserApiKey.provider_options, 
+            { prompt: "Select a provider..." },
+            style: "width: 100%; padding: 0.75rem; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 1rem;" %>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <%= f.label :api_key, "API Key", style: "display: block; margin-bottom: 0.5rem; color: #c9d1d9; font-weight: 500;" %>
+        <%= f.password_field :api_key, 
+            placeholder: "sk-...",
+            style: "width: 100%; padding: 0.75rem; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 1rem;" %>
+        <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: #8b949e;">Your API key will be encrypted and stored securely.</p>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <%= f.label :name, "Name (optional)", style: "display: block; margin-bottom: 0.5rem; color: #c9d1d9; font-weight: 500;" %>
+        <%= f.text_field :name, 
+            placeholder: "e.g., Personal Key, Work Key",
+            style: "width: 100%; padding: 0.75rem; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 1rem;" %>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <%= f.check_box :enabled, style: "width: 1.1rem; height: 1.1rem;" %>
+          <span style="color: #c9d1d9;">Enable this API key</span>
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 1rem; padding-top: 1rem; border-top: 1px solid #30363d;">
+        <%= f.submit "Add API Key", class: "btn btn-primary", style: "flex: 1;" %>
+        <%= link_to "Cancel", user_api_keys_path, class: "btn btn-secondary", style: "flex: 1; text-align: center;" %>
+      </div>
+    <% end %>
+  </div>
+</div>

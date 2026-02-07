@@ -12,9 +12,10 @@ module Containers
       "ollama" => nil  # No API key needed for local Ollama
     }.freeze
 
-    def initialize(project:)
+    def initialize(project:, user: nil)
       super()
       @project = project
+      @user = user
     end
 
     private
@@ -47,6 +48,9 @@ module Containers
     def create_docker_container(port)
       ensure_image_exists
 
+      # Build the config JSON with proper escaping
+      config_json = build_openclaw_config_json
+
       Docker::Client.instance.create_container(
         name: container_name,
         image: OpenSass.config.openclaw_image,
@@ -57,7 +61,7 @@ module Containers
         command: [
           "sh", "-c",
           "mkdir -p /home/node/.openclaw && " \
-          "echo '#{build_openclaw_config_json}' > /home/node/.openclaw/openclaw.json && " \
+          "cat > /home/node/.openclaw/openclaw.json << 'EOFCONFIG'\n#{config_json}\nEOFCONFIG\n" \
           "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
         ]
       )
@@ -108,7 +112,7 @@ module Containers
         gateway: {
           mode: OpenSass.config.gateway_mode,
           auth: {
-            token: "'\"$OPENCLAW_GATEWAY_TOKEN\"'"
+            token: @project.gateway_token
           },
           controlUi: {
             allowInsecureAuth: true
@@ -117,21 +121,21 @@ module Containers
         env: build_api_keys_for_config
       }
 
-      # Convert to JSON and escape for shell
-      JSON.generate(config).gsub("'", "'\\''")
+      # Convert to pretty JSON for readability in file
+      JSON.pretty_generate(config)
     end
 
     # Build API keys hash for the env section of OpenClaw config
     def build_api_keys_for_config
+      resolver = ApiKeyResolver.new(user: @user, project: @project)
       api_keys = {}
 
-      @project.llm_configs.enabled.each do |config|
-        next unless config.has_api_key?
+      UserApiKey::PROVIDERS.each do |provider|
+        key = resolver.resolve(provider)
+        next unless key
 
-        env_var_name = API_KEY_ENV_MAPPING[config.provider]
-        next unless env_var_name
-
-        api_keys[env_var_name] = config.api_key
+        env_var_name = API_KEY_ENV_MAPPING[provider]
+        api_keys[env_var_name] = key if env_var_name
       end
 
       api_keys

@@ -9,6 +9,9 @@ Rails.application.routes.draw do
   root "pages#home"
   resources :tenants, only: [ :new, :create ]
 
+  # Settings
+  resources :user_api_keys, path: "settings/api-keys"
+
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
   # Projects
