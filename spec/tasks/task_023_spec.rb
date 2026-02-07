@@ -146,7 +146,7 @@ RSpec.describe "Task 023: User-Level API Keys", type: :task do
       expect(client).to have_received(:create_container) do |args|
         binds = args[:binds]
         expect(binds.first).to include("openclaw.json")
-        expect(binds.first).to end_with(":/home/node/.openclaw/openclaw.json")
+        expect(binds.first).to end_with(":/tmp/openclaw_config.json")
       end
     end
   end

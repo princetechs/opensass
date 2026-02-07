@@ -45,12 +45,13 @@ module Containers
         image: OpenSass.config.openclaw_image,
         env: build_environment,
         ports: { "18789/tcp" => port },
-        binds: [ "#{config_path}:/home/node/.openclaw/openclaw.json" ],
+        binds: [ "#{config_path}:/tmp/openclaw_config.json" ],
         memory: OpenSass.config.container_memory_limit,
         cpu: OpenSass.config.container_cpu_limit,
         command: [
           "sh", "-c",
           "mkdir -p /home/node/.openclaw && " \
+          "cp /tmp/openclaw_config.json /home/node/.openclaw/openclaw.json && " \
           "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
         ]
       )
