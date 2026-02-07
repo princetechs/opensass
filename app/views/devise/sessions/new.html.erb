@@ -1,6 +1,6 @@
 <div class="container" style="max-width: 400px; margin: 4rem auto 0; text-align: center;">
   <div style="margin-bottom: 2rem;">
-    <h1 style="font-size: 2rem; margin-bottom: 0.5rem; background: none; color: var(--text-main); -webkit-text-fill-color: initial;">Welcome Back</h1>
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Welcome Back</h1>
     <p style="color: var(--text-muted);">Sign in to your dplyr account</p>
   </div>
 
@@ -32,6 +32,6 @@
   </div>
   
   <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
-    Don't have an account? <%= link_to "Sign up", new_registration_path(resource_name) %>
+    Don't have an account? <%= link_to "Sign up", new_registration_path(resource_name), style: "color: var(--primary); font-weight: 500;" %>
   </div>
 </div>
