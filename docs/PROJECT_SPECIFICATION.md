@@ -292,9 +292,14 @@ end
 - [ ] Wildcard DNS configuration
 - [ ] Nginx/Traefik reverse proxy setup
 - [ ] Request routing to correct container
+- [ ] Request routing to correct container
 - [ ] SSL termination
 
-#### 1.5 Basic LLM Configuration
+#### 1.5 Interactive Access
+- [ ] **Web Terminal**: Browser-based shell access to containers (xterm.js + ActionCable)
+- [ ] **SSH Access**: Direct SSH connection info for advanced users (optional)
+
+#### 1.6 Basic LLM Configuration
 - [ ] Add/manage LLM API keys
 - [ ] Support for major providers (OpenAI, Anthropic)
 - [ ] Secure key storage

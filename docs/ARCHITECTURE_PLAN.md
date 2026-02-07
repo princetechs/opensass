@@ -359,6 +359,23 @@ module Containers
 end
 ```
 
+### Web Terminal Architecture
+
+#### Terminal Data Flow
+```
+[Browser/xterm.js] <==> [ActionCable/WebSocket] <==> [Rails Channel] <==> [Docker Exec API] <==> [Container/Bash]
+```
+
+#### Components
+1. **Frontend**: `xterm.js` + `xterm-addon-fit` wrapped in a Stimulus controller (`terminal_controller.js`).
+2. **ActionCable Channel**: `WebTerminalChannel` handles authentication and streams data.
+3. **Backend Service**: `Containers::TerminalService` manages the Docker Exec stream, forwarding stdin from user to container and stdout/stderr from container to user.
+
+#### Security
+- **Authentication**: Standard Rails session/Devise auth for WebSocket connection.
+- **Authorization**: `pundit` policy check in Channel `subscribed` method to ensure user owns project.
+- **Isolation**: Docker Exec runs inside the specific tenant's container.
+
 ---
 
 ## 📡 Event-Driven Architecture

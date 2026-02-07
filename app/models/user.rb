@@ -52,4 +52,9 @@ class User < ApplicationRecord
   def active_tenants
     tenants.active
   end
+
+  def can_access_project?(project)
+    return false unless project
+    member_of?(project.tenant)
+  end
 end

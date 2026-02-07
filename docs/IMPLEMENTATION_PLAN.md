@@ -1466,6 +1466,13 @@ RAILS_ENV=production
 - [ ] LLM configs API controller
 - [ ] API documentation
 
+### Phase 3.5: Interactive Access (Week 6-7)
+- [ ] Backend: WebTerminalChannel (ActionCable)
+- [ ] Backend: Docker Exec Streamer Service
+- [ ] Frontend: xterm.js integration
+- [ ] UI: Terminal tab in Project view
+- [ ] Security: Pundit authorization for shell access
+
 ### Phase 4: Polish (Week 7-8)
 - [ ] Web UI improvements
 - [ ] Real-time status updates (Turbo)
