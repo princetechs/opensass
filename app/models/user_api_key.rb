@@ -3,6 +3,16 @@
 class UserApiKey < ApplicationRecord
   PROVIDERS = %w[openai anthropic google azure bedrock].freeze
 
+  # Map our provider names to OpenClaw environment variable names
+  API_KEY_ENV_MAPPING = {
+    "anthropic" => "ANTHROPIC_API_KEY",
+    "openai" => "OPENAI_API_KEY",
+    "google" => "GEMINI_API_KEY",
+    "azure" => "AZURE_OPENAI_API_KEY",
+    "bedrock" => "AWS_ACCESS_KEY_ID",
+    "ollama" => nil
+  }.freeze
+
   # Associations
   belongs_to :user
 
