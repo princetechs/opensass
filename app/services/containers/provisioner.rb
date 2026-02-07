@@ -2,16 +2,6 @@
 
 module Containers
   class Provisioner < BaseService
-    # Map our provider names to OpenClaw environment variable names
-    API_KEY_ENV_MAPPING = {
-      "anthropic" => "ANTHROPIC_API_KEY",
-      "openai" => "OPENAI_API_KEY",
-      "google" => "GEMINI_API_KEY",
-      "azure" => "AZURE_OPENAI_API_KEY",
-      "bedrock" => "AWS_ACCESS_KEY_ID",  # Bedrock uses AWS creds
-      "ollama" => nil  # No API key needed for local Ollama
-    }.freeze
-
     def initialize(project:, user: nil)
       super()
       @project = project
@@ -47,21 +37,20 @@ module Containers
 
     def create_docker_container(port)
       ensure_image_exists
-
-      # Build the config JSON with proper escaping
-      config_json = build_openclaw_config_json
+      setup_storage
+      config_path = write_config_file
 
       Docker::Client.instance.create_container(
         name: container_name,
         image: OpenSass.config.openclaw_image,
         env: build_environment,
         ports: { "18789/tcp" => port },
+        binds: [ "#{config_path}:/home/node/.openclaw/openclaw.json" ],
         memory: OpenSass.config.container_memory_limit,
         cpu: OpenSass.config.container_cpu_limit,
         command: [
           "sh", "-c",
           "mkdir -p /home/node/.openclaw && " \
-          "cat > /home/node/.openclaw/openclaw.json << 'EOFCONFIG'\n#{config_json}\nEOFCONFIG\n" \
           "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
         ]
       )
@@ -97,48 +86,29 @@ module Containers
         "PORT" => "3000"
       }
 
-      # Add API keys as environment variables for fallback
-      @project.llm_configs.enabled.each do |config|
-        env_var_name = API_KEY_ENV_MAPPING[config.provider]
-        env[env_var_name] = config.api_key if env_var_name && config.has_api_key?
-      end
+
 
       env
     end
 
-    # Build the complete OpenClaw config JSON
-    def build_openclaw_config_json
-      config = {
-        gateway: {
-          mode: OpenSass.config.gateway_mode,
-          auth: {
-            token: @project.gateway_token
-          },
-          controlUi: {
-            allowInsecureAuth: true
-          }
-        },
-        env: build_api_keys_for_config
-      }
 
-      # Convert to pretty JSON for readability in file
-      JSON.pretty_generate(config)
+
+
+
+    def setup_storage
+      FileUtils.mkdir_p(@project.storage_path)
+      # Ensure secure permissions (only owner can read/write)
+      FileUtils.chmod(0700, @project.storage_path)
     end
 
-    # Build API keys hash for the env section of OpenClaw config
-    def build_api_keys_for_config
-      resolver = ApiKeyResolver.new(user: @user, project: @project)
-      api_keys = {}
+    def write_config_file
+      config_json = Containers::ConfigBuilder.call(project: @project, user: @user)
+      config_path = @project.storage_path.join("openclaw.json")
 
-      UserApiKey::PROVIDERS.each do |provider|
-        key = resolver.resolve(provider)
-        next unless key
+      File.write(config_path, config_json)
+      FileUtils.chmod(0600, config_path)
 
-        env_var_name = API_KEY_ENV_MAPPING[provider]
-        api_keys[env_var_name] = key if env_var_name
-      end
-
-      api_keys
+      config_path
     end
   end
 end
