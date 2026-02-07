@@ -38,6 +38,18 @@ class ContainersController < BaseController
     end
   end
 
+  def reconfigure
+    if @container
+      # Destroy old container and reprovision with updated config
+      Containers::Stopper.call(container: @container) if @container.running?
+      Containers::Destroyer.call(container: @container)
+      ContainerProvisionJob.perform_later(@project.id, user_id: current_user.id)
+      redirect_to project_path(@project), notice: "Container reconfiguring with updated settings..."
+    else
+      redirect_to project_path(@project), alert: "No container to reconfigure."
+    end
+  end
+
   private
 
   def set_project
@@ -51,9 +63,10 @@ class ContainersController < BaseController
   def fetch_logs
     return "" unless @container&.docker_id
 
-    Docker::Client.instance.logs(@container.docker_id, tail: 100)
+    logs = Docker::Client.instance.logs(@container.docker_id, tail: 100)
+    # Force UTF-8 encoding and replace invalid characters
+    logs.to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
   rescue StandardError => e
     "Error fetching logs: #{e.message}"
   end
-
 end

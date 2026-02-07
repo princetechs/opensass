@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ProjectsController < BaseController
-  before_action :set_project, only: [:show, :edit, :update, :destroy]
+  before_action :set_project, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @projects = current_tenant.projects.includes(:container).order(created_at: :desc)
@@ -21,7 +21,7 @@ class ProjectsController < BaseController
     @project.created_by = current_user
 
     if @project.save
-      ContainerProvisionJob.perform_later(@project.id)
+      ContainerProvisionJob.perform_later(@project.id, user_id: current_user.id)
       redirect_to @project, notice: "Project created. Container provisioning..."
     else
       render :new, status: :unprocessable_entity
@@ -53,6 +53,4 @@ class ProjectsController < BaseController
   def project_params
     params.require(:project).permit(:name, :description)
   end
-
-
 end

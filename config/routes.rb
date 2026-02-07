@@ -21,6 +21,7 @@ Rails.application.routes.draw do
         post :start
         post :stop
         post :restart
+        post :reconfigure
       end
     end
     resources :llm_configs, only: [ :index, :new, :create, :edit, :update, :destroy ]
@@ -35,6 +36,7 @@ Rails.application.routes.draw do
             post :start
             post :stop
             post :restart
+            post :reconfigure
             get :logs
           end
         end

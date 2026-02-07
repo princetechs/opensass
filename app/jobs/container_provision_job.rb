@@ -3,9 +3,10 @@
 class ContainerProvisionJob < ApplicationJob
   queue_as :default
 
-  def perform(project_id, auto_start: true)
+  def perform(project_id, user_id: nil, auto_start: true)
     project = Project.find(project_id)
-    result = Containers::Provisioner.call(project: project)
+    user = user_id ? User.find(user_id) : project.created_by
+    result = Containers::Provisioner.call(project: project, user: user)
 
     if result.success? && auto_start
       Containers::Launcher.call(container: result.data)

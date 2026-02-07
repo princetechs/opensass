@@ -105,6 +105,13 @@
              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="M4 17l6-6-6-6"></path><path d="M12 19h8"></path></svg>
             View Logs
           <% end %>
+
+          <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+             <%= button_to reconfigure_project_container_path(@project, @container), class: 'btn btn-secondary', style: "width: 100%; justify-content: center; font-size: 0.8rem; color: var(--text-muted);", data: { confirm: 'This will destroy and recreate the container to apply new configurations (like API keys). Current data in the container may be lost. Continue?' } do %>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
+               Reconfigure Instance
+             <% end %>
+          </div>
       </div>
     </div>
     
