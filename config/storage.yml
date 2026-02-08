@@ -6,29 +6,31 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
-# Use bin/rails credentials:edit to set the AWS secrets (as aws:access_key_id|secret_access_key)
-# amazon:
-#   service: S3
-#   access_key_id: <%= Rails.application.credentials.dig(:aws, :access_key_id) %>
-#   secret_access_key: <%= Rails.application.credentials.dig(:aws, :secret_access_key) %>
-#   region: us-east-1
-#   bucket: your_own_bucket-<%= Rails.env %>
+# Production: AWS S3 Cloud Storage
+# Set these environment variables:
+#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, AWS_S3_BUCKET
+amazon:
+  service: S3
+  access_key_id: <%= ENV["AWS_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["AWS_SECRET_ACCESS_KEY"] %>
+  region: <%= ENV.fetch("AWS_REGION", "us-east-1") %>
+  bucket: <%= ENV["AWS_S3_BUCKET"] %>
 
-# Remember not to checkin your GCS keyfile to a repository
+# Alternative: Google Cloud Storage
+# Set these environment variables:
+#   GCS_PROJECT, GCS_BUCKET
+#   GCS_CREDENTIALS (path to service account JSON or JSON content)
 # google:
 #   service: GCS
-#   project: your_project
-#   credentials: <%= Rails.root.join("path/to/gcs.keyfile") %>
-#   bucket: your_own_bucket-<%= Rails.env %>
+#   project: <%= ENV["GCS_PROJECT"] %>
+#   credentials: <%= ENV["GCS_CREDENTIALS"] %>
+#   bucket: <%= ENV["GCS_BUCKET"] %>
 
-# Use bin/rails credentials:edit to set the Azure Storage secret (as azure_storage:storage_access_key)
+# Alternative: Azure Blob Storage
+# Set these environment variables:
+#   AZURE_STORAGE_ACCOUNT_NAME, AZURE_STORAGE_ACCESS_KEY, AZURE_STORAGE_CONTAINER
 # microsoft:
 #   service: AzureStorage
-#   storage_account_name: your_account_name
-#   storage_access_key: <%= Rails.application.credentials.dig(:azure_storage, :storage_access_key) %>
-#   container: your_container_name-<%= Rails.env %>
-
-# mirror:
-#   service: Mirror
-#   primary: local
-#   mirrors: [ amazon, google, microsoft ]
+#   storage_account_name: <%= ENV["AZURE_STORAGE_ACCOUNT_NAME"] %>
+#   storage_access_key: <%= ENV["AZURE_STORAGE_ACCESS_KEY"] %>
+#   container: <%= ENV["AZURE_STORAGE_CONTAINER"] %>
