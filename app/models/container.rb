@@ -23,7 +23,7 @@ class Container < ApplicationRecord
         self.started_at = Time.current
         self.stopped_at = nil
       end
-      transitions from: [:created, :stopped], to: :running
+      transitions from: [ :created, :stopped ], to: :running
     end
 
     event :stop do
@@ -34,11 +34,11 @@ class Container < ApplicationRecord
     end
 
     event :fail do
-      transitions from: [:created, :running], to: :error
+      transitions from: [ :created, :running ], to: :error
     end
 
     event :remove do
-      transitions from: [:created, :stopped, :error], to: :removed
+      transitions from: [ :created, :stopped, :error ], to: :removed
     end
 
     event :restart do
@@ -87,5 +87,23 @@ class Container < ApplicationRecord
       health_status: status,
       last_health_check: Time.current
     )
+  end
+
+  # Generate a user-friendly container name based on project
+  def docker_name
+    # Try to get the actual container name from Docker if we have the ID
+    if docker_id.present?
+      begin
+        container = Docker::Container.get(docker_id)
+        name = container.info.dig("Name")
+        return name.sub(/^\//, "") if name.present?
+      rescue Docker::Error::NotFoundError, StandardError
+        # Fall back to generated name
+      end
+    end
+
+    # Generate a name based on project info
+    return "openclaw-#{project.tenant.subdomain}-#{project_id}" if project&.tenant&.subdomain
+    "openclaw-container-#{project_id}"
   end
 end

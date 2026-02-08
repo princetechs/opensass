@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_05_123358) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_07_071404) do
   create_table "api_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "tenant_id", null: false
@@ -100,6 +100,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_05_123358) do
     t.index ["subdomain"], name: "index_tenants_on_subdomain", unique: true
   end
 
+  create_table "user_api_keys", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "provider", null: false
+    t.string "api_key", null: false
+    t.string "name"
+    t.boolean "enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "provider"], name: "index_user_api_keys_on_user_id_and_provider", unique: true
+    t.index ["user_id"], name: "index_user_api_keys_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -133,4 +145,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_05_123358) do
   add_foreign_key "memberships", "users"
   add_foreign_key "projects", "tenants"
   add_foreign_key "projects", "users", column: "created_by_id"
+  add_foreign_key "user_api_keys", "users"
 end

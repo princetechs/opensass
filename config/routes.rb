@@ -9,6 +9,9 @@ Rails.application.routes.draw do
   root "pages#home"
   resources :tenants, only: [ :new, :create ]
 
+  # Settings
+  resources :user_api_keys, path: "settings/api-keys"
+
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
   # Projects
@@ -18,6 +21,7 @@ Rails.application.routes.draw do
         post :start
         post :stop
         post :restart
+        post :reconfigure
       end
     end
     resources :llm_configs, only: [ :index, :new, :create, :edit, :update, :destroy ]
@@ -32,6 +36,7 @@ Rails.application.routes.draw do
             post :start
             post :stop
             post :restart
+            post :reconfigure
             get :logs
           end
         end

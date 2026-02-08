@@ -1,0 +1,87 @@
+<div class="container">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1>🔑 API Keys</h1>
+      <p style="color: #8b949e; margin: 0;">Manage your personal LLM API keys. These keys take precedence over project-level keys.</p>
+    </div>
+    <%= link_to new_user_api_key_path, class: "btn btn-primary" do %>
+      + Add API Key
+    <% end %>
+  </div>
+
+  <% if @api_keys.any? %>
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background: #161b22; border-bottom: 1px solid #30363d;">
+            <th style="padding: 1rem; text-align: left; color: #8b949e; font-weight: 500;">Provider</th>
+            <th style="padding: 1rem; text-align: left; color: #8b949e; font-weight: 500;">Name</th>
+            <th style="padding: 1rem; text-align: left; color: #8b949e; font-weight: 500;">API Key</th>
+            <th style="padding: 1rem; text-align: left; color: #8b949e; font-weight: 500;">Status</th>
+            <th style="padding: 1rem; text-align: right; color: #8b949e; font-weight: 500;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @api_keys.each do |key| %>
+            <tr style="border-bottom: 1px solid #30363d;">
+              <td style="padding: 1rem;">
+                <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <% case key.provider %>
+                  <% when "openai" %>
+                    <span style="color: #10a37f;">●</span>
+                  <% when "anthropic" %>
+                    <span style="color: #d97706;">●</span>
+                  <% when "google" %>
+                    <span style="color: #4285f4;">●</span>
+                  <% when "azure" %>
+                    <span style="color: #0078d4;">●</span>
+                  <% else %>
+                    <span style="color: #8b949e;">●</span>
+                  <% end %>
+                  <strong><%= key.provider.titleize %></strong>
+                </span>
+              </td>
+              <td style="padding: 1rem; color: #8b949e;">
+                <%= key.name.presence || "—" %>
+              </td>
+              <td style="padding: 1rem;">
+                <code style="background: #21262d; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
+                  <%= key.masked_key %>
+                </code>
+              </td>
+              <td style="padding: 1rem;">
+                <% if key.enabled? %>
+                  <span style="color: #3fb950; font-size: 0.85rem;">● Enabled</span>
+                <% else %>
+                  <span style="color: #8b949e; font-size: 0.85rem;">○ Disabled</span>
+                <% end %>
+              </td>
+              <td style="padding: 1rem; text-align: right;">
+                <%= link_to "Edit", edit_user_api_key_path(key), style: "color: #58a6ff; text-decoration: none; margin-right: 1rem;" %>
+                <%= button_to "Delete", user_api_key_path(key), method: :delete, 
+                    data: { confirm: "Are you sure you want to delete this API key?" },
+                    style: "background: transparent; border: none; color: #f85149; cursor: pointer;" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="card" style="text-align: center; padding: 3rem;">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">🔐</div>
+      <h3 style="margin: 0 0 0.5rem;">No API Keys</h3>
+      <p style="color: #8b949e; margin: 0 0 1.5rem;">Add your personal LLM API keys to use them across all your projects.</p>
+      <%= link_to "Add Your First API Key", new_user_api_key_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+
+  <div style="margin-top: 2rem; padding: 1rem; background: #161b22; border-radius: 6px; border: 1px solid #30363d;">
+    <h4 style="margin: 0 0 0.5rem; color: #8b949e;">💡 How It Works</h4>
+    <ul style="margin: 0; padding-left: 1.5rem; color: #8b949e; font-size: 0.9rem;">
+      <li>Your personal API keys take precedence over project-level keys</li>
+      <li>API keys are encrypted and never shown in full after saving</li>
+      <li>Supported providers: OpenAI, Anthropic, Google, Azure, Bedrock</li>
+    </ul>
+  </div>
+</div>

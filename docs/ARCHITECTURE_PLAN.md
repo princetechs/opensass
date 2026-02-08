@@ -359,6 +359,31 @@ module Containers
 end
 ```
 
+### Web Terminal Architecture
+
+> **Implementation Status**: ✅ Completed (2026-02-07)
+
+#### Terminal Data Flow
+```
+[Browser/DOM Terminal] <=> [ActionCable/WebSocket] <=> [Rails Channel] <=> [Docker Exec API] <=> [Container/sh]
+```
+
+#### Components
+1. **Frontend**: Custom DOM-based terminal wrapped in a Stimulus controller (`terminal_controller.js`).
+   - Click-to-connect lazy loading (connection established on user click)
+   - Fullscreen toggle with ESC key support
+   - Command history (↑/↓ arrows)
+   - Color-coded output
+2. **ActionCable Channel**: `WebTerminalChannel` handles authentication and command execution.
+3. **Backend**: `Docker::Container#exec` executes commands via `sh -c` wrapper.
+
+> **Note**: Originally planned to use `xterm.js`, but CDN ESM import compatibility issues led to using a simpler custom DOM-based terminal that works reliably.
+
+#### Security
+- **Authentication**: Standard Rails session/Devise auth for WebSocket connection.
+- **Authorization**: Project access check in Channel `subscribed` method to ensure user owns project.
+- **Isolation**: Docker Exec runs inside the specific tenant's container.
+
 ---
 
 ## 📡 Event-Driven Architecture

@@ -159,7 +159,7 @@ class ContainerInstance
   :resource_usage     # JSONB: {cpu: %, memory: %, disk: mb}
 end
 
-# LLMConfiguration - API keys for LLM providers
+# LLMConfiguration - API keys for LLM providers (project-level)
 class LLMConfiguration
   belongs_to :project
   
@@ -168,6 +168,16 @@ class LLMConfiguration
   :model_name         # Default model (e.g., "gpt-4o")
   :is_primary         # Primary provider flag
   :settings           # JSONB for provider-specific settings
+end
+
+# UserApiKey - API keys for LLM providers (user-level, takes precedence)
+class UserApiKey
+  belongs_to :user
+  
+  :provider           # openai | anthropic | google | azure | bedrock
+  :api_key            # Encrypted API key
+  :name               # User-friendly name for the key
+  :enabled            # Whether key is active
 end
 
 # UsageRecord - Track usage for billing
@@ -292,9 +302,14 @@ end
 - [ ] Wildcard DNS configuration
 - [ ] Nginx/Traefik reverse proxy setup
 - [ ] Request routing to correct container
+- [ ] Request routing to correct container
 - [ ] SSL termination
 
-#### 1.5 Basic LLM Configuration
+#### 1.5 Interactive Access
+- [ ] **Web Terminal**: Browser-based shell access to containers (xterm.js + ActionCable)
+- [ ] **SSH Access**: Direct SSH connection info for advanced users (optional)
+
+#### 1.6 Basic LLM Configuration
 - [ ] Add/manage LLM API keys
 - [ ] Support for major providers (OpenAI, Anthropic)
 - [ ] Secure key storage

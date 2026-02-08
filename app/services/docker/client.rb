@@ -18,7 +18,7 @@ module Docker
     end
 
     # Container operations
-    def create_container(name:, image:, env: {}, ports: {}, memory: nil, cpu: nil, command: nil)
+    def create_container(name:, image:, env: {}, ports: {}, binds: [], memory: nil, cpu: nil, command: nil)
       container_config = {
         "name" => name,
         "Image" => image,
@@ -27,6 +27,7 @@ module Docker
         "ExposedPorts" => ports.transform_values { |_| {} },
         "HostConfig" => {
           "PortBindings" => build_port_bindings(ports),
+          "Binds" => binds,
           "Memory" => parse_memory(memory),
           "NanoCpus" => parse_cpu(cpu)
         }.compact
@@ -129,7 +130,7 @@ module Docker
 
     def build_port_bindings(ports)
       ports.transform_values do |host_port|
-        [{ "HostPort" => host_port.to_s }]
+        [ { "HostPort" => host_port.to_s } ]
       end
     end
 

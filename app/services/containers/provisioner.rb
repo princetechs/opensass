@@ -2,9 +2,10 @@
 
 module Containers
   class Provisioner < BaseService
-    def initialize(project:)
+    def initialize(project:, user: nil)
       super()
       @project = project
+      @user = user
     end
 
     private
@@ -15,7 +16,7 @@ module Containers
 
       port = allocate_port
       docker_container = create_docker_container(port)
-      
+
       @result = create_container_record(docker_container.id, port)
       @project.reload
     rescue StandardError => e
@@ -36,18 +37,20 @@ module Containers
 
     def create_docker_container(port)
       ensure_image_exists
+      setup_storage
+      config_path = write_config_file
 
       Docker::Client.instance.create_container(
         name: container_name,
         image: OpenSass.config.openclaw_image,
         env: build_environment,
         ports: { "18789/tcp" => port },
+        binds: [ "#{config_path}:/home/node/.openclaw/openclaw.json" ],
         memory: OpenSass.config.container_memory_limit,
         cpu: OpenSass.config.container_cpu_limit,
         command: [
           "sh", "-c",
           "mkdir -p /home/node/.openclaw && " \
-          "echo '{\"gateway\":{\"mode\":\"#{OpenSass.config.gateway_mode}\",\"auth\":{\"token\":\"'\"$OPENCLAW_GATEWAY_TOKEN\"'\"},\"controlUi\":{\"allowInsecureAuth\":true}}}' > /home/node/.openclaw/openclaw.json && " \
           "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
         ]
       )
@@ -74,8 +77,6 @@ module Containers
     end
 
     def build_environment
-      config = @project.llm_configs.primary.first || @project.llm_configs.enabled.first
-
       env = {
         "OPENCLAW_GATEWAY_TOKEN" => @project.gateway_token,
         "OPENCLAW_GATEWAY_CONTROLUI_ALLOWINSECUREAUTH" => "true",
@@ -85,13 +86,29 @@ module Containers
         "PORT" => "3000"
       }
 
-      if config
-        env["LLM_PROVIDER"] = config.provider
-        env["LLM_MODEL"] = config.llm_model
-        env["LLM_API_KEY"] = config.api_key if config.has_api_key?
-      end
+
 
       env
+    end
+
+
+
+
+
+    def setup_storage
+      FileUtils.mkdir_p(@project.storage_path)
+      # Ensure secure permissions (only owner can read/write)
+      FileUtils.chmod(0700, @project.storage_path)
+    end
+
+    def write_config_file
+      config_json = Containers::ConfigBuilder.call(project: @project, user: @user)
+      config_path = @project.storage_path.join("openclaw.json")
+
+      File.write(config_path, config_json)
+      FileUtils.chmod(0600, config_path)
+
+      config_path
     end
   end
 end

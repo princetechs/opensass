@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :tenants, through: :memberships
   has_many :created_projects, class_name: "Project", foreign_key: "created_by_id"
+  has_many :user_api_keys, dependent: :destroy
 
   # Validations
   validates :first_name, presence: true, length: { maximum: 50 }
@@ -51,5 +52,15 @@ class User < ApplicationRecord
 
   def active_tenants
     tenants.active
+  end
+
+  def can_access_project?(project)
+    return false unless project
+    member_of?(project.tenant)
+  end
+
+  # Returns the user's API key for a given provider
+  def api_key_for(provider)
+    user_api_keys.enabled.find_by(provider: provider)&.api_key
   end
 end

@@ -54,7 +54,9 @@ bin/rails tasks:status
 | 018 | Integration Tests | Complete |
 | 019 | UI Polish & Styling | Complete |
 | 020 | Production Deployment Config | Complete |
-| 021 | OpenClaw Gateway Authorization | Pending |
+| 021 | OpenClaw Gateway Authorization | Complete |
+| 022 | Web Terminal Access | Complete |
+| 023 | User-Level API Keys | Complete |
 
 ## Quick Commands
 

@@ -32,7 +32,7 @@ class Project < ApplicationRecord
     end
 
     event :start do
-      transitions from: [:provisioning, :stopped], to: :running
+      transitions from: [ :provisioning, :stopped ], to: :running
     end
 
     event :stop do
@@ -40,7 +40,7 @@ class Project < ApplicationRecord
     end
 
     event :fail do
-      transitions from: [:pending, :provisioning, :running], to: :error
+      transitions from: [ :pending, :provisioning, :running ], to: :error
     end
 
     event :recover do
@@ -57,6 +57,10 @@ class Project < ApplicationRecord
   def api_url
     return nil unless container&.host_port
     "http://localhost:#{container.host_port}/api?token=#{gateway_token}"
+  end
+
+  def storage_path
+    Rails.root.join("storage", "tenants", tenant_id.to_s, "projects", id.to_s)
   end
 
   private
