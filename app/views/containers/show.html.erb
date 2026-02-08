@@ -30,7 +30,6 @@
   </div>
 </div>
 
-<div class="card" style="background: #0d1117; border-color: #30363d; padding: 0;">
-
-  <pre style="padding: 1rem; overflow-x: auto; font-family: 'Menlo', 'Monaco', 'Courier New', monospace; font-size: 0.9rem; line-height: 1.5; color: #c9d1d9; max-height: 600px; overflow-y: auto; white-space: pre-wrap;"><%= @logs.presence || "No logs available." %></pre>
+<div class="card" style="background: #0d1117; border-color: var(--border-default); padding: 0; overflow: hidden;">
+  <pre style="padding: 1.5rem; overflow-x: auto; font-family: 'Menlo', 'Monaco', 'Courier New', monospace; font-size: 0.875rem; line-height: 1.6; color: #c9d1d9; max-height: 600px; overflow-y: auto; white-space: pre-wrap; margin: 0;"><%= @logs.presence || "No logs available." %></pre>
 </div>
