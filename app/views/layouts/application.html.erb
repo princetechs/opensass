@@ -7,19 +7,19 @@
   <%= csp_meta_tag %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css">
   <%= javascript_importmap_tags %>
 </head>
 <body>
   <nav>
-    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="container">
       <div style="display: flex; align-items: center; gap: 2rem;">
         <a href="/" class="logo">dplyr</a>
         <% if current_user %>
-          <div class="nav-links" style="display: flex; gap: 1.5rem;">
-            <%= link_to "Dashboard", dashboard_path, style: "color: var(--text-main); font-weight: 500;" %>
+          <div style="display: flex; gap: 1.5rem;">
+            <%= link_to "Dashboard", dashboard_path, style: "color: var(--text-primary); font-weight: 500;" %>
             <%= link_to "Projects", projects_path, style: "color: var(--text-muted); font-weight: 500;" %>
           </div>
         <% end %>
@@ -27,16 +27,22 @@
       
       <% if current_user %>
         <div class="nav-meta">
+
           <%= link_to "🔑 API Keys", user_api_keys_path, style: "color: var(--text-muted); text-decoration: none;" %>
           <span style="color: var(--border-color);">|</span>
           <span style="color: var(--text-muted);"><%= current_user.email %></span>
           <span style="color: var(--border-color);">|</span>
           <%= button_to "Logout", destroy_user_session_path, method: :delete, style: "background: none; border: none; color: var(--text-muted); cursor: pointer; font-family: inherit; font-size: inherit; padding: 0;" %>
+
+          <span><%= current_user.email %></span>
+          <span style="color: var(--border-default);">|</span>
+          <%= button_to "Logout", destroy_user_session_path, method: :delete, class: "btn-icon", style: "height: auto; width: auto;" %>
+
         </div>
       <% else %>
-         <div class="nav-links" style="display: flex; gap: 1rem;">
-            <%= link_to "Login", new_user_session_path, class: "btn btn-secondary", style: "padding: 0.5rem 1rem;" %>
-            <%= link_to "Get Started", new_user_registration_path, class: "btn", style: "padding: 0.5rem 1rem;" %>
+         <div style="display: flex; gap: 1rem;">
+            <%= link_to "Login", new_user_session_path, class: "btn btn-secondary" %>
+            <%= link_to "Get Started", new_user_registration_path, class: "btn" %>
          </div>
       <% end %>
     </div>
@@ -44,12 +50,12 @@
   
   <main class="container">
     <% if notice %>
-      <div class="flash notice" style="background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 2rem;">
+      <div class="flash notice">
         <%= notice %>
       </div>
     <% end %>
     <% if alert %>
-      <div class="flash alert" style="background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 2rem;">
+      <div class="flash alert">
         <%= alert %>
       </div>
     <% end %>
