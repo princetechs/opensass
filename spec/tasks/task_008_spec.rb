@@ -38,6 +38,11 @@ RSpec.describe "Task 008: Container Provisioner", type: :task do
       container = stub_container_create(client)
       stub_container_lifecycle(client)
       stub_image_operations(client)
+
+      # Mock file operations
+      allow(FileUtils).to receive(:mkdir_p)
+      allow(FileUtils).to receive(:chmod)
+      allow(File).to receive(:write)
     end
 
     describe ".call" do
@@ -105,13 +110,16 @@ RSpec.describe "Task 008: Container Provisioner", type: :task do
         )
       end
 
-      it "includes provider-specific API key when LLM config present" do
+      it "generates config file for provider-specific API key when LLM config present" do
         create(:llm_config, project: project, provider: "openai", llm_model: "gpt-4o", api_key: "sk-test-key", enabled: true)
+
+        expect(Containers::ConfigBuilder).to receive(:call).with(project: project, user: nil).and_call_original
 
         Containers::Provisioner.call(project: project)
 
-        expect(client).to have_received(:create_container).with(
-          hash_including(env: hash_including("OPENAI_API_KEY" => "sk-test-key"))
+        expect(File).to have_received(:write).with(
+          satisfy { |path| path.to_s.end_with?("openclaw.json") },
+          include('"OPENAI_API_KEY": "sk-test-key"')
         )
       end
     end

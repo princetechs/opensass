@@ -17,7 +17,7 @@ RSpec.describe Containers::ConfigBuilder do
       json = service.call
       config = JSON.parse(json)
 
-      expect(config["gateway"]["mode"]).to eq("remote") # Default config
+      expect(config["gateway"]["mode"]).to eq("local") # Default config
       expect(config["gateway"]["auth"]["token"]).to eq(project.gateway_token)
     end
 

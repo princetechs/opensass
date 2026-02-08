@@ -58,8 +58,19 @@ gem "pagy"
 # State machine
 gem "aasm"
 
-# PostgreSQL for production
-gem "pg", group: :production
+
+# PostgreSQL (primary database for all environments)
+gem "pg"
+
+# Cloud Storage (AWS S3) - required for production Active Storage
+gem "aws-sdk-s3", require: false
+
+# Error tracking (Sentry)
+gem "sentry-ruby"
+gem "sentry-rails"
+
+# Structured logging for production
+gem "lograge"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
