@@ -45,6 +45,15 @@ class Tenant < ApplicationRecord
     trial_ends_at.present? && trial_ends_at <= Time.current
   end
 
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["active", "created_at", "id", "name", "plan", "settings", "subdomain", "trial_ends_at", "updated_at"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["memberships", "projects", "users"]
+  end
+
   private
 
   def normalize_subdomain

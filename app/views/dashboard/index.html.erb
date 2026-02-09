@@ -1,3 +1,110 @@
+<% if current_user.trial_active? %>
+  <div class="trial-dashboard-banner">
+    <div class="trial-banner-content">
+      <span class="trial-icon">⏱️</span>
+      <span class="trial-text">
+        <strong>Trial Active</strong> — Expires in: 
+        <span id="dashboard-trial-countdown" data-ends-at="<%= current_user.trial_ends_at.iso8601 %>">calculating...</span>
+      </span>
+    </div>
+    <%= link_to "Subscribe Now", new_subscription_path, class: "trial-subscribe-btn" %>
+  </div>
+<% elsif current_user.trial_used? && !current_user.active_subscription? %>
+  <div class="trial-dashboard-banner expired">
+    <div class="trial-banner-content">
+      <span class="trial-icon">⚠️</span>
+      <span class="trial-text">
+        <strong>Trial Expired</strong> — Subscribe to continue using all features
+      </span>
+    </div>
+    <%= link_to "Subscribe Now", new_subscription_path, class: "trial-subscribe-btn" %>
+  </div>
+<% end %>
+
+<style>
+  .trial-dashboard-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 12px;
+    padding: 16px 24px;
+    margin-bottom: 24px;
+  }
+
+  .trial-dashboard-banner.expired {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.15) 100%);
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+
+  .trial-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .trial-icon {
+    font-size: 1.5rem;
+  }
+
+  .trial-text {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  #dashboard-trial-countdown {
+    color: #10b981;
+    font-weight: 700;
+    font-family: monospace;
+    font-size: 1rem;
+  }
+
+  .trial-subscribe-btn {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .trial-subscribe-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const countdownEl = document.getElementById('dashboard-trial-countdown');
+    if (!countdownEl) return;
+
+    const endsAt = new Date(countdownEl.dataset.endsAt);
+    
+    function updateCountdown() {
+      const now = new Date();
+      const diff = endsAt - now;
+
+      if (diff <= 0) {
+        countdownEl.textContent = 'Expired';
+        countdownEl.style.color = '#ef4444';
+        return;
+      }
+
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      countdownEl.textContent = `${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  });
+</script>
+
 <div class="dashboard-header">
   <div>
     <h1>Dashboard</h1>

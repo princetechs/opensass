@@ -42,4 +42,14 @@ class LlmConfig < ApplicationRecord
 
     project.llm_configs.where.not(id: id).update_all(is_primary: false)
   end
+
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["api_key", "created_at", "enabled", "id", "is_primary", "llm_model", "project_id", 
+     "provider", "updated_at"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["project"]
+  end
 end
