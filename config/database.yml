@@ -27,7 +27,7 @@ production:
     database: <%= ENV.fetch("DATABASE_NAME", "opensass_production") %>
     username: <%= ENV["DATABASE_USERNAME"] %>
     password: <%= ENV["DATABASE_PASSWORD"] %>
-    host: <%= ENV["DATABASE_HOST"] %>
+    host: <%= ENV["DB_HOST"] %>
   cache:
     <<: *default
     database: opensass_production_cache
