@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenSass Auto-Scaling Monitor
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=ec2-user
+ExecStart=/home/ec2-user/.openclaw/workspace/opensass/scripts/autoscale.sh
+Restart=on-failure
+RestartSec=30
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+StandardOutput=append:/var/log/opensass-autoscale.log
+StandardError=append:/var/log/opensass-autoscale.log
+
+[Install]
+WantedBy=multi-user.target
