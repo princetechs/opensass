@@ -15,9 +15,9 @@ CHECK_INTERVAL=60
 REGION="ap-south-1"
 AMI_ID="ami-0317b0f0a0144b137"
 INSTANCE_TYPE="t3.medium"
-SECURITY_GROUP="launch-wizard-4"
-KEY_PAIR="${OPENSASS_KEY_PAIR:-opensass-key}"  # set via env or default
-SUBNET_ID="${OPENSASS_SUBNET_ID:-}"            # optional, uses default if empty
+SECURITY_GROUP="sg-08b831c69c36fc2d6"
+KEY_PAIR="${OPENSASS_KEY_PAIR:-opensass}"
+SUBNET_ID="${OPENSASS_SUBNET_ID:-subnet-021ca14a683cb6a63}"
 MANAGER_IP="172.31.25.82"
 SWARM_JOIN_TOKEN_FILE="$SCRIPTS_DIR/swarm-join-token.txt"
 
