@@ -13,40 +13,22 @@ export RAILS_ENV=production
 CONF="/etc/nginx/tenant-ports.conf"
 TMPCONF=$(mktemp)
 
-# Query running projects with their subdomains and ports from Rails
-rails runner '
-Project.joins(:container).where(containers: { status: "running" }).find_each do |p|
+# Query running projects with their container ports
+bin/rails runner '
+Project.includes(:container).where(status: "running").find_each do |p|
   c = p.container
-  next unless c.port.present? && p.subdomain.present?
-  puts "#{p.subdomain} #{c.port}"
+  next unless c && c.host_port.present?
+  subdomain = "#{p.name.parameterize}-#{p.id}"
+  puts "\"#{subdomain}.1mins.in\" #{c.host_port};"
 end
-' 2>/dev/null | while read -r subdomain port; do
-  cat >> "$TMPCONF" <<EOF
-server {
-    listen 80;
-    server_name ${subdomain}.opensass.live;
+' > "$TMPCONF" 2>/dev/null
 
-    location / {
-        proxy_pass http://127.0.0.1:${port};
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade \$http_upgrade;
-        proxy_set_header Connection "upgrade";
-    }
-}
-EOF
-done
-
-# Only update if content changed
-if ! diff -q "$TMPCONF" "$CONF" &>/dev/null 2>&1; then
+if [ -s "$TMPCONF" ]; then
   sudo cp "$TMPCONF" "$CONF"
   sudo nginx -t && sudo systemctl reload nginx
-  echo "Nginx tenant-ports.conf updated and reloaded"
+  echo "Updated: $(cat $CONF)"
 else
-  echo "No changes to tenant-ports.conf"
+  echo "No running projects found"
 fi
 
 rm -f "$TMPCONF"
