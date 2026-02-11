@@ -3,7 +3,7 @@
 class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
-         :trackable, :confirmable, :lockable, :timeoutable
+         :trackable, :lockable, :timeoutable
 
   # Associations
   has_many :memberships, dependent: :destroy
