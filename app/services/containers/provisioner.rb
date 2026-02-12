@@ -16,10 +16,13 @@ module Containers
 
       port = allocate_port
       config_json = build_config_json
-      service_result = create_swarm_service(port, config_json)
+      container_id = create_docker_container(port, config_json)
 
-      @result = create_container_record(service_result[:service_id], port, service_result[:config_name])
-      @project.reload
+      @result = create_container_record(container_id, port)
+      # Mark as running immediately since Docker container is up
+      @result.update!(status: "running", started_at: Time.current)
+      @project.start! if @project.may_start?
+      Containers::NginxUpdater.call
     rescue StandardError => e
       @project.fail! if @project.may_fail?
       add_error(e.message)
@@ -36,44 +39,58 @@ module Containers
       PortAllocator.allocate
     end
 
-    def create_swarm_service(port, config_json)
+    def create_docker_container(port, config_json)
       ensure_image_exists
 
-      Docker::SwarmClient.instance.create_service(
-        name: service_name,
-        image: OpenSass.config.openclaw_image,
-        env: build_environment,
-        port: port,
-        config_json: config_json,
-        memory: OpenSass.config.container_memory_limit,
-        cpu: OpenSass.config.container_cpu_limit,
-        command: [
-          "sh", "-c",
-          "mkdir -p /home/node/.openclaw && " \
-          "cp /tmp/openclaw_config.json /home/node/.openclaw/openclaw.json && " \
-          "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
-        ]
-      )
+      container_name = "openclaw-#{@project.tenant.subdomain}-#{@project.id}"
+
+      # Write config to a temp file
+      config_dir = "/tmp/openclaw-configs"
+      FileUtils.mkdir_p(config_dir)
+      config_path = "#{config_dir}/#{container_name}.json"
+      File.write(config_path, config_json)
+
+      env_args = build_environment.map { |k, v| "-e #{Shellwords.escape("#{k}=#{v}")}" }.join(" ")
+
+      # Remove existing container if any
+      system("docker rm -f #{container_name} 2>/dev/null")
+
+      cmd = [
+        "docker run -d",
+        "--name #{container_name}",
+        "--restart unless-stopped",
+        "-p #{port}:18789",
+        "-v #{config_path}:/home/node/.openclaw/openclaw.json:ro",
+        "-v #{container_name}-data:/home/node/.openclaw/workspace",
+        "--memory #{OpenSass.config.container_memory_limit}",
+        "--memory-swap #{memory_swap}",
+        env_args,
+        OpenSass.config.openclaw_image,
+        "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
+      ].join(" ")
+
+      result = `#{cmd} 2>&1`.strip
+      raise "Docker run failed: #{result}" unless $?.success?
+
+      # Verify it's running
+      verify = `docker ps -q --filter name=#{container_name} 2>&1`.strip
+      raise "Container not running after start" if verify.empty?
+
+      result[0..11] # short container ID
     end
 
     def ensure_image_exists
-      client = Docker::SwarmClient.instance
-      return if client.image_exists?(OpenSass.config.openclaw_image)
-
-      client.pull_image(OpenSass.config.openclaw_image)
+      return if system("docker image inspect #{OpenSass.config.openclaw_image} > /dev/null 2>&1")
+      system("docker pull #{OpenSass.config.openclaw_image}")
     end
 
-    def create_container_record(service_id, port, config_name = nil)
+    def create_container_record(container_id, port)
       Container.create!(
         project: @project,
-        docker_id: service_id,
+        docker_id: container_id,
         host_port: port,
         status: "created"
       )
-    end
-
-    def service_name
-      "openclaw-#{@project.tenant.subdomain}-#{@project.id}"
     end
 
     def build_environment
@@ -89,6 +106,12 @@ module Containers
 
     def build_config_json
       Containers::ConfigBuilder.call(project: @project, user: @user)
+    end
+
+    def memory_swap
+      mem = OpenSass.config.container_memory_limit
+      val = mem.to_i
+      "#{val * 2}g"
     end
   end
 end

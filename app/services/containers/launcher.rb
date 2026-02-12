@@ -14,9 +14,9 @@ module Containers
       validate_container!
 
       if @restart && @container.running?
-        restart_service
+        restart_container
       else
-        start_service
+        start_container
       end
 
       update_project_status
@@ -38,17 +38,27 @@ module Containers
       @container.created? || @container.stopped? || (@restart && @container.running?)
     end
 
-    def start_service
-      service_name = service_name_for(@container)
-      Docker::SwarmClient.instance.start_service(service_name)
+    def start_container
+      docker_id = @container.docker_id
+      # Try starting by ID first, then by name pattern
+      result = `docker start #{docker_id} 2>&1`.strip
+      unless $?.success?
+        # Try finding by project pattern
+        name = find_container_name
+        if name
+          result = `docker start #{name} 2>&1`.strip
+          raise "Failed to start container: #{result}" unless $?.success?
+        else
+          raise "Failed to start container: #{result}"
+        end
+      end
       @container.start!
     end
 
-    def restart_service
-      service_name = service_name_for(@container)
-      Docker::SwarmClient.instance.stop_service(service_name)
-      sleep 2
-      Docker::SwarmClient.instance.start_service(service_name)
+    def restart_container
+      docker_id = @container.docker_id
+      name = find_container_name || docker_id
+      `docker restart #{name} 2>&1`
       @container.restart!
     end
 
@@ -57,9 +67,16 @@ module Containers
       project.start! if project.may_start?
     end
 
-    def service_name_for(container)
-      project = container.project
-      "openclaw-#{project.tenant.subdomain}-#{project.id}"
+    def find_container_name
+      project = @container.project
+      # Find any container matching the project ID
+      result = `docker ps -a --filter "label=project_id=#{project.id}" --format "{{.Names}}" 2>/dev/null`.strip
+      return result unless result.empty?
+
+      # Fallback: search by naming pattern
+      pattern = "openclaw-.*-#{project.id}$"
+      result = `docker ps -a --format "{{.Names}}" 2>/dev/null`.strip
+      result.split("\n").find { |n| n.match?(pattern) }
     end
   end
 end
