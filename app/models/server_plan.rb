@@ -22,67 +22,22 @@ class ServerPlan
     parts.join(" · ")
   end
 
+  # Default regions (handled internally, not shown to user)
+  DEFAULT_AWS_REGION = "ap-south-1"
+  DEFAULT_HETZNER_REGION = "fsn1"
+
   PLANS = [
     new(
-      id: "hetzner-cx22", provider: "hetzner", name: "CX22",
-      display_name: "Starter", vcpus: 2, ram_gb: 4, disk_gb: 40,
-      price_cents: 1200, featured: false, internal: false,
-      regions: [
-        { id: "fsn1", name: "Falkenstein, DE" },
-        { id: "nbg1", name: "Nuremberg, DE" },
-        { id: "hel1", name: "Helsinki, FI" },
-        { id: "ash",  name: "Ashburn, US" },
-        { id: "hil",  name: "Hillsboro, US" },
-        { id: "sin",  name: "Singapore" }
-      ]
+      id: "standard", provider: "aws", name: "t3.small",
+      display_name: "Standard", vcpus: 2, ram_gb: 2, disk_gb: 20,
+      price_cents: 800, featured: false, internal: false,
+      regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
     ),
     new(
-      id: "hetzner-cx32", provider: "hetzner", name: "CX32",
-      display_name: "Growth", vcpus: 3, ram_gb: 8, disk_gb: 80,
-      price_cents: 1800, featured: true, internal: false,
-      regions: [
-        { id: "fsn1", name: "Falkenstein, DE" },
-        { id: "nbg1", name: "Nuremberg, DE" },
-        { id: "hel1", name: "Helsinki, FI" },
-        { id: "ash",  name: "Ashburn, US" },
-        { id: "hil",  name: "Hillsboro, US" },
-        { id: "sin",  name: "Singapore" }
-      ]
-    ),
-    new(
-      id: "hetzner-cx42", provider: "hetzner", name: "CX42",
-      display_name: "Pro", vcpus: 4, ram_gb: 16, disk_gb: 160,
-      price_cents: 3000, featured: false, internal: false,
-      regions: [
-        { id: "fsn1", name: "Falkenstein, DE" },
-        { id: "nbg1", name: "Nuremberg, DE" },
-        { id: "hel1", name: "Helsinki, FI" },
-        { id: "ash",  name: "Ashburn, US" },
-        { id: "hil",  name: "Hillsboro, US" },
-        { id: "sin",  name: "Singapore" }
-      ]
-    ),
-    new(
-      id: "hetzner-cx52", provider: "hetzner", name: "CX52",
-      display_name: "Business", vcpus: 8, ram_gb: 32, disk_gb: 240,
-      price_cents: 5500, featured: false, internal: false,
-      regions: [
-        { id: "fsn1", name: "Falkenstein, DE" },
-        { id: "nbg1", name: "Nuremberg, DE" },
-        { id: "hel1", name: "Helsinki, FI" },
-        { id: "ash",  name: "Ashburn, US" },
-        { id: "hil",  name: "Hillsboro, US" },
-        { id: "sin",  name: "Singapore" }
-      ]
-    ),
-    new(
-      id: "aws-free", provider: "aws", name: "c7i-flex.large",
-      display_name: "Dev (Internal)", vcpus: 2, ram_gb: 4, disk_gb: nil,
-      price_cents: 0, featured: false, internal: true,
-      regions: [
-        { id: "ap-south-1", name: "Mumbai, IN" },
-        { id: "us-east-1", name: "N. Virginia, US" }
-      ]
+      id: "pro", provider: "aws", name: "c7i-flex.large",
+      display_name: "Pro", vcpus: 2, ram_gb: 4, disk_gb: 40,
+      price_cents: 1500, featured: true, internal: false,
+      regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
     )
   ].freeze
 
@@ -96,5 +51,9 @@ class ServerPlan
 
   def self.for_subscribers
     PLANS.reject(&:internal)
+  end
+
+  def default_region
+    regions&.first&.dig(:id) || DEFAULT_AWS_REGION
   end
 end

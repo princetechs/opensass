@@ -42,6 +42,8 @@ gem "thruster", require: false
 
 # Authentication
 gem "devise"
+gem "omniauth-google-oauth2"
+gem "omniauth-rails_csrf_protection"
 
 # Docker API
 gem "docker-api", "~> 2.2"

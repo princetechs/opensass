@@ -6,71 +6,44 @@
       <% end %>
       <h1 style="margin: 0;">Deploy New Agent</h1>
     </div>
-    <p class="subtitle">Configure and launch your OpenClaw instance</p>
+    <p class="subtitle">Configure and launch your OpenClaw instance in under a minute.</p>
   </div>
 </div>
 
-<div class="container" style="max-width: 800px; margin: 0 auto;">
-
-  <!-- Progress Bar -->
-  <div id="wizard-progress" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem; padding: 1rem 1.5rem; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color);">
-    <% ["Name", "Server", "Region", "AI Model", "Channel", "Review"].each_with_index do |label, i| %>
-      <div class="wizard-step-indicator" data-step="<%= i + 1 %>" style="flex: 1; text-align: center;">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-          <span class="step-number" style="width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; border: 2px solid var(--border-color); color: var(--text-muted); transition: all 0.3s;"><%= i + 1 %></span>
-          <span class="step-label" style="font-size: 0.75rem; color: var(--text-muted); transition: all 0.3s; display: none;"><%= label %></span>
-        </div>
-      </div>
-      <% if i < 5 %>
-        <div style="flex: 0 0 20px; height: 1px; background: var(--border-color);"></div>
-      <% end %>
-    <% end %>
-  </div>
-
-  <%= form_with model: @project, id: "project-wizard-form" do |f| %>
+<div class="container" style="max-width: 700px; margin: 0 auto;">
+  <%= form_with model: @project, id: "project-form" do |f| %>
     <% if @project.errors.any? %>
       <div class="flash alert" style="margin-bottom: 1.5rem;">
         <ul><% @project.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul>
       </div>
     <% end %>
 
-    <!-- Step 1: Name & Description -->
-    <div class="wizard-step card" data-step="1" style="display: block;">
-      <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Name Your Agent</h2>
-      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Choose a name and describe what your agent does.</p>
-
-      <div class="form-group">
-        <%= f.label :name %>
-        <%= f.text_field :name, placeholder: "e.g. My Awesome Agent", autofocus: true, class: "form-input", id: "project_name" %>
-        <p style="font-size: 0.875rem; color: var(--text-dim); margin-top: 0.5rem;">This will be used in your agent's URL.</p>
-      </div>
-
-      <div class="form-group">
-        <%= f.label :description %>
-        <%= f.text_area :description, rows: 3, placeholder: "Describe what this agent will do...", class: "form-textarea" %>
+    <!-- Project Name -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Project Name</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Give your agent a name. This will be used in URLs.</p>
+      <div class="form-group" style="margin-bottom: 0;">
+        <%= f.text_field :name, placeholder: "e.g. My Awesome Agent", autofocus: true, class: "form-input", id: "project_name", required: true %>
       </div>
     </div>
 
-    <!-- Step 2: Server Plan -->
-    <div class="wizard-step card" data-step="2" style="display: none;">
-      <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Choose Server Plan</h2>
-      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Select the hardware for your agent. You can upgrade later.</p>
+    <!-- Plan Selection -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Choose Plan</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Select the hardware for your agent. You can upgrade later.</p>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
         <% @server_plans.each do |plan| %>
-          <label class="plan-card" data-plan-id="<%= plan.id %>" data-plan-regions="<%= plan.regions.to_json %>" style="display: block; cursor: pointer; padding: 1.25rem; border-radius: 12px; border: 2px solid var(--border-color); background: var(--bg-secondary); transition: all 0.2s; position: relative;">
+          <label class="plan-card" style="display: block; cursor: pointer; padding: 1.5rem; border-radius: 12px; border: 2px solid var(--border-color); background: var(--bg-secondary); transition: all 0.2s; position: relative;">
             <input type="radio" name="project[server_plan]" value="<%= plan.id %>" style="position: absolute; opacity: 0;" <%= 'checked' if plan.featured %>>
             <% if plan.featured %>
               <span style="position: absolute; top: -10px; right: 12px; background: var(--gradient-primary); color: white; font-size: 0.65rem; font-weight: 700; padding: 2px 10px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em;">Popular</span>
             <% end %>
-            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; color: var(--text-primary);"><%= plan.display_name %></div>
-            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;"><%= plan.name %></div>
-            <div style="display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-primary);"><%= plan.display_name %></div>
+            <div style="display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
               <span>⚡ <%= plan.vcpus %> vCPU</span>
               <span>💾 <%= plan.ram_gb %> GB RAM</span>
-              <% if plan.disk_gb %>
-                <span>💿 <%= plan.disk_gb %> GB SSD</span>
-              <% end %>
+              <span>💿 <%= plan.disk_gb %> GB SSD</span>
             </div>
             <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);"><%= plan.price_label %></div>
           </label>
@@ -78,20 +51,10 @@
       </div>
     </div>
 
-    <!-- Step 3: Region -->
-    <div class="wizard-step card" data-step="3" style="display: none;">
-      <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Select Region</h2>
-      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Pick the data center closest to your users.</p>
-
-      <div id="region-options" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
-        <!-- Populated by JS based on selected plan -->
-      </div>
-    </div>
-
-    <!-- Step 4: AI Configuration -->
-    <div class="wizard-step card" data-step="4" style="display: none;">
+    <!-- AI Provider + Key -->
+    <div class="card" style="margin-bottom: 1.5rem;">
       <h2 style="margin-top: 0; margin-bottom: 0.25rem;">AI Configuration</h2>
-      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Connect your AI provider. You can add more providers later.</p>
+      <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Connect your AI provider to power your agent.</p>
 
       <div class="form-group">
         <label>AI Provider</label>
@@ -106,72 +69,26 @@
         </div>
       </div>
 
-      <div class="form-group" style="margin-top: 1rem;">
+      <div class="form-group" style="margin-top: 1rem; margin-bottom: 0;">
         <label for="api_key_value">API Key</label>
         <input type="password" name="api_key_value" id="api_key_value" placeholder="sk-..." class="form-input" autocomplete="off">
         <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">Your key is encrypted and only used for your agents. <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color: var(--primary);">Get an API key →</a></p>
       </div>
     </div>
 
-    <!-- Step 5: Channel -->
-    <div class="wizard-step card" data-step="5" style="display: none;">
-      <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Connect Channel</h2>
-      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Connect a Telegram bot to your agent. You can skip this and do it later.</p>
-
-      <div class="form-group">
-        <label for="telegram_bot_token">Telegram Bot Token</label>
+    <!-- Telegram Bot Token -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Telegram Bot <span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted);">(optional)</span></h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Connect a Telegram bot. You can set this up later too.</p>
+      <div class="form-group" style="margin-bottom: 0;">
         <input type="text" name="telegram_bot_token" id="telegram_bot_token" placeholder="123456:ABC-DEF1234..." class="form-input" autocomplete="off">
-        <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">Get a token from <a href="https://t.me/BotFather" target="_blank" style="color: var(--primary);">@BotFather</a> on Telegram.</p>
-      </div>
-
-      <div style="padding: 1rem; background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.15); border-radius: 10px; margin-top: 1rem;">
-        <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">💡 <strong>Optional:</strong> You can always connect Telegram later from the project settings. WebChat is available by default.</p>
+        <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">Get a token from <a href="https://t.me/BotFather" target="_blank" style="color: var(--primary);">@BotFather</a> on Telegram. WebChat is available by default.</p>
       </div>
     </div>
 
-    <!-- Step 6: Review -->
-    <div class="wizard-step card" data-step="6" style="display: none;">
-      <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Review & Deploy</h2>
-      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Confirm your configuration before launching.</p>
-
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <div class="review-row" style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-light);">
-          <span style="color: var(--text-muted);">Name</span>
-          <span id="review-name" style="font-weight: 600; color: var(--text-primary);"></span>
-        </div>
-        <div class="review-row" style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-light);">
-          <span style="color: var(--text-muted);">Server</span>
-          <span id="review-plan" style="font-weight: 600; color: var(--text-primary);"></span>
-        </div>
-        <div class="review-row" style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-light);">
-          <span style="color: var(--text-muted);">Region</span>
-          <span id="review-region" style="font-weight: 600; color: var(--text-primary);"></span>
-        </div>
-        <div class="review-row" style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-light);">
-          <span style="color: var(--text-muted);">AI Provider</span>
-          <span id="review-ai" style="font-weight: 600; color: var(--text-primary);"></span>
-        </div>
-        <div class="review-row" style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-light);">
-          <span style="color: var(--text-muted);">Telegram</span>
-          <span id="review-telegram" style="font-weight: 600; color: var(--text-primary);"></span>
-        </div>
-        <div class="review-row" style="display: flex; justify-content: space-between; padding: 0.75rem 0; align-items: center;">
-          <span style="color: var(--text-muted);">Monthly Cost</span>
-          <span id="review-price" style="font-weight: 800; font-size: 1.25rem; color: var(--primary);"></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Navigation -->
-    <div style="display: flex; justify-content: space-between; margin-top: 1.5rem;">
-      <button type="button" id="wizard-prev" class="btn btn-secondary" style="display: none;" onclick="wizardNav(-1)">
-        ← Back
-      </button>
-      <div style="flex: 1;"></div>
-      <button type="button" id="wizard-next" class="btn" onclick="wizardNav(1)">
-        Continue →
-      </button>
-      <button type="submit" id="wizard-submit" class="btn" style="display: none; background: var(--gradient-primary);">
+    <!-- Deploy Button -->
+    <div style="text-align: center;">
+      <button type="submit" class="btn" style="background: var(--gradient-primary); font-size: 1.1rem; height: 3.25rem; padding: 0 3rem; width: 100%; max-width: 400px;">
         🚀 Deploy Agent
       </button>
     </div>
@@ -180,122 +97,13 @@
 
 <style>
   .plan-card:has(input:checked),
-  .provider-card:has(input:checked),
-  .region-card:has(input:checked) {
+  .provider-card:has(input:checked) {
     border-color: var(--primary) !important;
     background: rgba(99, 102, 241, 0.08) !important;
     box-shadow: 0 0 0 3px var(--primary-glow);
   }
-  .plan-card:hover, .provider-card:hover, .region-card:hover {
+  .plan-card:hover, .provider-card:hover {
     border-color: var(--border-emphasis) !important;
     transform: translateY(-1px);
   }
-  .wizard-step-indicator.active .step-number {
-    background: var(--primary) !important;
-    border-color: var(--primary) !important;
-    color: white !important;
-  }
-  .wizard-step-indicator.active .step-label {
-    color: var(--primary) !important;
-    display: inline !important;
-  }
-  .wizard-step-indicator.done .step-number {
-    background: var(--success) !important;
-    border-color: var(--success) !important;
-    color: white !important;
-  }
-  @media (max-width: 600px) {
-    .step-label { display: none !important; }
-  }
 </style>
-
-<script>
-  let currentStep = 1;
-  const totalSteps = 6;
-  const planData = {};
-
-  // Cache plan regions
-  document.querySelectorAll('.plan-card').forEach(card => {
-    planData[card.dataset.planId] = JSON.parse(card.dataset.planRegions);
-  });
-
-  function wizardNav(dir) {
-    // Validate current step
-    if (dir > 0 && currentStep === 1) {
-      const name = document.getElementById('project_name').value.trim();
-      if (name.length < 2) { document.getElementById('project_name').focus(); return; }
-    }
-    if (dir > 0 && currentStep === 2) {
-      if (!document.querySelector('input[name="project[server_plan]"]:checked')) return;
-    }
-    if (dir > 0 && currentStep === 3) {
-      if (!document.querySelector('input[name="project[server_region]"]:checked')) return;
-    }
-
-    const next = currentStep + dir;
-    if (next < 1 || next > totalSteps) return;
-
-    document.querySelector(`.wizard-step[data-step="${currentStep}"]`).style.display = 'none';
-    currentStep = next;
-    document.querySelector(`.wizard-step[data-step="${currentStep}"]`).style.display = 'block';
-
-    // Update buttons
-    document.getElementById('wizard-prev').style.display = currentStep > 1 ? '' : 'none';
-    document.getElementById('wizard-next').style.display = currentStep < totalSteps ? '' : 'none';
-    document.getElementById('wizard-submit').style.display = currentStep === totalSteps ? '' : 'none';
-
-    // Update progress
-    document.querySelectorAll('.wizard-step-indicator').forEach(el => {
-      const s = parseInt(el.dataset.step);
-      el.classList.toggle('active', s === currentStep);
-      el.classList.toggle('done', s < currentStep);
-    });
-
-    // Populate regions when entering step 3
-    if (currentStep === 3) populateRegions();
-    // Populate review when entering step 6
-    if (currentStep === 6) populateReview();
-  }
-
-  function populateRegions() {
-    const selected = document.querySelector('input[name="project[server_plan]"]:checked');
-    if (!selected) return;
-    const regions = planData[selected.value] || [];
-    const container = document.getElementById('region-options');
-    container.innerHTML = regions.map((r, i) =>
-      `<label class="region-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-color); background: var(--bg-secondary); text-align: center; transition: all 0.2s;">
-        <input type="radio" name="project[server_region]" value="${r.id}" style="position: absolute; opacity: 0;" ${i === 0 ? 'checked' : ''}>
-        <div style="font-size: 1.25rem; margin-bottom: 0.35rem;">🌍</div>
-        <div style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">${r.name}</div>
-        <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">${r.id}</div>
-      </label>`
-    ).join('');
-  }
-
-  function populateReview() {
-    document.getElementById('review-name').textContent = document.getElementById('project_name').value;
-
-    const planEl = document.querySelector('input[name="project[server_plan]"]:checked');
-    if (planEl) {
-      const card = planEl.closest('.plan-card');
-      document.getElementById('review-plan').textContent = card.querySelector('div').textContent;
-      document.getElementById('review-price').textContent = card.querySelector('div:last-child').textContent;
-    }
-
-    const regionEl = document.querySelector('input[name="project[server_region]"]:checked');
-    if (regionEl) {
-      const card = regionEl.closest('.region-card');
-      document.getElementById('review-region').textContent = card ? card.querySelectorAll('div')[1].textContent : regionEl.value;
-    }
-
-    const aiEl = document.querySelector('input[name="api_key_provider"]:checked');
-    const keyVal = document.getElementById('api_key_value').value;
-    document.getElementById('review-ai').textContent = aiEl ? (aiEl.value.charAt(0).toUpperCase() + aiEl.value.slice(1) + (keyVal ? ' ✓' : ' (no key)')) : 'None';
-
-    const tgVal = document.getElementById('telegram_bot_token').value;
-    document.getElementById('review-telegram').textContent = tgVal ? 'Connected ✓' : 'Skip for now';
-  }
-
-  // Init progress indicator
-  document.querySelector('.wizard-step-indicator[data-step="1"]').classList.add('active');
-</script>

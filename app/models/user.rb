@@ -3,7 +3,8 @@
 class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
-         :trackable, :lockable, :timeoutable
+         :trackable, :lockable, :timeoutable,
+         :omniauthable, omniauth_providers: [:google_oauth2]
 
   # Associations
   has_many :memberships, dependent: :destroy
@@ -13,8 +14,23 @@ class User < ApplicationRecord
 
   # Validations
   validates :first_name, presence: true, length: { maximum: 50 }
-  validates :last_name, presence: true, length: { maximum: 50 }
+  validates :last_name, presence: true, length: { maximum: 50 }, unless: :oauth_user?
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+
+  # OAuth
+  def self.from_omniauth(auth)
+    where(provider: auth.provider, uid: auth.uid).first_or_create do |user|
+      user.email = auth.info.email
+      user.password = Devise.friendly_token[0, 20]
+      user.first_name = auth.info.first_name || auth.info.name&.split(" ")&.first || "User"
+      user.last_name = auth.info.last_name || auth.info.name&.split(" ")&.last || ""
+      user.confirmed_at = Time.current if user.respond_to?(:confirmed_at)
+    end
+  end
+
+  def oauth_user?
+    provider.present?
+  end
 
   # Instance methods
   def full_name

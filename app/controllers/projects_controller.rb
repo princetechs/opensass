@@ -21,6 +21,10 @@ class ProjectsController < BaseController
     @project = current_tenant.projects.build(project_params)
     @project.created_by = current_user
 
+    # Auto-set region from plan
+    plan = ServerPlan.find(@project.server_plan)
+    @project.server_region = plan&.default_region if plan
+
     # Store telegram bot token in settings
     if params[:telegram_bot_token].present?
       @project.settings = (@project.settings || {}).merge("telegram_bot_token" => params[:telegram_bot_token])
@@ -75,6 +79,6 @@ class ProjectsController < BaseController
   end
 
   def project_params
-    params.require(:project).permit(:name, :description, :server_plan, :server_region)
+    params.require(:project).permit(:name, :description, :server_plan)
   end
 end
