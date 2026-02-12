@@ -12,7 +12,15 @@ module Containers
     def perform
       validate_container!
 
-      status = check_service_status
+      project = @container.project
+      worker = project.worker
+
+      status = if worker&.running?
+        check_cloud_worker_health(worker)
+      else
+        check_swarm_service_status
+      end
+
       update_health_status(status)
       @result = { container: @container, health: status }
     rescue StandardError => e
@@ -26,7 +34,16 @@ module Containers
       raise ActiveRecord::Rollback if errors.any?
     end
 
-    def check_service_status
+    def check_cloud_worker_health(worker)
+      Workers::HealthChecker.call(worker: worker)
+      provider = Cloud::ProviderFactory.for(worker.cloud_provider)
+      provider.check_container_health(
+        public_ip: worker.public_ip,
+        ssh_private_key: worker.ssh_key
+      )
+    end
+
+    def check_swarm_service_status
       service_name = service_name_for(@container)
       status_info = Docker::SwarmClient.instance.service_status(service_name)
 

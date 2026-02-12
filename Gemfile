@@ -64,6 +64,9 @@ gem "pg"
 
 # Cloud Storage (AWS S3) - required for production Active Storage
 gem "aws-sdk-s3", require: false
+gem "aws-sdk-ec2", require: false
+gem "net-ssh"
+gem "net-scp"
 
 # Error tracking (Sentry)
 gem "sentry-ruby"

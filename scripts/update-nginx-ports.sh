@@ -1,6 +1,6 @@
 #!/bin/bash
 # Updates Nginx tenant-ports.conf from the Rails database
-# Call after container provisioning
+# Supports both local Docker containers and remote cloud workers
 
 set -euo pipefail
 
@@ -13,13 +13,17 @@ export RAILS_ENV=production
 CONF="/etc/nginx/tenant-ports.conf"
 TMPCONF=$(mktemp)
 
-# Query running projects with their container ports
+# Query running projects with their routing info
 bin/rails runner '
-Project.includes(:container).where(status: "running").find_each do |p|
-  c = p.container
-  next unless c && c.host_port.present?
+Project.includes(:container, :worker).where(status: "running").find_each do |p|
   subdomain = "#{p.name.parameterize}-#{p.id}"
-  puts "\"#{subdomain}.1mins.in\" #{c.host_port};"
+
+  # Prefer worker (cloud) routing over local container
+  if p.worker&.running? && p.worker.public_ip.present?
+    puts "\"#{subdomain}.1mins.in\" #{p.worker.public_ip}:18789;"
+  elsif p.container && p.container.host_port.present?
+    puts "\"#{subdomain}.1mins.in\" #{p.container.host_port};"
+  end
 end
 ' > "$TMPCONF" 2>/dev/null
 

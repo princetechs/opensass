@@ -13,7 +13,15 @@ module Containers
     def perform
       return success_response unless @container
 
-      remove_service
+      project = @container.project
+      worker = project.worker
+
+      if worker.present?
+        destroy_cloud_worker(worker)
+      else
+        remove_swarm_service
+      end
+
       mark_removed
       NginxUpdater.call
       @result = @container
@@ -22,11 +30,14 @@ module Containers
       raise ActiveRecord::Rollback
     end
 
-    def remove_service
+    def destroy_cloud_worker(worker)
+      Workers::Destroyer.call(worker: worker)
+    end
+
+    def remove_swarm_service
       service_name = service_name_for(@container)
       client = Docker::SwarmClient.instance
       return unless client.service_exists?(service_name)
-
       client.remove_service(service_name)
     end
 

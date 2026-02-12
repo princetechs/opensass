@@ -12,7 +12,15 @@ module Containers
     def perform
       validate_container!
 
-      stop_service
+      project = @container.project
+      worker = project.worker
+
+      if worker&.running?
+        stop_cloud_worker(worker)
+      else
+        stop_swarm_service
+      end
+
       update_project_status
       NginxUpdater.call
       @result = @container
@@ -27,7 +35,17 @@ module Containers
       raise ActiveRecord::Rollback if errors.any?
     end
 
-    def stop_service
+    def stop_cloud_worker(worker)
+      provider = Cloud::ProviderFactory.for(worker.cloud_provider)
+      provider.stop_container(
+        public_ip: worker.public_ip,
+        ssh_private_key: worker.ssh_key
+      )
+      worker.mark_stopped! if worker.may_mark_stopped?
+      @container.stop!
+    end
+
+    def stop_swarm_service
       service_name = service_name_for(@container)
       Docker::SwarmClient.instance.stop_service(service_name)
       @container.stop!

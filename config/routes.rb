@@ -27,6 +27,12 @@ Rails.application.routes.draw do
     resources :llm_configs, only: [ :index, :new, :create, :edit, :update, :destroy ]
   end
 
+  # Admin
+  namespace :admin do
+    resources :cloud_providers
+    resources :workers, only: [:index, :show, :destroy]
+  end
+
   # API namespace
   namespace :api do
     namespace :v1 do

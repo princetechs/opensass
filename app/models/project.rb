@@ -7,6 +7,7 @@ class Project < ApplicationRecord
   belongs_to :tenant
   belongs_to :created_by, class_name: "User"
   has_one :container, dependent: :destroy
+  has_one :worker, dependent: :destroy
   has_many :llm_configs, dependent: :destroy
 
   # Encryption
