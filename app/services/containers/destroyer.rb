@@ -37,6 +37,7 @@ module Containers
 
     def mark_removed
       @container.remove! if @container.may_remove?
+      NginxUpdater.call
     end
   end
 end

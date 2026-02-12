@@ -20,6 +20,7 @@ module Containers
       end
 
       update_project_status
+      NginxUpdater.call
       @result = @container
     rescue StandardError => e
       @container.fail! if @container.may_fail?

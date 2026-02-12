@@ -11,7 +11,7 @@ class ContainerProvisionJob < ApplicationJob
     if result.success? && auto_start
       Containers::Launcher.call(container: result.data)
       # Update Nginx routing for new container
-      system("/home/ec2-user/.openclaw/workspace/opensass/scripts/update-nginx-ports.sh")
+      Containers::NginxUpdater.call
     elsif result.failure?
       Rails.logger.error("Failed to provision container for project #{project_id}: #{result.errors.join(', ')}")
     end

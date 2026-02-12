@@ -14,6 +14,7 @@ module Containers
 
       stop_container
       update_project_status
+      NginxUpdater.call
       @result = @container
     rescue StandardError => e
       add_error(e.message)
