@@ -7,9 +7,9 @@ set -euo pipefail
 
 LOG="/var/log/opensass-autoscale.log"
 SCRIPTS_DIR="$(cd "$(dirname "$0")" && pwd)"
-THRESHOLD=75
-CONSECUTIVE_REQUIRED=3
-CHECK_INTERVAL=60
+THRESHOLD=70
+CONSECUTIVE_REQUIRED=2
+CHECK_INTERVAL=30
 
 # AWS Config — update these as needed
 REGION="ap-south-1"
@@ -67,7 +67,7 @@ docker swarm join --token $SWARM_TOKEN $MANAGER_IP:2377"
     --image-id "$AMI_ID" \
     --instance-type "$INSTANCE_TYPE" \
     --key-name "$KEY_PAIR" \
-    --security-groups "$SECURITY_GROUP" \
+    --security-group-ids "$SECURITY_GROUP" \
     $SUBNET_ARG \
     --user-data "$USER_DATA_B64" \
     --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=opensass-worker-$(date +%s)},{Key=Role,Value=opensass-swarm-worker}]" \
