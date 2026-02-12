@@ -14,9 +14,9 @@ module Containers
       validate_container!
 
       if @restart && @container.running?
-        restart_container
+        restart_service
       else
-        start_container
+        start_service
       end
 
       update_project_status
@@ -38,20 +38,28 @@ module Containers
       @container.created? || @container.stopped? || (@restart && @container.running?)
     end
 
-    def start_container
-      Docker::Client.instance.start(@container.docker_id)
+    def start_service
+      service_name = service_name_for(@container)
+      Docker::SwarmClient.instance.start_service(service_name)
       @container.start!
     end
 
-    def restart_container
-      Docker::Client.instance.stop(@container.docker_id)
-      Docker::Client.instance.start(@container.docker_id)
+    def restart_service
+      service_name = service_name_for(@container)
+      Docker::SwarmClient.instance.stop_service(service_name)
+      sleep 2
+      Docker::SwarmClient.instance.start_service(service_name)
       @container.restart!
     end
 
     def update_project_status
       project = @container.project
       project.start! if project.may_start?
+    end
+
+    def service_name_for(container)
+      project = container.project
+      "openclaw-#{project.tenant.subdomain}-#{project.id}"
     end
   end
 end

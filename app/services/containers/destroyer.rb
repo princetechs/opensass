@@ -13,31 +13,30 @@ module Containers
     def perform
       return success_response unless @container
 
-      stop_if_running
-      remove_container
+      remove_service
       mark_removed
+      NginxUpdater.call
       @result = @container
     rescue StandardError => e
       add_error(e.message)
       raise ActiveRecord::Rollback
     end
 
-    def stop_if_running
-      return unless @container.running?
+    def remove_service
+      service_name = service_name_for(@container)
+      client = Docker::SwarmClient.instance
+      return unless client.service_exists?(service_name)
 
-      Docker::Client.instance.stop(@container.docker_id)
-      @container.stop!
-    end
-
-    def remove_container
-      return unless Docker::Client.instance.container_exists?(@container.docker_id)
-
-      Docker::Client.instance.remove(@container.docker_id, force: @force)
+      client.remove_service(service_name)
     end
 
     def mark_removed
       @container.remove! if @container.may_remove?
-      NginxUpdater.call
+    end
+
+    def service_name_for(container)
+      project = container.project
+      "openclaw-#{project.tenant.subdomain}-#{project.id}"
     end
   end
 end

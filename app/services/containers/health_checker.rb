@@ -12,7 +12,7 @@ module Containers
     def perform
       validate_container!
 
-      status = check_docker_status
+      status = check_service_status
       update_health_status(status)
       @result = { container: @container, health: status }
     rescue StandardError => e
@@ -26,24 +26,30 @@ module Containers
       raise ActiveRecord::Rollback if errors.any?
     end
 
-    def check_docker_status
-      status_info = Docker::Client.instance.status(@container.docker_id)
+    def check_service_status
+      service_name = service_name_for(@container)
+      status_info = Docker::SwarmClient.instance.service_status(service_name)
 
       if status_info[:running]
-        status_info[:health] || "healthy"
+        "healthy"
       else
-        handle_stopped_container
+        handle_stopped_service
         "unhealthy"
       end
     end
 
-    def handle_stopped_container
+    def handle_stopped_service
       @container.stop! if @container.may_stop?
       @container.project.stop! if @container.project.may_stop?
     end
 
     def update_health_status(status)
       @container.update_health(status)
+    end
+
+    def service_name_for(container)
+      project = container.project
+      "openclaw-#{project.tenant.subdomain}-#{project.id}"
     end
   end
 end
