@@ -19,7 +19,7 @@ module Containers
       if worker.present?
         destroy_cloud_worker(worker)
       else
-        remove_swarm_service
+        remove_docker_container
       end
 
       mark_removed
@@ -34,20 +34,35 @@ module Containers
       Workers::Destroyer.call(worker: worker)
     end
 
-    def remove_swarm_service
-      service_name = service_name_for(@container)
-      client = Docker::SwarmClient.instance
-      return unless client.service_exists?(service_name)
-      client.remove_service(service_name)
+    def remove_docker_container
+      docker_id = @container.docker_id
+      project = @container.project
+
+      # Try by ID
+      system("docker stop #{docker_id} 2>/dev/null")
+      system("docker rm -f #{docker_id} 2>/dev/null")
+
+      # Also try finding by name pattern (in case ID doesn't match)
+      names = `docker ps -a --format "{{.Names}}" 2>/dev/null`.strip.split("\n")
+      pattern = /openclaw-.*-#{project.id}$/
+      names.select { |n| n.match?(pattern) }.each do |name|
+        system("docker stop #{name} 2>/dev/null")
+        system("docker rm -f #{name} 2>/dev/null")
+      end
+
+      # Clean up config file
+      config_path = "/tmp/openclaw-configs/#{container_name_for(project)}.json"
+      FileUtils.rm_f(config_path)
     end
 
     def mark_removed
       @container.remove! if @container.may_remove?
     end
 
-    def service_name_for(container)
-      project = container.project
-      "openclaw-#{project.tenant.subdomain}-#{project.id}"
+    def container_name_for(project)
+      # Match the naming pattern from Provisioner
+      subdomain = project.tenant.subdomain
+      "openclaw-#{subdomain}-#{project.id}"
     end
   end
 end
