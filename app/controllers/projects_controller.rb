@@ -14,16 +14,40 @@ class ProjectsController < BaseController
 
   def new
     @project = current_tenant.projects.build
+    @server_plans = ServerPlan.for_subscribers
   end
 
   def create
     @project = current_tenant.projects.build(project_params)
     @project.created_by = current_user
 
+    # Store telegram bot token in settings
+    if params[:telegram_bot_token].present?
+      @project.settings = (@project.settings || {}).merge("telegram_bot_token" => params[:telegram_bot_token])
+    end
+
     if @project.save
+      # Create UserApiKey if provided
+      if params[:api_key_provider].present? && params[:api_key_value].present?
+        current_user.user_api_keys.find_or_initialize_by(provider: params[:api_key_provider]).tap do |key|
+          key.api_key = params[:api_key_value]
+          key.enabled = true
+          key.save
+        end
+
+        # Also create LlmConfig for this project
+        @project.llm_configs.create(
+          provider: params[:api_key_provider],
+          api_key: params[:api_key_value],
+          is_primary: true,
+          enabled: true
+        )
+      end
+
       ContainerProvisionJob.perform_later(@project.id, user_id: current_user.id)
       redirect_to @project, notice: "Project created. Container provisioning..."
     else
+      @server_plans = ServerPlan.for_subscribers
       render :new, status: :unprocessable_entity
     end
   end
@@ -51,6 +75,6 @@ class ProjectsController < BaseController
   end
 
   def project_params
-    params.require(:project).permit(:name, :description)
+    params.require(:project).permit(:name, :description, :server_plan, :server_region)
   end
 end

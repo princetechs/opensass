@@ -17,6 +17,11 @@ class Project < ApplicationRecord
   validates :name, presence: true, length: { minimum: 2, maximum: 100 }
   validates :name, uniqueness: { scope: :tenant_id }
 
+  # Server plan
+  def server_plan_info
+    ServerPlan.find(server_plan) if server_plan.present?
+  end
+
   # Callbacks
   before_create :generate_gateway_token
 

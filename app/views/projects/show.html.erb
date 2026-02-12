@@ -24,6 +24,27 @@
   </div>
 </div>
 
+<% plan = @project.server_plan_info %>
+<% if plan %>
+<div class="card" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Server Plan</div>
+    <div style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);"><%= plan.display_name %> <span style="color: var(--text-muted); font-weight: 400; font-size: 0.85rem;">(<%= plan.name %>)</span></div>
+    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;"><%= plan.specs_label %></div>
+  </div>
+  <% if @project.server_region.present? %>
+  <div style="min-width: 120px;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Region</div>
+    <div style="font-weight: 600; color: var(--text-primary);"><%= @project.server_region %></div>
+  </div>
+  <% end %>
+  <div style="min-width: 80px; text-align: right;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Cost</div>
+    <div style="font-weight: 800; font-size: 1.25rem; color: var(--primary);"><%= plan.price_label %></div>
+  </div>
+</div>
+<% end %>
+
 <div class="stats-grid">
   <% if @container %>
     <div class="stat-card">
