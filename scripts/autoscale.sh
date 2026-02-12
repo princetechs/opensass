@@ -14,7 +14,7 @@ CHECK_INTERVAL=30
 # AWS Config — update these as needed
 REGION="ap-south-1"
 AMI_ID="ami-0317b0f0a0144b137"
-INSTANCE_TYPE="t3.medium"
+INSTANCE_TYPE="t3.small"
 SECURITY_GROUP="sg-08b831c69c36fc2d6"
 KEY_PAIR="${OPENSASS_KEY_PAIR:-opensass}"
 SUBNET_ID="${OPENSASS_SUBNET_ID:-subnet-021ca14a683cb6a63}"
