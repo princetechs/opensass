@@ -35,6 +35,7 @@ module Docker
         "--restart-delay 5s",
         "--restart-max-attempts 10",
         "--restart-window 300s",
+        "--constraint 'node.labels.role==worker'",
         "--update-parallelism 1",
         "--update-delay 10s",
         "--log-driver json-file",

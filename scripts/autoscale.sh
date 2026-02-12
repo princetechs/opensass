@@ -92,6 +92,17 @@ EOF
     log "Launched worker: $INSTANCE_ID ($INSTANCE_TYPE)"
     cpu_exceed_count=0
     mem_exceed_count=0
+    # Wait for worker to join swarm and label it
+    log "Waiting for worker to join swarm..."
+    for i in $(seq 1 40); do
+      NEW_NODE=$(docker node ls --format '{{.ID}} {{.Hostname}}' 2>/dev/null | grep -v "Leader" | grep -v "$(hostname)" | tail -1 | awk '{print $1}')
+      if [ -n "$NEW_NODE" ]; then
+        docker node update --label-add role=worker "$NEW_NODE" 2>/dev/null
+        log "Labeled node $NEW_NODE as worker"
+        break
+      fi
+      sleep 15
+    done
     log "Cooldown: 300s"
     sleep 300
   else
