@@ -72,6 +72,9 @@ module Containers
       result = `#{cmd} 2>&1`.strip
       raise "Docker run failed: #{result}" unless $?.success?
 
+      # Fix workspace ownership (volume created as root, openclaw runs as node)
+      system("docker exec -u root #{container_name} chown -R node:node /home/node/.openclaw/workspace 2>/dev/null")
+
       # Verify it's running
       verify = `docker ps -q --filter name=#{container_name} 2>&1`.strip
       raise "Container not running after start" if verify.empty?
