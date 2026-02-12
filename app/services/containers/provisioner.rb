@@ -60,20 +60,23 @@ module Containers
         "--name #{container_name}",
         "--restart unless-stopped",
         "-p #{port}:18789",
-        "-v #{config_path}:/home/node/.openclaw/openclaw.json:ro",
-        "-v #{container_name}-data:/home/node/.openclaw/workspace",
+        "-v #{container_name}-data:/home/node/.openclaw",
         "--memory #{OpenSass.config.container_memory_limit}",
         "--memory-swap #{memory_swap}",
         env_args,
         OpenSass.config.openclaw_image,
-        "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
+        "sh -c 'cp /tmp/openclaw-config.json /home/node/.openclaw/openclaw.json 2>/dev/null; node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured'"
       ].join(" ")
 
       result = `#{cmd} 2>&1`.strip
       raise "Docker run failed: #{result}" unless $?.success?
 
-      # Fix workspace ownership (volume created as root, openclaw runs as node)
-      system("docker exec -u root #{container_name} chown -R node:node /home/node/.openclaw/workspace 2>/dev/null")
+      # Copy config into the volume and fix ownership
+      system("docker cp #{config_path} #{container_name}:/tmp/openclaw-config.json 2>/dev/null")
+      system("docker exec -u root #{container_name} sh -c 'chown -R node:node /home/node/.openclaw && cp /tmp/openclaw-config.json /home/node/.openclaw/openclaw.json && chown node:node /home/node/.openclaw/openclaw.json' 2>/dev/null")
+      # Restart so it picks up the config
+      system("docker restart #{container_name} 2>/dev/null")
+      sleep 3
 
       # Verify it's running
       verify = `docker ps -q --filter name=#{container_name} 2>&1`.strip
