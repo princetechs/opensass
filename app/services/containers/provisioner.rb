@@ -83,7 +83,7 @@ module Containers
         "OPENCLAW_GATEWAY_CONTROLUI_ALLOWINSECUREAUTH" => "true",
         "PROJECT_ID" => @project.id.to_s,
         "TENANT_ID" => @project.tenant_id.to_s,
-        "NODE_OPTIONS" => "--max-old-space-size=2560",
+        "NODE_OPTIONS" => "--max-old-space-size=768",
         "PORT" => "3000"
       }
 
