@@ -53,6 +53,7 @@ class ProjectsController < BaseController
         dodo = Dodo::Client.new
         result = dodo.create_subscription(
           product_id: @project.dodo_product_id,
+          customer_name: current_user.full_name.presence || current_user.email.split("@").first,
           customer_email: current_user.email,
           metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
           return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
@@ -81,7 +82,7 @@ class ProjectsController < BaseController
       dodo = Dodo::Client.new
       result = dodo.create_subscription(
         product_id: @project.dodo_product_id,
-        customer_name: current_user.name.presence || current_user.email.split("@").first,
+        customer_name: current_user.full_name.presence || current_user.email.split("@").first,
         customer_email: current_user.email,
         metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
         return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
