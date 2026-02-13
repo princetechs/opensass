@@ -50,7 +50,7 @@
     <div style="font-size: 2rem; margin-bottom: 0.5rem;">💳</div>
     <h3 style="margin: 0 0 0.5rem;">Payment Required</h3>
     <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Complete payment to start provisioning your agent.</p>
-    <%= button_to "Pay Now & Deploy", checkout_project_path(@project), method: :post, class: "btn", style: "background: var(--gradient-primary); font-size: 1rem; height: 2.75rem; padding: 0 2rem;" %>
+    <%= button_to "Pay Now & Deploy", checkout_project_path(@project), method: :post, class: "btn", style: "background: var(--gradient-primary); font-size: 1rem; height: 2.75rem; padding: 0 2rem;", data: { turbo: false } %>
     <% if @project.subscription_status.present? %>
       <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem;">Subscription: <%= @project.subscription_status.humanize %></p>
     <% end %>
