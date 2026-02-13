@@ -14,8 +14,16 @@ Rails.application.routes.draw do
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
+  # Webhooks
+  namespace :webhooks do
+    post "dodo", to: "dodo#create"
+  end
+
   # Projects
   resources :projects do
+    member do
+      post :checkout
+    end
     resources :containers, only: [ :show ] do
       member do
         post :start

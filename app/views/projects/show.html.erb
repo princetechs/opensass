@@ -5,9 +5,9 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       <% end %>
       <h1 style="margin: 0;"><%= @project.name %></h1>
-      <span class="status-badge <%= @container&.status || 'pending' %>">
+      <span class="status-badge <%= @project.pending_payment? ? 'pending' : (@container&.status || 'pending') %>">
         <span class="status-dot"></span>
-        <%= @container&.status&.humanize || 'Pending' %>
+        <%= @project.pending_payment? ? 'Awaiting Payment' : (@container&.status&.humanize || 'Pending') %>
       </span>
     </div>
     <p class="subtitle"><%= @project.description %></p>
@@ -43,6 +43,18 @@
     <div style="font-weight: 800; font-size: 1.25rem; color: var(--primary);"><%= plan.price_label %></div>
   </div>
 </div>
+<% end %>
+
+<% if @project.pending_payment? %>
+  <div class="card" style="margin-bottom: 1.5rem; text-align: center; padding: 2rem; border: 2px dashed var(--border-emphasis); background: rgba(245, 158, 11, 0.05);">
+    <div style="font-size: 2rem; margin-bottom: 0.5rem;">💳</div>
+    <h3 style="margin: 0 0 0.5rem;">Payment Required</h3>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Complete payment to start provisioning your agent.</p>
+    <%= button_to "Pay Now & Deploy", checkout_project_path(@project), method: :post, class: "btn", style: "background: var(--gradient-primary); font-size: 1rem; height: 2.75rem; padding: 0 2rem;" %>
+    <% if @project.subscription_status.present? %>
+      <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem;">Subscription: <%= @project.subscription_status.humanize %></p>
+    <% end %>
+  </div>
 <% end %>
 
 <div class="stats-grid">

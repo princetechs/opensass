@@ -2,7 +2,7 @@
 
 class ServerPlan
   attr_reader :id, :provider, :name, :display_name, :vcpus, :ram_gb, :disk_gb,
-              :price_cents, :regions, :featured, :internal
+              :price_cents, :regions, :featured, :internal, :dodo_product_id
 
   def initialize(attrs = {})
     attrs.each { |k, v| instance_variable_set(:"@#{k}", v) }
@@ -13,7 +13,7 @@ class ServerPlan
   end
 
   def price_label
-    price_cents.zero? ? "Free" : "$#{price_dollars.to_i}/mo"
+    price_cents.zero? ? "Free" : "$#{'%.2f' % price_dollars}/mo"
   end
 
   def specs_label
@@ -26,31 +26,81 @@ class ServerPlan
   DEFAULT_AWS_REGION = "ap-south-1"
   DEFAULT_HETZNER_REGION = "fsn1"
 
-  PLANS = [
-    new(
+  PLAN_DEFINITIONS = [
+    {
       id: "standard", provider: "aws", name: "t3.small",
-      display_name: "Standard", vcpus: 2, ram_gb: 2, disk_gb: 20,
-      price_cents: 800, featured: false, internal: false,
+      display_name: "Starter", vcpus: 2, ram_gb: 2, disk_gb: 20,
+      price_cents: 4900, featured: false, internal: false,
+      dodo_product_id: "pdt_0NYOfFI7f8GFuCCKi3pe0",
       regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
-    ),
-    new(
+    },
+    {
       id: "pro", provider: "aws", name: "c7i-flex.large",
       display_name: "Pro", vcpus: 2, ram_gb: 4, disk_gb: 40,
-      price_cents: 1500, featured: true, internal: false,
+      price_cents: 6500, featured: true, internal: false,
+      dodo_product_id: "pdt_0NYOfN79DOvO1O6rdNddG",
       regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
-    )
+    }
   ].freeze
 
-  def self.all
-    PLANS
-  end
+  @cached_plans = nil
+  @cache_time = nil
+  CACHE_TTL = 1.hour
 
-  def self.find(id)
-    PLANS.find { |p| p.id == id }
-  end
+  class << self
+    def all
+      plans
+    end
 
-  def self.for_subscribers
-    PLANS.reject(&:internal)
+    def find(id)
+      plans.find { |p| p.id == id }
+    end
+
+    def for_subscribers
+      plans.reject(&:internal)
+    end
+
+    def sync_prices!
+      client = Dodo::Client.new
+      synced = PLAN_DEFINITIONS.map do |defn|
+        attrs = defn.dup
+        begin
+          product = client.fetch_product(defn[:dodo_product_id])
+          if product && product["price"]
+            # Dodo returns price as integer in smallest currency unit
+            attrs[:price_cents] = product["price"].to_i
+          end
+        rescue => e
+          Rails.logger.warn("[ServerPlan] Failed to fetch price for #{defn[:id]}: #{e.message}")
+        end
+        new(attrs)
+      end
+      @cached_plans = synced
+      @cache_time = Time.current
+      synced
+    end
+
+    def reset_cache!
+      @cached_plans = nil
+      @cache_time = nil
+    end
+
+    private
+
+    def plans
+      if @cached_plans && @cache_time && (Time.current - @cache_time) < CACHE_TTL
+        return @cached_plans
+      end
+
+      begin
+        sync_prices!
+      rescue => e
+        Rails.logger.warn("[ServerPlan] Price sync failed, using defaults: #{e.message}")
+        @cached_plans = PLAN_DEFINITIONS.map { |d| new(d) }
+        @cache_time = Time.current
+        @cached_plans
+      end
+    end
   end
 
   def default_region

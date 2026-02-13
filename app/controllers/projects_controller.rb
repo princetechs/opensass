@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ProjectsController < BaseController
-  before_action :set_project, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_project, only: [ :show, :edit, :update, :destroy, :checkout ]
 
   def index
     @projects = current_tenant.projects.includes(:container).order(created_at: :desc)
@@ -20,6 +20,7 @@ class ProjectsController < BaseController
   def create
     @project = current_tenant.projects.build(project_params)
     @project.created_by = current_user
+    @project.status = "pending_payment"
 
     # Auto-set region from plan
     plan = ServerPlan.find(@project.server_plan)
@@ -39,7 +40,6 @@ class ProjectsController < BaseController
           key.save
         end
 
-        # Also create LlmConfig for this project
         @project.llm_configs.create(
           provider: params[:api_key_provider],
           api_key: params[:api_key_value],
@@ -48,12 +48,55 @@ class ProjectsController < BaseController
         )
       end
 
-      ContainerProvisionJob.perform_later(@project.id, user_id: current_user.id)
-      redirect_to @project, notice: "Project created. Container provisioning..."
+      # Create Dodo checkout session
+      begin
+        dodo = Dodo::Client.new
+        result = dodo.create_subscription(
+          product_id: @project.dodo_product_id,
+          customer_email: current_user.email,
+          metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
+          return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
+        )
+
+        @project.update(checkout_session_id: result["subscription_id"])
+
+        if result["payment_link"]
+          redirect_to result["payment_link"], allow_other_host: true
+          return
+        end
+      rescue Dodo::Client::ApiError => e
+        Rails.logger.error("[Projects] Dodo checkout failed: #{e.message}")
+        # Fall through to project page — user can retry
+      end
+
+      redirect_to @project, notice: "Project created. Complete payment to start provisioning."
     else
       @server_plans = ServerPlan.for_subscribers
       render :new, status: :unprocessable_entity
     end
+  end
+
+  def checkout
+    begin
+      dodo = Dodo::Client.new
+      result = dodo.create_subscription(
+        product_id: @project.dodo_product_id,
+        customer_email: current_user.email,
+        metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
+        return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
+      )
+
+      @project.update(checkout_session_id: result["subscription_id"])
+
+      if result["payment_link"]
+        redirect_to result["payment_link"], allow_other_host: true
+        return
+      end
+    rescue Dodo::Client::ApiError => e
+      Rails.logger.error("[Projects] Dodo checkout failed: #{e.message}")
+    end
+
+    redirect_to @project, alert: "Could not create checkout session. Please try again."
   end
 
   def edit; end
