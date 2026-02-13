@@ -97,11 +97,13 @@ module Cloud
     def aws_ec2_client(region)
       require "aws-sdk-ec2"
       creds = cloud_provider.parsed_credentials
-      Aws::EC2::Client.new(
-        region: region || cloud_provider.region,
-        access_key_id: creds["access_key_id"],
-        secret_access_key: creds["secret_access_key"]
-      )
+      opts = { region: region || cloud_provider.region }
+      # Only set credentials if provided; otherwise use IAM role
+      if creds["access_key_id"].present?
+        opts[:access_key_id] = creds["access_key_id"]
+        opts[:secret_access_key] = creds["secret_access_key"]
+      end
+      Aws::EC2::Client.new(opts)
     end
 
     def aws_ec2_resource(region)

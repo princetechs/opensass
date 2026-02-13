@@ -2,7 +2,7 @@
 
 class CloudProvider < ApplicationRecord
   # Associations
-  belongs_to :tenant
+  belongs_to :tenant, optional: true
   has_many :workers, dependent: :restrict_with_error
 
   # Encryption

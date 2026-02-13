@@ -27,18 +27,18 @@ module Cloud
     end
 
     # Wait for server to be ready (SSH accessible)
-    def wait_for_ready(public_ip, timeout: 300)
-      require "net/ssh"
+    def wait_for_ready(public_ip, timeout: 300, ssh_private_key: nil)
+      require "socket"
       deadline = Time.current + timeout
 
       while Time.current < deadline
         begin
-          Net::SSH.start(public_ip, cloud_provider.ssh_user, key_data: [], timeout: 5, non_interactive: true) do |ssh|
-            ssh.exec!("echo ready")
+          Socket.tcp(public_ip, 22, connect_timeout: 5) do |sock|
+            sock.close
           end
           return true
-        rescue Errno::ECONNREFUSED, Errno::ETIMEDOUT, Net::SSH::ConnectionTimeout,
-               Net::SSH::AuthenticationFailed, SocketError, IOError
+        rescue Errno::ECONNREFUSED, Errno::ETIMEDOUT, Errno::EHOSTUNREACH,
+               SocketError, IOError
           sleep 10
         end
       end
@@ -53,10 +53,8 @@ module Cloud
 
       Net::SSH.start(public_ip, cloud_provider.ssh_user,
                      key_data: [ssh_private_key], timeout: 30, non_interactive: true) do |ssh|
-        # Install Docker if not pre-baked
-        unless cloud_provider.ami_id.present?
-          install_docker(ssh)
-        end
+        # Install Docker (idempotent — skips if already present)
+        install_docker(ssh)
 
         # Pull the OpenClaw image
         ssh.exec!("sudo docker pull #{OpenSass.config.openclaw_image}")
@@ -103,12 +101,15 @@ module Cloud
 
     def install_docker(ssh)
       commands = [
-        "which docker && exit 0",
-        "curl -fsSL https://get.docker.com | sh",
+        "which docker > /dev/null 2>&1 && exit 0 || true",
+        "sudo yum install -y docker 2>/dev/null || sudo dnf install -y docker 2>/dev/null || (curl -fsSL https://get.docker.com | sh)",
         "sudo systemctl enable docker",
         "sudo systemctl start docker"
       ]
-      commands.each { |cmd| ssh.exec!(cmd) }
+      commands.each do |cmd|
+        result = ssh.exec!(cmd)
+        Rails.logger.info("[Cloud::BaseProvider] install_docker: #{cmd} => #{result}")
+      end
     end
 
     def write_remote_file(ssh, path, content)

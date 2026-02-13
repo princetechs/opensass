@@ -83,7 +83,8 @@ module Workers
 
     def resolve_provider
       @cloud_provider || @project.tenant.cloud_providers.active.first ||
-        raise("No active cloud provider configured for tenant")
+        CloudProvider.where(tenant_id: nil).active.first ||
+        raise("No active cloud provider configured")
     end
 
     def generate_ssh_keypair
@@ -94,7 +95,7 @@ module Workers
     end
 
     def create_worker_record(provider, ssh_private_key)
-      size = @size || provider.default_size || default_size_for(provider.provider_type)
+      size = @size || provider.try(:default_size).presence || size_for_plan(provider.provider_type)
       region = provider.region
 
       Worker.create!(
@@ -107,11 +108,21 @@ module Workers
       )
     end
 
-    def default_size_for(provider_type)
+    def size_for_plan(provider_type)
+      plan = @project.try(:server_plan) || "standard"
       case provider_type
-      when "aws" then "c7i-flex.large"
-      when "hetzner" then "CX22"
-      else "c7i-flex.large"
+      when "aws"
+        case plan
+        when "pro" then "c7i-flex.large"
+        else "t3.small"
+        end
+      when "hetzner"
+        case plan
+        when "pro" then "CX32"
+        else "CX22"
+        end
+      else
+        "t3.small"
       end
     end
 
