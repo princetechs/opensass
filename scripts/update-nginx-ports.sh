@@ -1,6 +1,6 @@
 #!/bin/bash
 # Updates Nginx tenant-ports.conf from the Rails database
-# Supports both local Docker containers and remote cloud workers
+# Maps subdomain → port for local Docker containers
 
 set -euo pipefail
 
@@ -18,10 +18,7 @@ bin/rails runner '
 Project.includes(:container, :worker).where(status: "running").find_each do |p|
   subdomain = "#{p.name.parameterize}-#{p.id}"
 
-  # Prefer worker (cloud) routing over local container
-  if p.worker&.running? && p.worker.public_ip.present?
-    puts "\"#{subdomain}.1mins.in\" #{p.worker.public_ip}:18789;"
-  elsif p.container && p.container.host_port.present?
+  if p.container && p.container.host_port.present?
     puts "\"#{subdomain}.1mins.in\" #{p.container.host_port};"
   end
 end
@@ -32,6 +29,9 @@ if [ -s "$TMPCONF" ]; then
   sudo nginx -t && sudo systemctl reload nginx
   echo "Updated: $(cat $CONF)"
 else
+  # Write empty file to avoid nginx include errors
+  echo "# No running projects" | sudo tee "$CONF" > /dev/null
+  sudo nginx -t && sudo systemctl reload nginx 2>/dev/null || true
   echo "No running projects found"
 fi
 

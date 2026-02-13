@@ -8,6 +8,12 @@ module Containers
       @user = user
     end
 
+    def call
+      result = super
+      Containers::NginxUpdater.call if @update_nginx
+      result
+    end
+
     private
 
     def perform
@@ -22,7 +28,7 @@ module Containers
       # Mark as running immediately since Docker container is up
       @result.update!(status: "running", started_at: Time.current)
       @project.start! if @project.may_start?
-      Containers::NginxUpdater.call
+      @update_nginx = true
     rescue StandardError => e
       @project.fail! if @project.may_fail?
       add_error(e.message)

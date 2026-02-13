@@ -11,7 +11,7 @@ class ContainerProvisionJob < ApplicationJob
     if project.tenant.cloud_providers.active.any?
       provision_cloud_worker(project, user)
     else
-      provision_local_container(project, user, auto_start)
+      provision_local_container(project, user)
     end
   end
 
@@ -25,13 +25,11 @@ class ContainerProvisionJob < ApplicationJob
     end
   end
 
-  def provision_local_container(project, user, auto_start)
+  def provision_local_container(project, user)
+    # Provisioner handles everything: docker run, mark running, nginx update
     result = Containers::Provisioner.call(project: project, user: user)
 
-    if result.success? && auto_start
-      Containers::Launcher.call(container: result.data)
-      Containers::NginxUpdater.call
-    elsif result.failure?
+    if result.failure?
       Rails.logger.error("Failed to provision container for project #{project.id}: #{result.errors.join(', ')}")
     end
   end

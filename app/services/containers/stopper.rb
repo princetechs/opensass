@@ -18,7 +18,7 @@ module Containers
       if worker&.running?
         stop_cloud_worker(worker)
       else
-        stop_swarm_service
+        stop_docker_container
       end
 
       update_project_status
@@ -45,9 +45,21 @@ module Containers
       @container.stop!
     end
 
-    def stop_swarm_service
-      service_name = service_name_for(@container)
-      Docker::SwarmClient.instance.stop_service(service_name)
+    def stop_docker_container
+      docker_id = @container.docker_id
+      project = @container.project
+
+      # Try by ID first
+      result = `docker stop #{docker_id} 2>&1`.strip
+      unless $?.success?
+        # Try finding by name pattern
+        name = find_container_name(project)
+        if name
+          result = `docker stop #{name} 2>&1`.strip
+          Rails.logger.warn("[Stopper] Stop by name #{name}: #{result}") unless $?.success?
+        end
+      end
+
       @container.stop!
     end
 
@@ -56,9 +68,10 @@ module Containers
       project.stop! if project.may_stop?
     end
 
-    def service_name_for(container)
-      project = container.project
-      "openclaw-#{project.tenant.subdomain}-#{project.id}"
+    def find_container_name(project)
+      names = `docker ps --format "{{.Names}}" 2>/dev/null`.strip.split("\n")
+      pattern = /openclaw-.*-#{project.id}$/
+      names.find { |n| n.match?(pattern) }
     end
   end
 end

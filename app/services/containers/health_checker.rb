@@ -18,7 +18,7 @@ module Containers
       status = if worker&.running?
         check_cloud_worker_health(worker)
       else
-        check_swarm_service_status
+        check_docker_container_status
       end
 
       update_health_status(status)
@@ -43,19 +43,30 @@ module Containers
       )
     end
 
-    def check_swarm_service_status
-      service_name = service_name_for(@container)
-      status_info = Docker::SwarmClient.instance.service_status(service_name)
+    def check_docker_container_status
+      docker_id = @container.docker_id
+      project = @container.project
 
-      if status_info[:running]
-        "healthy"
+      # Check if container is running via docker inspect
+      name = find_container_name(project) || docker_id
+      result = `docker inspect --format '{{.State.Running}}' #{name} 2>/dev/null`.strip
+
+      if result == "true"
+        # Also check if the port is responding
+        port = @container.host_port
+        if port
+          health = `curl -sf -o /dev/null -w '%{http_code}' http://localhost:#{port}/ 2>/dev/null`.strip
+          health.start_with?("2", "3") ? "healthy" : "unhealthy"
+        else
+          "healthy"
+        end
       else
-        handle_stopped_service
+        handle_stopped_container
         "unhealthy"
       end
     end
 
-    def handle_stopped_service
+    def handle_stopped_container
       @container.stop! if @container.may_stop?
       @container.project.stop! if @container.project.may_stop?
     end
@@ -64,9 +75,10 @@ module Containers
       @container.update_health(status)
     end
 
-    def service_name_for(container)
-      project = container.project
-      "openclaw-#{project.tenant.subdomain}-#{project.id}"
+    def find_container_name(project)
+      names = `docker ps -a --format "{{.Names}}" 2>/dev/null`.strip.split("\n")
+      pattern = /openclaw-.*-#{project.id}$/
+      names.find { |n| n.match?(pattern) }
     end
   end
 end
