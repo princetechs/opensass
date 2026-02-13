@@ -31,14 +31,14 @@ class ServerPlan
       id: "standard", provider: "aws", name: "t3.small",
       display_name: "Starter", vcpus: 2, ram_gb: 2, disk_gb: 20,
       price_cents: 4900, featured: false, internal: false,
-      dodo_product_id: "pdt_0NYOfFI7f8GFuCCKi3pe0",
+      dodo_product_id: ENV.fetch("DODO_PRODUCT_STARTER", "pdt_0NYOm4GxsvBT6TeplkYAg"),
       regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
     },
     {
       id: "pro", provider: "aws", name: "c7i-flex.large",
       display_name: "Pro", vcpus: 2, ram_gb: 4, disk_gb: 40,
       price_cents: 6500, featured: true, internal: false,
-      dodo_product_id: "pdt_0NYOfN79DOvO1O6rdNddG",
+      dodo_product_id: ENV.fetch("DODO_PRODUCT_PRO", "pdt_0NYOm4Hhy6NnuqX3eEImm"),
       regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
     }
   ].freeze
