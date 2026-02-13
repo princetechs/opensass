@@ -113,3 +113,5 @@ group :test do
 end
 
 gem "letter_opener_web", "~> 3.0", group: :development
+
+gem "tailwindcss-rails", "~> 4.4"
