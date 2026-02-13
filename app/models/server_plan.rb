@@ -67,8 +67,9 @@ class ServerPlan
         begin
           product = client.fetch_product(defn[:dodo_product_id])
           if product && product["price"]
-            # Dodo returns price as integer in smallest currency unit
-            attrs[:price_cents] = product["price"].to_i
+            price_data = product["price"]
+            # price_data is a Hash like {"type":"recurring_price","price":4900,"currency":"USD",...}
+            attrs[:price_cents] = price_data["price"].to_i if price_data.is_a?(Hash)
           end
         rescue => e
           Rails.logger.warn("[ServerPlan] Failed to fetch price for #{defn[:id]}: #{e.message}")

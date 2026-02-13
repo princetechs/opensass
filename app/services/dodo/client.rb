@@ -11,12 +11,13 @@ module Dodo
       get("/products/#{product_id}")
     end
 
-    def create_subscription(product_id:, customer_email:, metadata: {}, return_url:)
+    def create_subscription(product_id:, customer_name:, customer_email:, metadata: {}, return_url:)
       body = {
         billing: { city: "NA", country: "US", state: "NA", street: "NA", zipcode: "00000" },
-        customer: { email: customer_email },
+        customer: { name: customer_name, email: customer_email },
         product_id: product_id,
         quantity: 1,
+        payment_link: true,
         return_url: return_url,
         metadata: metadata
       }

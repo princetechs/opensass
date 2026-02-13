@@ -81,12 +81,16 @@ class ProjectsController < BaseController
       dodo = Dodo::Client.new
       result = dodo.create_subscription(
         product_id: @project.dodo_product_id,
+        customer_name: current_user.name.presence || current_user.email.split("@").first,
         customer_email: current_user.email,
         metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
         return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
       )
 
-      @project.update(checkout_session_id: result["subscription_id"])
+      @project.update(
+        checkout_session_id: result["subscription_id"],
+        subscription_id: result["subscription_id"]
+      )
 
       if result["payment_link"]
         redirect_to result["payment_link"], allow_other_host: true
