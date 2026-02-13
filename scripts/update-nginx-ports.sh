@@ -15,13 +15,15 @@ TMPCONF=$(mktemp)
 
 # Query running projects with their routing info
 bin/rails runner '
-Project.includes(:container, :worker).where(status: "running").find_each do |p|
+Project.includes(container: :worker_node).where(status: "running").find_each do |p|
+  next unless p.container
   subdomain = "#{p.name.parameterize}-#{p.id}"
 
-  if p.worker&.running? && p.worker.public_ip.present?
-    # Remote cloud worker
-    puts "\"#{subdomain}.1mins.in\" #{p.worker.public_ip}:18789;"
-  elsif p.container && p.container.host_port.present?
+  wn = p.container.worker_node
+  if wn && wn.public_ip != "127.0.0.1"
+    # Remote worker node
+    puts "\"#{subdomain}.1mins.in\" #{wn.public_ip}:#{p.container.port || 18789};"
+  elsif p.container.host_port.present?
     # Local Docker container
     puts "\"#{subdomain}.1mins.in\" 127.0.0.1:#{p.container.host_port};"
   end

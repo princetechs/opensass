@@ -5,6 +5,7 @@ class Container < ApplicationRecord
 
   # Associations
   belongs_to :project
+  belongs_to :worker_node, optional: true
 
   # Validations
   validates :docker_id, uniqueness: true, allow_nil: true
