@@ -1,10 +1,10 @@
-<div class="dashboard-header">
-  <div style="flex: 1;">
-    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
-      <%= link_to dashboard_path, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-default);" do %>
+<div class="dashboard-header show-header-row">
+  <div style="flex: 1; min-width: 0;">
+    <div class="show-header-title" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+      <%= link_to dashboard_path, class: "btn-icon", style: "width: 2rem; height: 2rem; flex-shrink: 0; background: transparent; border: 1px solid var(--border-default);" do %>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       <% end %>
-      <h1 style="margin: 0;"><%= @project.name %></h1>
+      <h1 style="margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= @project.name %></h1>
       <span class="status-badge <%= @project.pending_payment? ? 'pending' : (@container&.status || 'pending') %>">
         <span class="status-dot"></span>
         <%= @project.pending_payment? ? 'Awaiting Payment' : (@container&.status&.humanize || 'Pending') %>
@@ -13,20 +13,22 @@
     <p class="subtitle"><%= @project.description %></p>
   </div>
   
-  <div class="actions" style="margin-top: 0; display: flex; gap: 0.75rem; align-items: center;">
-    <%= link_to edit_project_path(@project), class: 'btn btn-secondary', style: "height: 2.25rem; font-size: 0.875rem;" do %>
-      Edit Project
-    <% end %>
-    
-    <%= button_to @project, method: :delete, class: 'btn', style: "height: 2.25rem; font-size: 0.875rem; background: rgba(220, 38, 38, 0.1); color: #ef4444; border: 1px solid rgba(220, 38, 38, 0.2); box-shadow: none;", data: { confirm: 'Are you sure?' } do %>
-      Delete
-    <% end %>
+  <div class="show-header-actions">
+    <div class="actions" style="margin-top: 0; display: flex; gap: 0.75rem; align-items: center;">
+      <%= link_to edit_project_path(@project), class: 'btn btn-secondary', style: "font-size: 0.875rem;" do %>
+        Edit Project
+      <% end %>
+      
+      <%= button_to @project, method: :delete, class: 'btn', style: "font-size: 0.875rem; background: rgba(220, 38, 38, 0.1); color: #ef4444; border: 1px solid rgba(220, 38, 38, 0.2); box-shadow: none;", data: { confirm: 'Are you sure?' } do %>
+        Delete
+      <% end %>
+    </div>
   </div>
 </div>
 
 <% plan = @project.server_plan_info %>
 <% if plan %>
-<div class="card" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;" class="plan-info-card">
+<div class="card plan-info-card" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
   <div style="flex: 1; min-width: 200px;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Server Plan</div>
     <div style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);"><%= plan.display_name %> <span style="color: var(--text-muted); font-weight: 400; font-size: 0.85rem;">(<%= plan.name %>)</span></div>
@@ -121,7 +123,7 @@
         <% end %>
         
         <% if @container.running? %>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="control-grid-2col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
              <%= button_to restart_project_container_path(@project, @container), class: 'btn btn-secondary', style: "width: 100%; justify-content: center;" do %>
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                Restart

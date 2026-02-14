@@ -74,8 +74,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
 a { color: inherit; text-decoration: none; transition: opacity var(--transition-base) var(--ease-out); }
 a:hover { opacity: 0.8; }
+
+/* Focus visible — accessibility */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Outfit', sans-serif;
@@ -367,13 +372,13 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
   h2 { font-size: 1.4rem; }
   .container { padding: 0 1rem; }
 
-  /* Nav */
+  /* Nav — compact hamburger-less layout */
   nav { padding: 0.75rem 0; margin-bottom: 1rem; }
   nav .container { flex-direction: column; gap: 0.5rem; }
   .nav-top { width: 100%; }
   .nav-bottom { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
   .nav-links-row { gap: 0.75rem; flex-wrap: wrap; }
-  .nav-link { font-size: 0.8rem; }
+  .nav-link { font-size: 0.85rem; padding: 0.25rem 0; }
   .nav-user { width: 100%; justify-content: space-between; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle); }
   .nav-email { max-width: 180px; font-size: 0.75rem; }
   .nav-actions-mobile { display: flex; }
@@ -382,7 +387,7 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
   .landing-page { padding: 2rem 0; }
   .landing-hero { margin-bottom: 2rem; }
   .landing-hero h1 { font-size: 2rem; }
-  .landing-hero p { font-size: 1rem; }
+  .landing-hero p { font-size: 1rem; padding: 0 0.5rem; }
   .landing-actions { flex-direction: column; align-items: center; }
   .landing-actions .btn { width: 100%; max-width: 320px; }
 
@@ -397,31 +402,51 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
 
   /* Dashboard */
   .dashboard-header { flex-direction: column; align-items: flex-start; gap: 1rem; padding-top: 1rem; }
+  .dashboard-header .btn { width: 100%; }
   .stats-grid { grid-template-columns: 1fr; gap: 0.75rem; margin-bottom: 2rem; }
   .stat-card { padding: 1rem; gap: 1rem; }
   .stat-value { font-size: 1.5rem; }
 
   /* Projects */
   .project-item { flex-direction: column; align-items: flex-start; padding: 1rem; gap: 0.75rem; }
-  .project-meta { width: 100%; justify-content: space-between; }
+  .project-meta { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 0.5rem; }
   .projects-list { gap: 0.75rem; }
 
-  /* Project show — stack grid */
+  /* Project show — stack grid + header */
   .show-grid { grid-template-columns: 1fr !important; }
+  .show-header-row { flex-direction: column !important; align-items: flex-start !important; gap: 0.75rem !important; }
+  .show-header-title { flex-wrap: wrap !important; gap: 0.5rem !important; }
+  .show-header-actions { width: 100%; }
+  .show-header-actions .actions { margin-top: 0; width: 100%; }
+  .show-header-actions .btn { flex: 1; }
+
+  /* Plan info card on project show */
+  .plan-info-card { flex-direction: column !important; align-items: flex-start !important; gap: 1rem !important; }
+  .plan-info-card > div { min-width: unset !important; text-align: left !important; }
 
   /* Cards */
   .card { padding: 1rem; }
 
   /* Forms — new project */
   .plan-grid { grid-template-columns: 1fr !important; }
-  .provider-grid { grid-template-columns: 1fr !important; }
+  .provider-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 0.5rem !important; }
 
-  /* Buttons */
-  .btn { font-size: 0.9rem; height: 2.5rem; padding: 0 1.25rem; }
+  /* Buttons — ensure touch-friendly min height */
+  .btn { font-size: 0.9rem; min-height: 2.75rem; height: auto; padding: 0.625rem 1.25rem; }
+  .btn-icon { min-width: 2.75rem; min-height: 2.75rem; }
+  .btn-google { min-height: 2.75rem; width: 100%; }
 
   /* Empty state */
   .empty-state { padding: 2rem 1rem; }
   .empty-icon { font-size: 3rem; }
+
+  /* Terminal — better mobile sizing */
+  #terminal-container { margin-left: -1rem; margin-right: -1rem; border-radius: 0 !important; border-left: none !important; border-right: none !important; }
+  #terminal-wrapper { height: 300px !important; }
+  #terminal-placeholder { height: 250px !important; }
+
+  /* Inline style overrides for project show control grid */
+  .control-grid-2col { grid-template-columns: 1fr !important; }
 }
 
 /* Responsive — Small phone */
@@ -431,7 +456,6 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
   .landing-hero p { font-size: 0.9rem; }
 
   nav .logo { font-size: 1.25rem; }
-  nav .nav-meta { font-size: 0.75rem; }
 
   .stat-card { flex-direction: column; text-align: center; }
   .stat-icon { margin: 0 auto; }
@@ -442,6 +466,10 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
   .actions { flex-direction: column; }
   .actions .btn { width: 100%; }
 
+  /* Provider grid — stack on very small */
+  .provider-grid { grid-template-columns: 1fr !important; }
+
   /* Terminal */
-  #terminal-container .card { padding: 0.75rem; }
+  #terminal-wrapper { height: 250px !important; }
+  #terminal-placeholder { height: 200px !important; }
 }
