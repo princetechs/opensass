@@ -21,10 +21,12 @@ class WorkerNode < ApplicationRecord
     state :draining
     state :terminated
     state :error
+    state :warm_stopped
+    state :starting
 
     event :mark_ready do
       before { self.error_message = nil }
-      transitions from: %i[provisioning full draining error], to: :ready
+      transitions from: %i[provisioning full draining error starting], to: :ready
     end
 
     event :mark_full do
@@ -36,11 +38,20 @@ class WorkerNode < ApplicationRecord
     end
 
     event :terminate do
-      transitions from: %i[provisioning ready full draining error], to: :terminated
+      transitions from: %i[provisioning ready full draining error warm_stopped starting], to: :terminated
     end
 
     event :mark_error do
-      transitions from: %i[provisioning ready full], to: :error
+      transitions from: %i[provisioning ready full starting], to: :error
+    end
+
+    # Warm pool transitions
+    event :warm_stop do
+      transitions from: %i[ready draining], to: :warm_stopped
+    end
+
+    event :start_warm do
+      transitions from: :warm_stopped, to: :starting
     end
   end
 

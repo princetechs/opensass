@@ -60,6 +60,7 @@ bin/rails tasks:status
 | 031 | Signup Verification & Payment-Gated Access | Pending |
 | 032 | Cancel & Reactivate Subscription | Complete |
 | 033 | Live Config Update (API Key & Telegram) | In Progress |
+| 034 | Warm Pool & Intent-Based Pre-Provisioning | Pending |
 
 ## Quick Commands
 
