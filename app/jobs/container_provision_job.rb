@@ -23,8 +23,9 @@ class ContainerProvisionJob < ApplicationJob
   private
 
   def deploy_container(project, user, worker_node, plan)
-    memory_mb = plan == "pro" ? 4096 : 2048
-    cpus = plan == "pro" ? 2.0 : 1.0
+    # Container limits: Standard 1.5GB, Pro 3.5GB (512MB OS headroom on 4GB server)
+    memory_mb = plan == "pro" ? 3584 : 1536
+    cpus = plan == "pro" ? 2.0 : 0.75
     port = Workers::PlacementScheduler.allocate_port(worker_node)
 
     build_result = Containers::ConfigBuilder.call(project: project, user: user)
@@ -191,7 +192,7 @@ class ContainerProvisionJob < ApplicationJob
     worker_node.increment!(:allocated_cpus, cpus)
     worker_node.increment!(:container_count)
     worker_node.mark_full! if worker_node.ready? && (
-      worker_node.allocated_memory_mb + 2048 > worker_node.total_memory_mb ||
+      worker_node.allocated_memory_mb + 1536 > worker_node.total_memory_mb ||
       worker_node.container_count >= worker_node.max_containers
     )
   end
@@ -202,7 +203,7 @@ class ContainerProvisionJob < ApplicationJob
       "OPENCLAW_GATEWAY_CONTROLUI_ALLOWINSECUREAUTH" => "true",
       "PROJECT_ID" => project.id.to_s,
       "TENANT_ID" => project.tenant_id.to_s,
-      "NODE_OPTIONS" => "--max-old-space-size=1536",
+      "NODE_OPTIONS" => "--max-old-space-size=#{project.server_plan == 'pro' ? 3072 : 1280}",
       "PORT" => "3000"
     }
   end

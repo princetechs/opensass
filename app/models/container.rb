@@ -9,7 +9,7 @@ class Container < ApplicationRecord
 
   # Validations
   validates :docker_id, uniqueness: true, allow_nil: true
-  validates :host_port, uniqueness: true, allow_nil: true
+  validates :host_port, uniqueness: { scope: :worker_node_id }, allow_nil: true
 
   # AASM State Machine
   aasm column: :status do
