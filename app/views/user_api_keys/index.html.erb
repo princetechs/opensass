@@ -46,7 +46,7 @@
   </div>
 <% else %>
   <div class="empty-state">
-    <div class="empty-icon">🔐</div>
+    <div class="empty-icon"></div>
     <h3>No API Keys</h3>
     <p>Add your personal LLM API keys to use them across all your projects.</p>
     <%= link_to new_user_api_key_path, class: "btn" do %>
@@ -56,7 +56,7 @@
 <% end %>
 
 <div class="card" style="margin-top: 2rem;">
-  <h4 style="margin: 0 0 0.5rem; color: var(--text-muted);">💡 How It Works</h4>
+  <h4 style="margin: 0 0 0.5rem; color: var(--text-muted);">How It Works</h4>
   <ul style="margin: 0; padding-left: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
     <li>Personal API keys take precedence over project-level keys</li>
     <li>Keys are encrypted and never shown in full after saving</li>
