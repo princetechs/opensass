@@ -137,6 +137,37 @@ class ProjectsController < BaseController
     redirect_to @project, notice: "Subscription reactivated successfully."
   end
 
+  def update_settings
+    changed = false
+
+    # Update API key
+    if params[:api_key_value].present?
+      provider = params[:api_key_provider].presence || "anthropic_subscription"
+      user = @project.created_by || current_user
+      key = user.user_api_keys.find_or_initialize_by(provider: provider)
+      key.api_key = params[:api_key_value]
+      key.enabled = true
+      key.save!
+      changed = true
+    end
+
+    # Update Telegram bot token
+    if params[:telegram_bot_token].present?
+      @project.settings = (@project.settings || {}).merge("telegram_bot_token" => params[:telegram_bot_token])
+      @project.save!
+      changed = true
+    end
+
+    if changed && @project.container&.status == "running"
+      Containers::ConfigUpdater.call(project: @project)
+      redirect_to @project, notice: "Settings updated and container restarted."
+    elsif changed
+      redirect_to @project, notice: "Settings saved. Changes will apply on next start."
+    else
+      redirect_to @project, alert: "No changes provided."
+    end
+  end
+
   def edit; end
 
   def update
