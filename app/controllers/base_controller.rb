@@ -2,7 +2,7 @@
 
 class BaseController < ApplicationController
   include TenantScoped
-  include SubscriptionRequired
+  # include SubscriptionRequired  # Disabled — payments handled per-project via Dodo
 
 end
 
