@@ -12,14 +12,8 @@ module Containers
     def perform
       validate_container!
 
-      project = @container.project
-      worker = project.worker
-
-      status = if worker&.running?
-        check_cloud_worker_health(worker)
-      else
-        check_docker_container_status
-      end
+      worker = @container.worker_node
+      status = check_health(worker)
 
       update_health_status(status)
       @result = { container: @container, health: status }
@@ -34,36 +28,46 @@ module Containers
       raise ActiveRecord::Rollback if errors.any?
     end
 
-    def check_cloud_worker_health(worker)
-      Workers::HealthChecker.call(worker: worker)
-      provider = Cloud::ProviderFactory.for(worker.cloud_provider)
-      provider.check_container_health(
-        public_ip: worker.public_ip,
-        ssh_private_key: worker.ssh_key
-      )
+    def check_health(worker)
+      if worker&.local? || worker.nil?
+        check_local_health
+      else
+        check_remote_health(worker)
+      end
     end
 
-    def check_docker_container_status
-      docker_id = @container.docker_id
-      project = @container.project
+    def check_local_health
+      name = @container.docker_id
+      running = `docker inspect --format '{{.State.Running}}' #{Shellwords.escape(name)} 2>/dev/null`.strip
 
-      # Check if container is running via docker inspect
-      name = find_container_name(project) || docker_id
-      result = `docker inspect --format '{{.State.Running}}' #{name} 2>/dev/null`.strip
-
-      if result == "true"
-        # Also check if the port is responding
-        port = @container.host_port
-        if port
-          health = `curl -sf -o /dev/null -w '%{http_code}' http://localhost:#{port}/ 2>/dev/null`.strip
-          health.start_with?("2", "3") ? "healthy" : "unhealthy"
-        else
-          "healthy"
-        end
+      if running == "true"
+        check_port_health("localhost", @container.host_port)
       else
         handle_stopped_container
         "unhealthy"
       end
+    end
+
+    def check_remote_health(worker)
+      require "net/ssh"
+      result = Net::SSH.start(worker.public_ip, worker.ssh_user,
+        key_data: [worker.ssh_private_key], timeout: 10) do |ssh|
+        ssh.exec!("sudo docker inspect --format '{{.State.Running}}' #{Shellwords.escape(@container.docker_id)} 2>/dev/null")
+      end
+
+      if result&.strip == "true"
+        check_port_health(worker.public_ip, @container.host_port)
+      else
+        handle_stopped_container
+        "unhealthy"
+      end
+    end
+
+    def check_port_health(host, port)
+      return "healthy" unless port
+
+      response = `curl -sf -o /dev/null -w '%{http_code}' --max-time 5 http://#{host}:#{port}/ 2>/dev/null`.strip
+      response.start_with?("2", "3") ? "healthy" : "unhealthy"
     end
 
     def handle_stopped_container
@@ -73,12 +77,6 @@ module Containers
 
     def update_health_status(status)
       @container.update_health(status)
-    end
-
-    def find_container_name(project)
-      names = `docker ps -a --format "{{.Names}}" 2>/dev/null`.strip.split("\n")
-      pattern = /openclaw-.*-#{project.id}$/
-      names.find { |n| n.match?(pattern) }
     end
   end
 end

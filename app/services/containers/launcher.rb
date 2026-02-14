@@ -13,10 +13,12 @@ module Containers
     def perform
       validate_container!
 
+      worker = @container.worker_node
+
       if @restart && @container.running?
-        restart_container
+        restart_container(worker)
       else
-        start_container
+        start_container(worker)
       end
 
       update_project_status
@@ -38,27 +40,28 @@ module Containers
       @container.created? || @container.stopped? || (@restart && @container.running?)
     end
 
-    def start_container
-      docker_id = @container.docker_id
-      # Try starting by ID first, then by name pattern
-      result = `docker start #{docker_id} 2>&1`.strip
-      unless $?.success?
-        # Try finding by project pattern
-        name = find_container_name
-        if name
-          result = `docker start #{name} 2>&1`.strip
-          raise "Failed to start container: #{result}" unless $?.success?
-        else
-          raise "Failed to start container: #{result}"
-        end
+    def start_container(worker)
+      name = @container.docker_id
+
+      if worker&.local? || worker.nil?
+        result = `docker start #{Shellwords.escape(name)} 2>&1`.strip
+        raise "Failed to start container: #{result}" unless $?.success?
+      else
+        ssh_exec(worker, "sudo docker start #{Shellwords.escape(name)}")
       end
+
       @container.start!
     end
 
-    def restart_container
-      docker_id = @container.docker_id
-      name = find_container_name || docker_id
-      `docker restart #{name} 2>&1`
+    def restart_container(worker)
+      name = @container.docker_id
+
+      if worker&.local? || worker.nil?
+        `docker restart #{Shellwords.escape(name)} 2>&1`
+      else
+        ssh_exec(worker, "sudo docker restart #{Shellwords.escape(name)}")
+      end
+
       @container.restart!
     end
 
@@ -67,16 +70,14 @@ module Containers
       project.start! if project.may_start?
     end
 
-    def find_container_name
-      project = @container.project
-      # Find any container matching the project ID
-      result = `docker ps -a --filter "label=project_id=#{project.id}" --format "{{.Names}}" 2>/dev/null`.strip
-      return result unless result.empty?
-
-      # Fallback: search by naming pattern
-      pattern = "openclaw-.*-#{project.id}$"
-      result = `docker ps -a --format "{{.Names}}" 2>/dev/null`.strip
-      result.split("\n").find { |n| n.match?(pattern) }
+    def ssh_exec(worker, command)
+      require "net/ssh"
+      Net::SSH.start(worker.public_ip, worker.ssh_user,
+        key_data: [worker.ssh_private_key], timeout: 30) do |ssh|
+        result = ssh.exec!(command)
+        Rails.logger.info("[Launcher] Remote exec on #{worker.public_ip}: #{command} → #{result}")
+        result
+      end
     end
   end
 end

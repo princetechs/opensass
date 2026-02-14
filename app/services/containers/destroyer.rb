@@ -18,9 +18,6 @@ module Containers
 
       if worker_node && !worker_node.local?
         destroy_remote_container(worker_node)
-      elsif project.worker.present?
-        # Legacy: old-style dedicated cloud worker
-        destroy_cloud_worker(project.worker)
       else
         remove_docker_container
       end
@@ -46,10 +43,6 @@ module Containers
       end
     rescue => e
       Rails.logger.error("[Destroyer] Failed to remove remote container: #{e.message}")
-    end
-
-    def destroy_cloud_worker(worker)
-      Workers::Destroyer.call(worker: worker)
     end
 
     def remove_docker_container

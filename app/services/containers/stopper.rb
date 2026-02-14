@@ -12,13 +12,12 @@ module Containers
     def perform
       validate_container!
 
-      project = @container.project
-      worker = project.worker
+      worker = @container.worker_node
 
-      if worker&.running?
-        stop_cloud_worker(worker)
+      if worker&.local? || worker.nil?
+        stop_local_container
       else
-        stop_docker_container
+        stop_remote_container(worker)
       end
 
       update_project_status
@@ -35,31 +34,19 @@ module Containers
       raise ActiveRecord::Rollback if errors.any?
     end
 
-    def stop_cloud_worker(worker)
-      provider = Cloud::ProviderFactory.for(worker.cloud_provider)
-      provider.stop_container(
-        public_ip: worker.public_ip,
-        ssh_private_key: worker.ssh_key
-      )
-      worker.mark_stopped! if worker.may_mark_stopped?
+    def stop_local_container
+      name = find_local_container_name
+      result = `docker stop #{Shellwords.escape(name)} 2>&1`.strip
+      Rails.logger.warn("[Stopper] Stop failed: #{result}") unless $?.success?
       @container.stop!
     end
 
-    def stop_docker_container
-      docker_id = @container.docker_id
-      project = @container.project
-
-      # Try by ID first
-      result = `docker stop #{docker_id} 2>&1`.strip
-      unless $?.success?
-        # Try finding by name pattern
-        name = find_container_name(project)
-        if name
-          result = `docker stop #{name} 2>&1`.strip
-          Rails.logger.warn("[Stopper] Stop by name #{name}: #{result}") unless $?.success?
-        end
+    def stop_remote_container(worker)
+      require "net/ssh"
+      Net::SSH.start(worker.public_ip, worker.ssh_user,
+        key_data: [worker.ssh_private_key], timeout: 30) do |ssh|
+        ssh.exec!("sudo docker stop #{Shellwords.escape(@container.docker_id)} 2>&1")
       end
-
       @container.stop!
     end
 
@@ -68,10 +55,16 @@ module Containers
       project.stop! if project.may_stop?
     end
 
-    def find_container_name(project)
+    def find_local_container_name
+      docker_id = @container.docker_id
+      # Check if docker_id is a name or short ID
+      check = `docker inspect #{Shellwords.escape(docker_id)} --format '{{.Name}}' 2>/dev/null`.strip
+      return docker_id if $?.success?
+
+      # Fallback: find by project pattern
+      project = @container.project
       names = `docker ps --format "{{.Names}}" 2>/dev/null`.strip.split("\n")
-      pattern = /openclaw-.*-#{project.id}$/
-      names.find { |n| n.match?(pattern) }
+      names.find { |n| n.match?(/openclaw-.*-#{project.id}$/) } || docker_id
     end
   end
 end

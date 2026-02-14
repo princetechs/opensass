@@ -5,29 +5,31 @@ module Admin
     before_action :require_admin!
 
     def index
-      @workers = Worker.joins(project: :tenant)
-                       .where(projects: { tenant_id: current_tenant.id })
-                       .includes(:project, :cloud_provider)
-                       .order(created_at: :desc)
+      @workers = WorkerNode.order(created_at: :desc)
     end
 
     def show
-      @worker = find_worker
+      @worker = WorkerNode.find(params[:id])
     end
 
     def destroy
-      worker = find_worker
-      Workers::Destroyer.call(worker: worker)
-      redirect_to admin_workers_path, notice: "Worker terminated."
+      worker = WorkerNode.find(params[:id])
+      # Only allow destroying empty remote workers
+      if worker.local?
+        redirect_to admin_workers_path, alert: "Cannot destroy local manager"
+        return
+      end
+
+      if worker.container_count > 0
+        redirect_to admin_workers_path, alert: "Worker still has containers"
+        return
+      end
+
+      worker.destroy
+      redirect_to admin_workers_path, notice: "Worker removed."
     end
 
     private
-
-    def find_worker
-      Worker.joins(project: :tenant)
-            .where(projects: { tenant_id: current_tenant.id })
-            .find(params[:id])
-    end
 
     def require_admin!
       redirect_to root_path, alert: "Not authorized" unless current_user&.admin?
