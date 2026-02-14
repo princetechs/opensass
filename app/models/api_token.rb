@@ -59,4 +59,14 @@ class ApiToken < ApplicationRecord
     # Can't preview actual token since we only store digest
     "#{name.parameterize}-****"
   end
+
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["created_at", "expires_at", "id", "last_used_at", "name", "revoked_at", "tenant_id", 
+     "token_digest", "updated_at", "user_id"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["tenant", "user"]
+  end
 end

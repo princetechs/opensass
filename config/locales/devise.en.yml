@@ -16,6 +16,9 @@ en:
       timeout: "Your session expired. Please sign in again to continue."
       unauthenticated: "You need to sign in or sign up before continuing."
       unconfirmed: "You have to confirm your email address before continuing."
+      not_subscribed: "Please start your free trial or subscribe to access the service."
+      trial_expired: "Your free trial has expired. Please subscribe to continue."
+      subscription_expired: "Your subscription has expired. Please renew to continue."
     mailer:
       confirmation_instructions:
         subject: "Confirmation instructions"

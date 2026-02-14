@@ -15,4 +15,14 @@ class ApplicationController < ActionController::Base
     @current_tenant ||= current_user.current_tenant
   end
   helper_method :current_tenant
+
+  # Redirect to subscription page if user doesn't have access
+  def after_sign_in_path_for(resource)
+    if resource.is_a?(User) && !resource.can_access_service?
+      new_subscription_path
+    else
+      super
+    end
+  end
 end
+

@@ -2,5 +2,7 @@
 
 class BaseController < ApplicationController
   include TenantScoped
+  include SubscriptionRequired
 
 end
+

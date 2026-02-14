@@ -6,6 +6,16 @@ class User < ApplicationRecord
          :confirmable, :trackable, :lockable, :timeoutable,
          :omniauthable, omniauth_providers: [:google_oauth2]
 
+  # Subscription status constants
+  SUBSCRIPTION_STATUSES = {
+    unverified: 'unverified',
+    verified_unsubscribed: 'verified_unsubscribed',
+    trial: 'trial',
+    active: 'active',
+    cancelled: 'cancelled',
+    expired: 'expired'
+  }.freeze
+
   # Associations
   has_many :memberships, dependent: :destroy
   has_many :tenants, through: :memberships
@@ -46,8 +56,17 @@ class User < ApplicationRecord
     end
   end
 
-  def oauth_user?
+    def oauth_user?
     provider.present?
+  end
+
+  validates :subscription_status, inclusion: { in: SUBSCRIPTION_STATUSES.values }, allow_nil: true
+
+  # Override Devise confirm method to set verified status
+  def confirm(args = {})
+    super(args).tap do |result|
+      set_verified_status if result
+    end
   end
 
   # Instance methods
@@ -57,6 +76,107 @@ class User < ApplicationRecord
 
   def admin?
     admin == true
+  end
+
+  # Subscription status helpers
+  def unverified?
+    subscription_status == 'unverified'
+  end
+
+  def verified_unsubscribed?
+    subscription_status == 'verified_unsubscribed'
+  end
+
+  def trial?
+    subscription_status == 'trial'
+  end
+
+  def active_subscription?
+    subscription_status == 'active'
+  end
+
+  def cancelled?
+    subscription_status == 'cancelled'
+  end
+
+  def expired?
+    subscription_status == 'expired'
+  end
+
+  # Check if user can access the service
+  def can_access_service?
+    case subscription_status
+    when 'trial'
+      trial_active?
+    when 'active'
+      subscription_valid?
+    else
+      false
+    end
+  end
+
+  # Check if trial is still valid
+  def trial_active?
+    trial? && trial_ends_at.present? && Time.current < trial_ends_at
+  end
+
+  # Check if subscription is still valid
+  def subscription_valid?
+    active_subscription? && subscription_ends_at.present? && Time.current < subscription_ends_at
+  end
+
+  # Start the 24-hour free trial
+  def start_trial!
+    update!(
+      subscription_status: 'trial',
+      trial_started_at: Time.current,
+      trial_ends_at: 24.hours.from_now
+    )
+  end
+
+  # Check if trial was already used
+  def trial_used?
+    trial_started_at.present?
+  end
+
+  # Activate subscription after payment
+  def activate_subscription!(provider:, customer_id:, duration: 1.month)
+    update!(
+      subscription_status: 'active',
+      subscription_started_at: Time.current,
+      subscription_ends_at: duration.from_now,
+      payment_provider: provider,
+      payment_customer_id: customer_id
+    )
+  end
+
+  # Cancel subscription (keeps access until end date)
+  def cancel_subscription!
+    update!(subscription_status: 'cancelled')
+  end
+
+  # Mark subscription as expired
+  def expire_subscription!
+    update!(subscription_status: 'expired')
+  end
+
+  # Devise override - block login for unverified or expired users
+  def active_for_authentication?
+    super && can_access_service_or_needs_setup?
+  end
+
+  def inactive_message
+    if !confirmed?
+      :unconfirmed
+    elsif verified_unsubscribed?
+      :not_subscribed
+    elsif trial? && !trial_active?
+      :trial_expired
+    elsif !can_access_service?
+      :subscription_expired
+    else
+      super
+    end
   end
 
   # Tenant methods
@@ -97,4 +217,31 @@ class User < ApplicationRecord
   def api_key_for(provider)
     user_api_keys.enabled.find_by(provider: provider)&.api_key
   end
+
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["admin", "confirmation_sent_at", "confirmation_token", "confirmed_at", "created_at", 
+     "current_sign_in_at", "current_sign_in_ip", "email", "encrypted_password", "failed_attempts",
+     "first_name", "id", "last_sign_in_at", "last_sign_in_ip", "last_name", "locked_at",
+     "remember_created_at", "reset_password_sent_at", "reset_password_token", "sign_in_count",
+     "unconfirmed_email", "unlock_token", "updated_at", "subscription_status", "trial_started_at",
+     "trial_ends_at", "subscription_started_at", "subscription_ends_at", "payment_provider",
+     "payment_customer_id"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["created_projects", "memberships", "tenants", "user_api_keys"]
+  end
+
+  private
+
+  def can_access_service_or_needs_setup?
+    # Allow login if they can access service OR if they need to set up payment/trial
+    can_access_service? || verified_unsubscribed?
+  end
+
+  def set_verified_status
+    update(subscription_status: 'verified_unsubscribed') if unverified?
+  end
 end
+

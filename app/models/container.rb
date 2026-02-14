@@ -116,4 +116,14 @@ class Container < ApplicationRecord
       "openclaw-#{project.id}"
     end
   end
+
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["created_at", "docker_id", "health_status", "host_port", "id", "image_name", "last_health_check", 
+     "project_id", "started_at", "status", "stopped_at", "updated_at"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["project"]
+  end
 end

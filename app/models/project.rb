@@ -81,6 +81,15 @@ class Project < ApplicationRecord
     Rails.root.join("storage", "tenants", tenant_id.to_s, "projects", id.to_s)
   end
 
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["created_at", "created_by_id", "description", "gateway_token", "id", "name", "status", "tenant_id", "updated_at"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["container", "created_by", "llm_configs", "tenant"]
+  end
+
   private
 
   def generate_gateway_token

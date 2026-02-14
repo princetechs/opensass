@@ -40,4 +40,13 @@ class Membership < ApplicationRecord
   def accept!
     update!(accepted_at: Time.current)
   end
+
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["accepted_at", "created_at", "id", "role", "tenant_id", "updated_at", "user_id"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["tenant", "user"]
+  end
 end

@@ -1,0 +1,18 @@
+<div class="dashboard-header" style="text-align: center;">
+  <div style="margin: 0 auto;">
+    <div style="font-size: 4rem; margin-bottom: 1rem;">😔</div>
+    <h1 style="margin: 0 0 0.5rem 0;">Payment Cancelled</h1>
+    <p class="subtitle"><%= @message %></p>
+  </div>
+</div>
+
+<div style="max-width: 500px; margin: 2rem auto; text-align: center;">
+  <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 12px; padding: 2rem; margin-bottom: 2rem;">
+    <h3 style="margin: 0 0 1rem 0; color: var(--text-primary);">No charges were made</h3>
+    <p style="margin: 0; color: var(--text-dim);">If you encountered any issues during checkout, please try again or contact support.</p>
+  </div>
+  
+  <%= link_to new_subscription_path, class: "btn btn-primary", style: "width: 100%; font-size: 1.1rem; padding: 0.75rem 2rem;" do %>
+    ← Back to Plans
+  <% end %>
+</div>
