@@ -54,6 +54,11 @@ module Containers
             botToken: telegram_token
           }
         }
+        config[:plugins] = {
+          entries: {
+            telegram: { enabled: true }
+          }
+        }
       end
 
       config
