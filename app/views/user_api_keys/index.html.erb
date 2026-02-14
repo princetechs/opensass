@@ -1,87 +1,65 @@
-<div class="container">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-    <div>
-      <h1>🔑 API Keys</h1>
-      <p style="color: #8b949e; margin: 0;">Manage your personal LLM API keys. These keys take precedence over project-level keys.</p>
-    </div>
-    <%= link_to new_user_api_key_path, class: "btn btn-primary" do %>
-      + Add API Key
+<div class="dashboard-header">
+  <div>
+    <h1>API Keys</h1>
+    <p class="subtitle">Manage your personal LLM API keys</p>
+  </div>
+  <%= link_to new_user_api_key_path, class: "btn" do %>
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    Add Key
+  <% end %>
+</div>
+
+<% if @api_keys.any? %>
+  <div class="projects-list">
+    <% @api_keys.each do |key| %>
+      <div class="project-item">
+        <div class="project-info">
+          <h3 style="display: flex; align-items: center; gap: 0.5rem;">
+            <% color = case key.provider; when "openai" then "#10a37f"; when "anthropic" then "#d97706"; when "google" then "#4285f4"; else "var(--text-muted)"; end %>
+            <span style="color: <%= color %>;">●</span>
+            <%= key.provider.titleize %>
+            <% if key.name.present? %>
+              <span style="color: var(--text-dim); font-weight: 400; font-size: 0.85rem;">— <%= key.name %></span>
+            <% end %>
+          </h3>
+          <p class="project-desc">
+            <code style="background: var(--bg-surface); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.85rem;"><%= key.masked_key %></code>
+          </p>
+        </div>
+
+        <div class="project-meta">
+          <div class="status-badge <%= key.enabled? ? 'running' : 'stopped' %>">
+            <span class="status-dot"></span>
+            <%= key.enabled? ? "Enabled" : "Disabled" %>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <%= link_to edit_user_api_key_path(key), class: "btn-icon", title: "Edit" do %>
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            <% end %>
+            <%= button_to user_api_key_path(key), method: :delete, class: "btn-icon", style: "color: #fca5a5;", title: "Delete", data: { confirm: "Delete this API key?" } do %>
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            <% end %>
+          </div>
+        </div>
+      </div>
     <% end %>
   </div>
-
-  <% if @api_keys.any? %>
-    <div class="card" style="padding: 0; overflow: hidden;">
-      <table style="width: 100%; border-collapse: collapse;">
-        <thead>
-          <tr style="background: #161b22; border-bottom: 1px solid #30363d;">
-            <th style="padding: 1rem; text-align: left; color: #8b949e; font-weight: 500;">Provider</th>
-            <th style="padding: 1rem; text-align: left; color: #8b949e; font-weight: 500;">Name</th>
-            <th style="padding: 1rem; text-align: left; color: #8b949e; font-weight: 500;">API Key</th>
-            <th style="padding: 1rem; text-align: left; color: #8b949e; font-weight: 500;">Status</th>
-            <th style="padding: 1rem; text-align: right; color: #8b949e; font-weight: 500;">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @api_keys.each do |key| %>
-            <tr style="border-bottom: 1px solid #30363d;">
-              <td style="padding: 1rem;">
-                <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
-                  <% case key.provider %>
-                  <% when "openai" %>
-                    <span style="color: #10a37f;">●</span>
-                  <% when "anthropic" %>
-                    <span style="color: #d97706;">●</span>
-                  <% when "google" %>
-                    <span style="color: #4285f4;">●</span>
-                  <% when "azure" %>
-                    <span style="color: #0078d4;">●</span>
-                  <% else %>
-                    <span style="color: #8b949e;">●</span>
-                  <% end %>
-                  <strong><%= key.provider.titleize %></strong>
-                </span>
-              </td>
-              <td style="padding: 1rem; color: #8b949e;">
-                <%= key.name.presence || "—" %>
-              </td>
-              <td style="padding: 1rem;">
-                <code style="background: #21262d; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
-                  <%= key.masked_key %>
-                </code>
-              </td>
-              <td style="padding: 1rem;">
-                <% if key.enabled? %>
-                  <span style="color: #3fb950; font-size: 0.85rem;">● Enabled</span>
-                <% else %>
-                  <span style="color: #8b949e; font-size: 0.85rem;">○ Disabled</span>
-                <% end %>
-              </td>
-              <td style="padding: 1rem; text-align: right;">
-                <%= link_to "Edit", edit_user_api_key_path(key), style: "color: #58a6ff; text-decoration: none; margin-right: 1rem;" %>
-                <%= button_to "Delete", user_api_key_path(key), method: :delete, 
-                    data: { confirm: "Are you sure you want to delete this API key?" },
-                    style: "background: transparent; border: none; color: #f85149; cursor: pointer;" %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-  <% else %>
-    <div class="card" style="text-align: center; padding: 3rem;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">🔐</div>
-      <h3 style="margin: 0 0 0.5rem;">No API Keys</h3>
-      <p style="color: #8b949e; margin: 0 0 1.5rem;">Add your personal LLM API keys to use them across all your projects.</p>
-      <%= link_to "Add Your First API Key", new_user_api_key_path, class: "btn btn-primary" %>
-    </div>
-  <% end %>
-
-  <div style="margin-top: 2rem; padding: 1rem; background: #161b22; border-radius: 6px; border: 1px solid #30363d;">
-    <h4 style="margin: 0 0 0.5rem; color: #8b949e;">💡 How It Works</h4>
-    <ul style="margin: 0; padding-left: 1.5rem; color: #8b949e; font-size: 0.9rem;">
-      <li>Your personal API keys take precedence over project-level keys</li>
-      <li>API keys are encrypted and never shown in full after saving</li>
-      <li>Supported providers: OpenAI, Anthropic, Google, Azure, Bedrock</li>
-    </ul>
+<% else %>
+  <div class="empty-state">
+    <div class="empty-icon">🔐</div>
+    <h3>No API Keys</h3>
+    <p>Add your personal LLM API keys to use them across all your projects.</p>
+    <%= link_to new_user_api_key_path, class: "btn" do %>
+      Add Your First API Key
+    <% end %>
   </div>
+<% end %>
+
+<div class="card" style="margin-top: 2rem;">
+  <h4 style="margin: 0 0 0.5rem; color: var(--text-muted);">💡 How It Works</h4>
+  <ul style="margin: 0; padding-left: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
+    <li>Personal API keys take precedence over project-level keys</li>
+    <li>Keys are encrypted and never shown in full after saving</li>
+    <li>Supported: OpenAI, Anthropic, Google, Azure, Bedrock</li>
+  </ul>
 </div>
