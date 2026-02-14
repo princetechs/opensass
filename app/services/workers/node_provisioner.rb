@@ -58,11 +58,11 @@ module Workers
           raise "Server did not become SSH-ready within timeout"
         end
 
-        # Install Docker and pull image
-        cloud.install_docker(
+        # Install Docker and pull OpenClaw image via SSH
+        install_docker_on_worker(
           public_ip: server_info[:public_ip],
           ssh_private_key: ssh_key[:private],
-          ssh_user: @cloud_provider.ssh_user
+          ssh_user: @cloud_provider.ssh_user || "ec2-user"
         )
 
         worker_node.mark_ready!
@@ -75,6 +75,24 @@ module Workers
     end
 
     private
+
+    def install_docker_on_worker(public_ip:, ssh_private_key:, ssh_user:)
+      require "net/ssh"
+
+      Net::SSH.start(public_ip, ssh_user,
+                     key_data: [ssh_private_key], timeout: 30, non_interactive: true) do |ssh|
+        commands = [
+          "which docker > /dev/null 2>&1 && echo 'docker already installed' || (sudo yum install -y docker 2>/dev/null || sudo dnf install -y docker 2>/dev/null || (curl -fsSL https://get.docker.com | sh))",
+          "sudo systemctl enable docker",
+          "sudo systemctl start docker",
+          "sudo docker pull #{OpenSass.config.openclaw_image}"
+        ]
+        commands.each do |cmd|
+          result = ssh.exec!(cmd)
+          Rails.logger.info("[NodeProvisioner] #{cmd.truncate(60)} => #{result.to_s.truncate(200)}")
+        end
+      end
+    end
 
     def generate_ssh_keypair
       require "openssl"
