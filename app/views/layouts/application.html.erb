@@ -23,6 +23,11 @@
           <div class="nav-actions-mobile">
             <%= link_to new_project_path, class: "btn", style: "height: 2rem; font-size: 0.8rem; padding: 0 0.75rem;" do %>+ New<% end %>
           </div>
+        <% else %>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <%= link_to "Login", new_user_session_path, class: "btn btn-secondary", style: "height: 2.25rem; font-size: 0.85rem;" %>
+            <%= link_to "Get Started", new_user_registration_path, class: "btn", style: "height: 2.25rem; font-size: 0.85rem;" %>
+          </div>
         <% end %>
       </div>
       <% if current_user %>
@@ -36,11 +41,6 @@
             <span class="nav-email"><%= current_user.email %></span>
             <%= button_to "Logout", destroy_user_session_path, method: :delete, class: "nav-logout" %>
           </div>
-        </div>
-      <% else %>
-        <div style="display: flex; gap: 0.75rem; align-items: center;">
-          <%= link_to "Login", new_user_session_path, class: "btn btn-secondary", style: "height: 2.25rem; font-size: 0.85rem;" %>
-          <%= link_to "Get Started", new_user_registration_path, class: "btn", style: "height: 2.25rem; font-size: 0.85rem;" %>
         </div>
       <% end %>
     </div>
