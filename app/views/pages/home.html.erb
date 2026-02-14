@@ -75,14 +75,14 @@
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
       <% [
-        ["📧", "Email & Inbox", "Read, summarize, draft replies, and manage your email automatically"],
-        ["📅", "Calendar & Scheduling", "Get reminders, plan your week, take meeting notes, sync across timezones"],
-        ["💬", "Customer Support", "Answer tickets, handle FAQs, route complex issues to humans"],
-        ["📊", "Research & Analysis", "Search the web, summarize documents, compare options, generate reports"],
-        ["🏠", "Smart Home", "Control devices, set routines, monitor cameras, get weather alerts"],
-        ["💰", "Finance & Tracking", "Track expenses, manage subscriptions, compare quotes, do your taxes"],
-        ["🌐", "Translation", "Real-time message translation in any language, across all your chats"],
-        ["🔧", "DevOps & Code", "Monitor servers, run scripts, deploy code, manage infrastructure from chat"]
+        ["—", "Email & Inbox", "Read, summarize, draft replies, and manage your email automatically"],
+        ["—", "Calendar & Scheduling", "Get reminders, plan your week, take meeting notes, sync across timezones"],
+        ["—", "Customer Support", "Answer tickets, handle FAQs, route complex issues to humans"],
+        ["—", "Research & Analysis", "Search the web, summarize documents, compare options, generate reports"],
+        ["—", "Smart Home", "Control devices, set routines, monitor cameras, get weather alerts"],
+        ["—", "Finance & Tracking", "Track expenses, manage subscriptions, compare quotes, do your taxes"],
+        ["—", "Translation", "Real-time message translation in any language, across all your chats"],
+        ["—", "DevOps & Code", "Monitor servers, run scripts, deploy code, manage infrastructure from chat"]
       ].each do |emoji, title, desc| %>
         <div style="padding: 1.25rem; background: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-md); transition: all 0.2s;">
           <div style="font-size: 1.5rem; margin-bottom: 0.5rem;"><%= emoji %></div>
@@ -102,25 +102,25 @@
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 800px; margin: 0 auto;">
       <div class="card" style="border-color: rgba(239,68,68,0.2);">
-        <h3 style="color: var(--text-muted); font-size: 1rem; margin-bottom: 1rem;">🐌 Self-Hosting</h3>
+        <h3 style="color: var(--text-muted); font-size: 1rem; margin-bottom: 1rem;">Self-Hosting</h3>
         <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
-          <li style="color: var(--text-dim);">❌ Buy a VPS — <strong>15 min</strong></li>
-          <li style="color: var(--text-dim);">❌ SSH keys & connect — <strong>10 min</strong></li>
-          <li style="color: var(--text-dim);">❌ Install Node.js & deps — <strong>10 min</strong></li>
-          <li style="color: var(--text-dim);">❌ Install & configure OpenClaw — <strong>15 min</strong></li>
-          <li style="color: var(--text-dim);">❌ Connect AI provider — <strong>5 min</strong></li>
-          <li style="color: var(--text-dim);">❌ Set up Telegram — <strong>5 min</strong></li>
+          <li style="color: var(--text-dim);">✗ Buy a VPS — <strong>15 min</strong></li>
+          <li style="color: var(--text-dim);">✗ SSH keys & connect — <strong>10 min</strong></li>
+          <li style="color: var(--text-dim);">✗ Install Node.js & deps — <strong>10 min</strong></li>
+          <li style="color: var(--text-dim);">✗ Install & configure OpenClaw — <strong>15 min</strong></li>
+          <li style="color: var(--text-dim);">✗ Connect AI provider — <strong>5 min</strong></li>
+          <li style="color: var(--text-dim);">✗ Set up Telegram — <strong>5 min</strong></li>
           <li style="border-top: 1px solid var(--border-default); padding-top: 0.75rem; color: var(--text-muted); font-weight: 600;">~60 minutes (if you know what you're doing)</li>
         </ul>
       </div>
 
       <div class="card" style="border-color: rgba(239,68,68,0.25); background: rgba(239,68,68,0.03);">
-        <h3 style="color: var(--primary); font-size: 1rem; margin-bottom: 1rem;">⚡ 1mins</h3>
+        <h3 style="color: var(--primary); font-size: 1rem; margin-bottom: 1rem;">• 1mins</h3>
         <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
           <li style="color: var(--text-secondary);">→ Sign in with Google</li>
           <li style="color: var(--text-secondary);">→ Pick plan, paste API key</li>
           <li style="color: var(--text-secondary);">→ Click deploy</li>
-          <li style="color: var(--text-secondary);">→ You're live 🎉</li>
+          <li style="color: var(--text-secondary);">→ You're live </li>
           <li style="color: transparent;">.</li>
           <li style="color: transparent;">.</li>
           <li style="border-top: 1px solid rgba(239,68,68,0.15); padding-top: 0.75rem; color: var(--primary); font-weight: 700; font-size: 1.1rem;">Under 1 minute. Every time.</li>
@@ -176,11 +176,11 @@
         <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">Perfect for personal AI assistants</p>
         <div class="pricing-price">$49<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
         <ul class="pricing-specs">
-          <li>⚡ 2 vCPUs shared</li>
-          <li>💾 2 GB RAM</li>
-          <li>🌐 Webchat + Telegram</li>
-          <li>🔄 24/7 uptime, auto-restart</li>
-          <li>🔑 Your own API key</li>
+          <li>• 2 vCPUs shared</li>
+          <li>2 GB RAM</li>
+          <li>• Webchat + Telegram</li>
+          <li>• 24/7 uptime, auto-restart</li>
+          <li>• Your own API key</li>
         </ul>
         <% if user_signed_in? %>
           <%= link_to "Get Started", new_project_path, class: "btn btn-secondary", style: "width: 100%;" %>
@@ -197,12 +197,12 @@
         <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">For power users & production workloads</p>
         <div class="pricing-price" style="color: var(--primary);">$65<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
         <ul class="pricing-specs">
-          <li>⚡ 4 dedicated vCPUs</li>
-          <li>💾 4 GB RAM</li>
-          <li>🌐 Webchat + Telegram</li>
-          <li>🔄 24/7 uptime, auto-restart</li>
-          <li>🔑 Your own API key</li>
-          <li>🚀 Priority provisioning</li>
+          <li>• 4 dedicated vCPUs</li>
+          <li>4 GB RAM</li>
+          <li>• Webchat + Telegram</li>
+          <li>• 24/7 uptime, auto-restart</li>
+          <li>• Your own API key</li>
+          <li>• Priority provisioning</li>
         </ul>
         <% if user_signed_in? %>
           <%= link_to "Get Started", new_project_path, class: "btn", style: "width: 100%;" %>
@@ -213,7 +213,7 @@
     </div>
 
     <div style="text-align: center; margin-top: 2rem;">
-      <p style="font-size: 0.85rem; color: var(--text-dim);">💡 You bring your own LLM API key — so you only pay for the compute you use. No markup on AI costs.</p>
+      <p style="font-size: 0.85rem; color: var(--text-dim);">You bring your own LLM API key — so you only pay for the compute you use. No markup on AI costs.</p>
     </div>
   </section>
 

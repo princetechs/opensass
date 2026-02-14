@@ -12,7 +12,7 @@
 <% elsif current_user.trial_used? && !current_user.active_subscription? %>
   <div class="trial-dashboard-banner expired">
     <div class="trial-banner-content">
-      <span class="trial-icon">⚠️</span>
+      <span class="trial-icon"></span>
       <span class="trial-text">
         <strong>Trial Expired</strong> — Subscribe to continue using all features
       </span>
@@ -177,7 +177,7 @@
   </div>
 <% else %>
   <div class="empty-state">
-    <div class="empty-icon">📂</div>
+    <div class="empty-icon"></div>
     <h3>No projects yet</h3>
     <p>Get started by launching your first OpenClaw instance.</p>
     <%= link_to new_project_path, class: "btn" do %>
