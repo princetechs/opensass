@@ -45,6 +45,17 @@ module Containers
         }
       end
 
+      # Add Telegram channel if token provided
+      telegram_token = @project.settings&.dig("telegram_bot_token")
+      if telegram_token.present?
+        config[:channels] = {
+          telegram: {
+            enabled: true,
+            botToken: telegram_token
+          }
+        }
+      end
+
       config
     end
 
