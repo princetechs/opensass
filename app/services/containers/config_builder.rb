@@ -23,12 +23,14 @@ module Containers
       config = {
         gateway: {
           mode: OpenSass.config.gateway_mode,
+          bind: "lan",
           auth: {
             token: @project.gateway_token
           },
           controlUi: {
             allowInsecureAuth: true
-          }
+          },
+          trustedProxies: ["172.17.0.0/16", "127.0.0.1"]
         },
         env: api_keys
       }
