@@ -32,7 +32,7 @@
       <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Choose Plan</h2>
       <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Select the hardware for your agent. You can upgrade later.</p>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div class="plan-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
         <% @server_plans.each do |plan| %>
           <label class="plan-card" style="display: block; cursor: pointer; padding: 1.5rem; border-radius: 12px; border: 2px solid var(--border-default); background: var(--bg-surface); transition: all 0.2s; position: relative;">
             <input type="radio" name="project[server_plan]" value="<%= plan.id %>" style="position: absolute; opacity: 0;" <%= 'checked' if plan.featured %>>
@@ -58,7 +58,7 @@
 
       <div class="form-group">
         <label>AI Provider</label>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.5rem;">
+        <div class="provider-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.5rem;">
           <% [["anthropic", "Anthropic", "Claude"], ["openai", "OpenAI", "GPT"], ["google", "Google", "Gemini"]].each do |val, name, model| %>
             <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
               <input type="radio" name="api_key_provider" value="<%= val %>" style="position: absolute; opacity: 0;" <%= 'checked' if val == 'anthropic' %>>
