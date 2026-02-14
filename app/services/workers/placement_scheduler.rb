@@ -3,8 +3,10 @@
 module Workers
   class PlacementScheduler
     def self.find_slot(plan)
-      required_memory = plan == "pro" ? 4096 : 2048
-      required_cpus = plan == "pro" ? 2.0 : 1.0
+      # Standard: 1.5GB container + overhead ≈ 1792MB allocation
+      # Pro: 3.5GB container + overhead ≈ 3840MB allocation (dedicated server)
+      required_memory = plan == "pro" ? 3840 : 1792
+      required_cpus = plan == "pro" ? 2.0 : 0.75
 
       # Find existing worker with capacity (best fit — least free space that still fits)
       worker = WorkerNode.ready

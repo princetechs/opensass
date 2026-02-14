@@ -67,8 +67,8 @@ module Containers
         "--restart unless-stopped",
         "-p #{port}:18789",
         "-v #{container_name}-data:/home/node/.openclaw",
-        "--memory #{OpenSass.config.container_memory_limit}",
-        "--memory-swap #{memory_swap}",
+        "--memory #{container_memory_limit}",
+        "--memory-swap #{container_memory_swap}",
         env_args,
         OpenSass.config.openclaw_image,
         "sh -c 'cp /tmp/openclaw-config.json /home/node/.openclaw/openclaw.json 2>/dev/null; node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured'"
@@ -111,7 +111,7 @@ module Containers
         "OPENCLAW_GATEWAY_CONTROLUI_ALLOWINSECUREAUTH" => "true",
         "PROJECT_ID" => @project.id.to_s,
         "TENANT_ID" => @project.tenant_id.to_s,
-        "NODE_OPTIONS" => "--max-old-space-size=1536",
+        "NODE_OPTIONS" => "--max-old-space-size=#{@project.server_plan == 'pro' ? 3072 : 1280}",
         "PORT" => "3000"
       }
     end
@@ -120,10 +120,16 @@ module Containers
       Containers::ConfigBuilder.call(project: @project, user: @user)
     end
 
-    def memory_swap
-      mem = OpenSass.config.container_memory_limit
-      val = mem.to_i
-      "#{val * 2}g"
+    # Container memory limits per plan:
+    # Standard: 1.5GB (2 fit on 4GB server with 512MB OS overhead)
+    # Pro: 3.5GB (dedicated 4GB server, 512MB OS overhead)
+    def container_memory_limit
+      @project.server_plan == "pro" ? "3584m" : "1536m"
+    end
+
+    def container_memory_swap
+      # Allow 2x memory for swap
+      @project.server_plan == "pro" ? "7168m" : "3072m"
     end
   end
 end
