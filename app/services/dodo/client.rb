@@ -25,11 +25,21 @@ module Dodo
     end
 
     def cancel_subscription(subscription_id)
-      # POST to Dodo API to cancel
-      uri = URI("#{BASE_URL}/subscriptions/#{subscription_id}/cancel")
-      req = Net::HTTP::Post.new(uri)
+      # PATCH subscription to cancel at next billing date
+      uri = URI("#{BASE_URL}/subscriptions/#{subscription_id}")
+      req = Net::HTTP::Patch.new(uri)
       req["Authorization"] = "Bearer #{API_KEY}"
       req["Content-Type"] = "application/json"
+      req.body = { status: "cancelled" }.to_json
+      execute(uri, req)
+    end
+
+    def reactivate_subscription(subscription_id)
+      uri = URI("#{BASE_URL}/subscriptions/#{subscription_id}")
+      req = Net::HTTP::Patch.new(uri)
+      req["Authorization"] = "Bearer #{API_KEY}"
+      req["Content-Type"] = "application/json"
+      req.body = { status: "active" }.to_json
       execute(uri, req)
     end
 
