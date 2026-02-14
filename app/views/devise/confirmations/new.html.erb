@@ -1,16 +1,25 @@
-<h2>Resend confirmation instructions</h2>
-
-<%= form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post }) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
-
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email", value: (resource.pending_reconfirmation? ? resource.unconfirmed_email : resource.email) %></p>
+<div class="container" style="max-width: 420px; margin: 3rem auto 0; text-align: center;">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Resend Confirmation</h1>
+    <p style="color: var(--text-muted);">Enter your email to receive a new confirmation link</p>
   </div>
 
-  <div class="actions">
-    <%= f.submit "Resend confirmation instructions" %>
-  </div>
-<% end %>
+  <div class="card" style="text-align: left;">
+    <%= form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
 
-<%= render "devise/shared/links" %>
+      <div class="form-group">
+        <%= f.label :email %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@example.com", class: "form-input", required: true %>
+      </div>
+
+      <div class="actions">
+        <%= f.submit "Resend Confirmation", class: "btn", style: "width: 100%;" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+    <%= link_to "Back to sign in", new_session_path(resource_name), style: "color: var(--primary); font-weight: 500;" %>
+  </div>
+</div>

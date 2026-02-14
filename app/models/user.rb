@@ -3,7 +3,7 @@
 class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
-         :trackable, :lockable, :timeoutable,
+         :confirmable, :trackable, :lockable, :timeoutable,
          :omniauthable, omniauth_providers: [:google_oauth2]
 
   # Associations
