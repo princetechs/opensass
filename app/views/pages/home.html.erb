@@ -1,402 +1,109 @@
-<% content_for :title, "dplyr - Instant OpenClaw Deployment" %>
+<% content_for :title, "dplyr — Deploy AI Agents Instantly" %>
 
 <div class="landing-page">
-  <!-- Animated Background Elements -->
-  <div class="hero-gradient-orb hero-orb-1"></div>
-  <div class="hero-gradient-orb hero-orb-2"></div>
-  
-  <!-- Hero Section -->
+  <!-- Hero -->
   <section class="landing-hero container">
-    <div style="margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out;">
-      <span class="badge" style="background: var(--primary-glow); color: var(--primary); padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; border: 1px solid var(--border-emphasis);">
-        ✨ New: One-click GPU Provisioning
-      </span>
-    </div>
-    
-    <h1 style="animation: fadeInUp 1s ease-out 0.2s both;">
-      Deploy OpenClaw <br/> 
-      <span class="gradient-text" style="animation: gradientShift 3s ease infinite;">in 60 seconds</span>
-    </h1>
-    <p style="animation: fadeInUp 1s ease-out 0.4s both; max-width: 650px; margin: 0 auto;">
-      Skip the infrastructure headaches. The simplest, fastest way to deploy your own private OpenClaw instance using our managed cloud.
-    </p>
-    
-    <div class="landing-actions" style="animation: fadeInUp 1s ease-out 0.6s both;">
+    <h1>Deploy Your AI Agent<br/><span class="gradient-text">In Seconds</span></h1>
+    <p>One-click deployment for your private AI agent. Fully managed infrastructure, Telegram-ready, powered by any LLM provider.</p>
+
+    <div class="landing-actions">
       <% if user_signed_in? %>
-        <%= link_to new_project_path, class: "btn btn-hero" do %>
-          Start Deploying <span style="margin-left: 0.5rem;">→</span>
+        <%= link_to new_project_path, class: "btn" do %>
+          Start Deploying →
         <% end %>
       <% elsif ENV["GOOGLE_CLIENT_ID"].present? %>
-        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "btn btn-hero" do %>
-          Sign in with Google <span style="margin-left: 0.5rem;">→</span>
+        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "btn" do %>
+          Sign in with Google →
         <% end %>
       <% else %>
-        <%= link_to new_user_registration_path, class: "btn btn-hero" do %>
-          Start Deploying <span style="margin-left: 0.5rem;">→</span>
+        <%= link_to new_user_registration_path, class: "btn" do %>
+          Get Started →
         <% end %>
       <% end %>
-      
-      <%= link_to "#features", class: "btn btn-secondary" do %>
-        View Features
-      <% end %>
-    </div>
-
-    <!-- Trust Indicators -->
-    <div style="margin-top: 4rem; animation: fadeInUp 1s ease-out 0.8s both;">
-      <p style="font-size: 0.875rem; color: var(--text-dim); margin-bottom: 1rem;">Trusted by developers worldwide</p>
-      <div style="display: flex; gap: 2rem; justify-content: center; align-items: center; flex-wrap: wrap; opacity: 0.6;">
-        <div style="font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em;">OpenAI</div>
-        <div style="font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em;">Anthropic</div>
-        <div style="font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em;">Cohere</div>
-        <div style="font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em;">Google AI</div>
-      </div>
     </div>
   </section>
 
-  <!-- Stats Section -->
-  <section class="container" style="margin: 6rem auto;">
-    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); animation: fadeInUp 1s ease-out;">
-      <div class="stat-card" style="flex-direction: column; text-align: center; padding: 2rem;">
-        <div class="stat-value" style="font-size: 3rem; color: var(--primary);">99.9%</div>
-        <div class="stat-label" style="margin-top: 0.5rem; text-transform: none; font-size: 1rem;">Uptime SLA</div>
-      </div>
-      
-      <div class="stat-card" style="flex-direction: column; text-align: center; padding: 2rem;">
-        <div class="stat-value" style="font-size: 3rem; color: var(--accent-cyan);">< 60s</div>
-        <div class="stat-label" style="margin-top: 0.5rem; text-transform: none; font-size: 1rem;">Deploy Time</div>
-      </div>
-      
-      <div class="stat-card" style="flex-direction: column; text-align: center; padding: 2rem;">
-        <div class="stat-value" style="font-size: 3rem; color: var(--success);">10K+</div>
-        <div class="stat-label" style="margin-top: 0.5rem; text-transform: none; font-size: 1rem;">Deployments</div>
-      </div>
-      
-      <div class="stat-card" style="flex-direction: column; text-align: center; padding: 2rem;">
-        <div class="stat-value" style="font-size: 3rem; color: var(--accent-purple);">24/7</div>
-        <div class="stat-label" style="margin-top: 0.5rem; text-transform: none; font-size: 1rem;">Support</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features Section -->
+  <!-- Features -->
   <section class="container" id="features">
-    <div style="text-align: center; margin-bottom: 4rem;">
-      <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Everything you need to deploy</h2>
-      <p style="color: var(--text-muted); font-size: 1.125rem; max-width: 600px; margin: 0 auto;">
-        Production-ready infrastructure with enterprise-grade security and scalability built in.
-      </p>
-    </div>
-
     <div class="features-grid">
       <div class="feature-card">
         <div class="feature-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
         </div>
         <h3>Lightning Fast</h3>
-        <p>Go from zero to a fully running OpenClaw instance in under 60 seconds. We've optimized every step of the provisioning process.</p>
+        <p>From zero to a running AI agent in under 60 seconds. Optimized provisioning, no DevOps required.</p>
       </div>
-      
+
       <div class="feature-card">
         <div class="feature-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
         </div>
-        <h3>Enterprise Secure</h3>
-        <p>Private VPCs, encrypted storage, and automated backups. Security is baked in, not bolted on.</p>
-      </div>
-      
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-        </div>
-        <h3>Team Ready</h3>
-        <p>Collaborate with your team. Built-in role-based access control and audit logs for compliance.</p>
+        <h3>Fully Managed</h3>
+        <p>We handle servers, updates, and monitoring. You focus on building your agent's personality and skills.</p>
       </div>
 
       <div class="feature-card">
         <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
         </div>
-        <h3>Auto-Scaling</h3>
-        <p>Handle traffic spikes with ease. Our infrastructure scales your OpenClaw instances automatically.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-        </div>
-        <h3>Real-time Monitoring</h3>
-        <p>Real-time logs, health checks, and alerts. Know exactly what's happening with your deployments.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1.02v.04c0 1.96-3.18 2.05-3.18 4.35"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-        </div>
-        <h3>24/7 Support</h3>
-        <p>Dedicated support channel for all customers. We help you debug configuration and deployment issues.</p>
+        <h3>Telegram Ready</h3>
+        <p>Connect your Telegram bot token and your agent goes live on Telegram instantly. WebChat included too.</p>
       </div>
     </div>
   </section>
 
-  <!-- Testimonials Section -->
-  <section class="container" style="margin: 8rem auto;">
-    <div style="text-align: center; margin-bottom: 4rem;">
-      <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Loved by developers</h2>
-      <p style="color: var(--text-muted); font-size: 1.125rem;">See what our customers have to say</p>
+  <!-- Pricing -->
+  <section class="container" style="margin: 6rem auto;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h2 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Simple Pricing</h2>
+      <p style="color: var(--text-muted);">Pick a plan, deploy in seconds. Upgrade anytime.</p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;">
-      <div class="card card-glass" style="padding: 2rem;">
-        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
-          <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.25rem;">A</div>
-          <div>
-            <div style="font-weight: 600; color: var(--text-primary);">Alex Chen</div>
-            <div style="font-size: 0.875rem; color: var(--text-muted);">CTO, TechStart AI</div>
-          </div>
-        </div>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
-          "dplyr cut our deployment time from hours to seconds. The platform is incredibly intuitive and the support team is outstanding."
-        </p>
-        <div style="margin-top: 1rem; color: var(--warning);">⭐⭐⭐⭐⭐</div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <h3 style="margin-bottom: 0.5rem;">Standard</h3>
+        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">Great for personal agents</p>
+        <div class="pricing-price">$49<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
+        <ul class="pricing-specs">
+          <li>⚡ 2 vCPUs</li>
+          <li>💾 4 GB RAM</li>
+          <li>💿 80 GB SSD</li>
+          <li>🌐 Webchat + Telegram</li>
+        </ul>
+        <% if user_signed_in? %>
+          <%= link_to "Get Started", new_project_path, class: "btn btn-secondary", style: "width: 100%;" %>
+        <% else %>
+          <%= link_to "Get Started", new_user_registration_path, class: "btn btn-secondary", style: "width: 100%;" %>
+        <% end %>
       </div>
 
-      <div class="card card-glass" style="padding: 2rem;">
-        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
-          <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--gradient-accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.25rem;">S</div>
-          <div>
-            <div style="font-weight: 600; color: var(--text-primary);">Sarah Johnson</div>
-            <div style="font-size: 0.875rem; color: var(--text-muted);">Lead Engineer, DataFlow</div>
-          </div>
+      <div class="pricing-card featured">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <h3>Pro</h3>
+          <span class="badge" style="background: var(--primary-glow); color: var(--primary); border-color: rgba(239,68,68,0.2);">Popular</span>
         </div>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
-          "Best OpenClaw hosting solution we've tried. Auto-scaling works flawlessly and saves us significant infrastructure costs."
-        </p>
-        <div style="margin-top: 1rem; color: var(--warning);">⭐⭐⭐⭐⭐</div>
+        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">For production workloads</p>
+        <div class="pricing-price" style="color: var(--primary);">$65<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
+        <ul class="pricing-specs">
+          <li>⚡ 4 vCPUs</li>
+          <li>💾 8 GB RAM</li>
+          <li>💿 160 GB SSD</li>
+          <li>🌐 Webchat + Telegram</li>
+        </ul>
+        <% if user_signed_in? %>
+          <%= link_to "Get Started", new_project_path, class: "btn", style: "width: 100%;" %>
+        <% else %>
+          <%= link_to "Get Started", new_user_registration_path, class: "btn", style: "width: 100%;" %>
+        <% end %>
       </div>
-
-      <div class="card card-glass" style="padding: 2rem;">
-        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
-          <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--gradient-warm); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.25rem;">M</div>
-          <div>
-            <div style="font-weight: 600; color: var(--text-primary);">Marcus Rivera</div>
-            <div style="font-size: 0.875rem; color: var(--text-muted);">Founder, BuildFast</div>
-          </div>
-        </div>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
-          "The security features are top-notch. We can finally focus on building features instead of managing infrastructure."
-        </p>
-        <div style="margin-top: 1rem; color: var(--warning);">⭐⭐⭐⭐⭐</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Section -->
-  <section class="container" style="margin: 8rem auto;">
-    <div class="card card-glass" style="padding: 4rem 3rem; text-align: center; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%); border: 1px solid var(--border-emphasis);">
-      <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Ready to deploy in 60 seconds?</h2>
-      <p style="color: var(--text-muted); font-size: 1.125rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
-        Join thousands of developers who have already simplified their OpenClaw deployments.
-      </p>
-      <% if user_signed_in? %>
-        <%= link_to new_project_path, class: "btn btn-hero", style: "font-size: 1.125rem; height: 3.5rem; padding: 0 3rem;" do %>
-          Get Started Free <span style="margin-left: 0.5rem;">→</span>
-        <% end %>
-      <% elsif ENV["GOOGLE_CLIENT_ID"].present? %>
-        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "btn btn-hero", style: "font-size: 1.125rem; height: 3.5rem; padding: 0 3rem;" do %>
-          Get Started Free <span style="margin-left: 0.5rem;">→</span>
-        <% end %>
-      <% else %>
-        <%= link_to new_user_registration_path, class: "btn btn-hero", style: "font-size: 1.125rem; height: 3.5rem; padding: 0 3rem;" do %>
-          Get Started Free <span style="margin-left: 0.5rem;">→</span>
-        <% end %>
-      <% end %>
-      <p style="margin-top: 1rem; font-size: 0.875rem; color: var(--text-dim);">No credit card required • Free tier available</p>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer style="text-align: center; padding: 4rem 1rem; border-top: 1px solid var(--border-default); color: var(--text-muted); margin-top: 4rem;">
+  <footer style="text-align: center; padding: 3rem 1rem; border-top: 1px solid var(--border-default); margin-top: 4rem;">
     <div class="container">
-      <div style="margin-bottom: 2rem;">
-        <div style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">dplyr</div>
-        <p style="color: var(--text-muted);">Deploy OpenClaw instances in seconds</p>
-      </div>
-      
-      <div style="display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem;">
-        <div>
-          <h4 style="color: var(--text-primary); font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem;">Product</h4>
-          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-            <a href="#features" style="color: var(--text-muted); font-size: 0.875rem;">Features</a>
-            <a href="#" style="color: var(--text-muted); font-size: 0.875rem;">Pricing</a>
-            <a href="#" style="color: var(--text-muted); font-size: 0.875rem;">Docs</a>
-          </div>
-        </div>
-        
-        <div>
-          <h4 style="color: var(--text-primary); font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem;">Company</h4>
-          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-            <a href="#" style="color: var(--text-muted); font-size: 0.875rem;">About</a>
-            <a href="#" style="color: var(--text-muted); font-size: 0.875rem;">Blog</a>
-            <a href="#" style="color: var(--text-muted); font-size: 0.875rem;">Careers</a>
-          </div>
-        </div>
-        
-        <div>
-          <h4 style="color: var(--text-primary); font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem;">Legal</h4>
-          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-            <a href="#" style="color: var(--text-muted); font-size: 0.875rem;">Privacy</a>
-            <a href="#" style="color: var(--text-muted); font-size: 0.875rem;">Terms</a>
-            <a href="#" style="color: var(--text-muted); font-size: 0.875rem;">Security</a>
-          </div>
-        </div>
-      </div>
-      
-      <div class="divider" style="margin: 2rem 0;"></div>
-      
-      <p style="font-size: 0.875rem;">&copy; 2024 dplyr by PrinceTechs. All rights reserved.</p>
+      <div style="font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">dplyr</div>
+      <p style="font-size: 0.875rem; color: var(--text-dim);">&copy; <%= Date.today.year %> dplyr by PrinceTechs. All rights reserved.</p>
     </div>
   </footer>
 </div>
-
-<style>
-/* Hero Animations */
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes gradientShift {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-20px);
-  }
-}
-
-@keyframes orb1 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.3;
-  }
-  50% {
-    transform: translate(50px, -30px) scale(1.1);
-    opacity: 0.5;
-  }
-}
-
-@keyframes orb2 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.3;
-  }
-  50% {
-    transform: translate(-30px, 50px) scale(1.2);
-    opacity: 0.4;
-  }
-}
-
-/* Animated Gradient Orbs */
-.hero-gradient-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-orb-1 {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, transparent 70%);
-  top: -200px;
-  right: -100px;
-  animation: orb1 20s ease-in-out infinite;
-}
-
-.hero-orb-2 {
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 70%);
-  bottom: 100px;
-  left: -100px;
-  animation: orb2 15s ease-in-out infinite;
-}
-
-.landing-page {
-  position: relative;
-  overflow: hidden;
-}
-
-.landing-hero {
-  position: relative;
-  z-index: 1;
-}
-
-/* Enhanced Button */
-.btn-hero {
-  background: var(--gradient-primary);
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
-  animation: float 3s ease-in-out infinite;
-}
-
-.btn-hero:hover {
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
-  transform: translateY(-3px);
-}
-
-/* Feature Card Hover */
-.feature-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.feature-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba (99, 102, 241, 0.1), transparent);
-  transition: left 0.5s;
-}
-
-.feature-card:hover::before {
-  left: 100%;
-}
-
-.gradient-text {
-  background: var(--gradient-primary);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-</style>

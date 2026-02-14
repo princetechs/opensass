@@ -1,7 +1,7 @@
 <div class="dashboard-header">
   <div style="flex: 1;">
     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
-      <%= link_to dashboard_path, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-color);" do %>
+      <%= link_to dashboard_path, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-default);" do %>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       <% end %>
       <h1 style="margin: 0;"><%= @project.name %></h1>
@@ -70,7 +70,7 @@
     </div>
     
     <div class="stat-card">
-       <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+       <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--primary);">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
       </div>
       <div class="stat-content">
@@ -80,7 +80,7 @@
     </div>
     
      <div class="stat-card">
-       <div class="stat-icon" style="background: rgba(6, 182, 212, 0.1); color: var(--secondary);">
+       <div class="stat-icon" style="background: rgba(100, 116, 139, 0.1); color: var(--slate);">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </div>
       <div class="stat-content">
@@ -139,7 +139,7 @@
             View Logs
           <% end %>
 
-          <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+          <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-default);">
              <%= button_to reconfigure_project_container_path(@project, @container), class: 'btn btn-secondary', style: "width: 100%; justify-content: center; font-size: 0.8rem; color: var(--text-muted);", data: { confirm: 'This will destroy and recreate the container to apply new configurations (like API keys). Current data in the container may be lost. Continue?' } do %>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
                Reconfigure Instance
@@ -148,7 +148,7 @@
       </div>
     </div>
     
-    <div class="card" style="display: flex; flex-direction: column; <%= @container.running? ? 'background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%); border: 1px solid var(--border-emphasis);' : '' %>">
+    <div class="card" style="display: flex; flex-direction: column; <%= @container.running? ? 'background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(220, 38, 38, 0.05) 100%); border: 1px solid var(--border-emphasis);' : '' %>">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
         <h3 style="margin: 0;">Access Application</h3>
         <% if @container.running? %>
