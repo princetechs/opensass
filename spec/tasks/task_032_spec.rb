@@ -2,65 +2,75 @@
 
 require 'rails_helper'
 
-RSpec.describe SubscriptionsController, type: :controller do
+RSpec.describe "Task 032: Cancel & Reactivate Subscription", type: :request do
   let(:user) { create(:user, :active_subscriber) }
+  let(:tenant) { create(:tenant) }
+  let!(:membership) { create(:membership, user: user, tenant: tenant, role: "owner") }
+  let(:project) { create(:project, tenant: tenant, status: "running", created_by: user, subscription_status: "active") }
 
   before do
-    # Manually set current_user to bypass sign_in helper
-    allow(controller).to receive(:current_user).and_return(user)
-    allow(controller).to receive(:authenticate_user!).and_return(true)
-    allow_any_instance_of(Dodo::Client).to receive(:cancel_subscription).and_return(true)
+    login_as user, scope: :user
+    user.current_tenant = tenant
   end
 
-  describe "DELETE #cancel" do
-    context "with active subscription" do
-      it "cancels the subscription" do
-        delete :cancel
-        user.reload
-        expect(user.subscription_status).to eq("cancelled")
+  describe "POST /projects/:id/cancel_subscription" do
+    context "with active project" do
+      it "cancels the project subscription" do
+        post cancel_subscription_project_path(project)
+        project.reload
+        expect(project.subscription_status).to eq("cancelled")
       end
 
-      it "redirects to dashboard with notice" do
-        delete :cancel
-        expect(response).to redirect_to(dashboard_path)
+      it "redirects to project with notice" do
+        post cancel_subscription_project_path(project)
+        expect(response).to redirect_to(project_path(project))
         expect(flash[:notice]).to include("cancelled")
       end
-
-      it "calls Dodo API to cancel subscription" do
-        expect_any_instance_of(Dodo::Client).to receive(:cancel_subscription).with(user.payment_customer_id)
-        delete :cancel
-      end
     end
 
-    context "without active subscription" do
-      let(:user) { create(:user, subscription_status: "unverified") }
+    context "with already cancelled project" do
+      before { project.update!(subscription_status: "cancelled") }
 
       it "redirects with alert" do
-        delete :cancel
-        expect(response).to redirect_to(dashboard_path)
-        expect(flash[:alert]).to include("No active subscription to cancel")
-      end
-
-      it "does not change subscription status" do
-        expect {
-          delete :cancel
-        }.not_to change { user.reload.subscription_status }
+        post cancel_subscription_project_path(project)
+        expect(response).to redirect_to(project_path(project))
+        expect(flash[:alert]).to be_present
       end
     end
+  end
 
-    context "user without payment_customer_id" do
-      let(:user) { create(:user, subscription_status: "active", payment_customer_id: nil) }
+  describe "POST /projects/:id/reactivate_subscription" do
+    before { project.update!(subscription_status: "cancelled") }
 
-      it "does not call Dodo API" do
-        expect_any_instance_of(Dodo::Client).not_to receive(:cancel_subscription)
-        delete :cancel
-      end
+    it "reactivates the project subscription" do
+      post reactivate_subscription_project_path(project)
+      project.reload
+      expect(project.subscription_status).to eq("active")
+    end
 
-      it "still cancels the subscription locally" do
-        delete :cancel
-        user.reload
-        expect(user.subscription_status).to eq("cancelled")
-      end
+    it "redirects to project with notice" do
+      post reactivate_subscription_project_path(project)
+      expect(response).to redirect_to(project_path(project))
+      expect(flash[:notice]).to include("reactivated")
+    end
+  end
+
+  describe "Project show page" do
+    it "shows cancel button for active projects" do
+      get project_path(project)
+      expect(response.body).to include("Cancel Subscription")
+    end
+
+    it "shows reactivate button for cancelled projects" do
+      project.update!(subscription_status: "cancelled")
+      get project_path(project)
+      expect(response.body).to include("Reactivate")
+    end
+
+    it "does not show cancel for cancelled projects" do
+      project.update!(subscription_status: "cancelled")
+      get project_path(project)
+      expect(response.body).not_to include("Cancel Subscription")
     end
   end
 end

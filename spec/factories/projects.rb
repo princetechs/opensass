@@ -7,6 +7,7 @@ FactoryBot.define do
     sequence(:name) { |n| "#{Faker::App.name} #{n}" }
     description { Faker::Lorem.paragraph }
     status { "pending" }
+    subscription_status { "active" }
 
     trait :provisioning do
       status { "provisioning" }

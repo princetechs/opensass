@@ -13,7 +13,7 @@ Rails.application.routes.draw do
     collection do
       post :start_trial
       get :success
-      delete :cancel
+      get :cancel
     end
   end
 
@@ -45,6 +45,8 @@ Rails.application.routes.draw do
   resources :projects do
     member do
       post :checkout
+      post :cancel_subscription
+      post :reactivate_subscription
     end
     resources :containers, only: [ :show ] do
       member do
