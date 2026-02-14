@@ -11,7 +11,7 @@
 </div>
 
 <div class="container" style="max-width: 700px; margin: 0 auto;">
-  <%= form_with model: @project, id: "project-form" do |f| %>
+  <%= form_with model: @project, id: "project-form", data: { turbo: false } do |f| %>
     <% if @project.errors.any? %>
       <div class="flash alert" style="margin-bottom: 1.5rem;">
         <ul><% @project.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul>
