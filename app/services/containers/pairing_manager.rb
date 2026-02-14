@@ -13,7 +13,19 @@ module Containers
       return [] unless pairing_data
 
       parsed = JSON.parse(pairing_data)
-      parsed.dig("pending") || []
+      # OpenClaw uses "requests" key (not "pending")
+      requests = parsed.dig("requests") || parsed.dig("pending") || []
+      
+      # Normalize field names for the view
+      requests.map do |r|
+        {
+          "senderId" => r["id"] || r["senderId"],
+          "displayName" => [r.dig("meta", "firstName"), r.dig("meta", "username")].compact.first || r["displayName"],
+          "username" => r.dig("meta", "username"),
+          "timestamp" => r["createdAt"] || r["timestamp"],
+          "code" => r["code"]
+        }
+      end
     rescue JSON::ParserError, StandardError => e
       Rails.logger.error("Failed to parse pending pairings: #{e.message}")
       []
@@ -82,11 +94,12 @@ module Containers
       return unless pairing_data
 
       parsed = JSON.parse(pairing_data)
-      pending_list = parsed["pending"] || []
+      # OpenClaw uses "requests" key with "id" field
+      requests = parsed["requests"] || parsed["pending"] || []
       
-      # Remove the specific sender from pending
-      pending_list.reject! { |entry| entry.dig("senderId") == sender_id }
-      parsed["pending"] = pending_list
+      requests.reject! { |entry| (entry["id"] || entry["senderId"]) == sender_id }
+      parsed["requests"] = requests
+      parsed.delete("pending")
       
       write_file("telegram-pairing.json", parsed.to_json)
     rescue JSON::ParserError, StandardError => e
@@ -118,8 +131,12 @@ module Containers
     end
 
     def write_file_local(filename, content)
-      escaped_content = content.gsub("'", "\\'")
-      system("docker exec -u root #{container_name} sh -c 'mkdir -p /home/node/.openclaw/credentials && echo \\'#{escaped_content}\\' > /home/node/.openclaw/credentials/#{filename} && chown -R node:node /home/node/.openclaw/credentials'")
+      # Use piped tee to avoid shell escaping issues with nested quotes
+      system("docker exec -u root #{container_name} mkdir -p /home/node/.openclaw/credentials")
+      IO.popen(["docker", "exec", "-i", "-u", "root", container_name, "tee", "/home/node/.openclaw/credentials/#{filename}"], "w") do |io|
+        io.write(content)
+      end
+      system("docker exec -u root #{container_name} chown -R node:node /home/node/.openclaw/credentials")
     rescue StandardError => e
       Rails.logger.error("Failed to write #{filename} locally: #{e.message}")
       false
@@ -145,8 +162,10 @@ module Containers
       Net::SSH.start(worker_node.public_ip, worker_node.ssh_user,
         key_data: [worker_node.ssh_private_key], timeout: 30) do |ssh|
         
-        escaped_content = content.gsub("'", "\\'")
-        ssh.exec!("sudo docker exec -u root #{container_name} sh -c 'mkdir -p /home/node/.openclaw/credentials && echo \\'#{escaped_content}\\' > /home/node/.openclaw/credentials/#{filename} && chown -R node:node /home/node/.openclaw/credentials'")
+        # Use piped tee to avoid shell escaping issues
+        ssh.exec!("sudo docker exec -u root #{container_name} mkdir -p /home/node/.openclaw/credentials")
+        ssh.exec!("echo '#{content.gsub("'", "'\\''")}' | sudo docker exec -i -u root #{container_name} tee /home/node/.openclaw/credentials/#{filename} > /dev/null")
+        ssh.exec!("sudo docker exec -u root #{container_name} chown -R node:node /home/node/.openclaw/credentials")
       end
       true
     rescue StandardError => e
