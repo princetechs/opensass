@@ -93,13 +93,16 @@ module Containers
       })
     end
 
-    # Detect if user has a token-based auth (sk-ant-oat01-* = Claude Max)
+    # Detect if user has a token-based auth (Claude subscription tokens)
+    # sk-ant-oat01-* = Claude Max, sk-ant-sid02-* = Claude subscription
+    ANTHROPIC_TOKEN_PREFIXES = %w[sk-ant-oat01- sk-ant-sid02-].freeze
+
     def detect_auth_profile
       resolver = ApiKeyResolver.new(user: @user, project: @project)
       key = resolver.resolve("anthropic")
       return nil unless key.present?
 
-      if key.start_with?("sk-ant-oat01-")
+      if ANTHROPIC_TOKEN_PREFIXES.any? { |prefix| key.start_with?(prefix) }
         {
           profile_name: "anthropic:claudemax",
           provider: "anthropic",
@@ -133,7 +136,7 @@ module Containers
         key = resolver.resolve(provider)
         next unless key
         # Skip token-based keys — they go in auth-profiles.json
-        next if key.start_with?("sk-ant-oat01-")
+        next if ANTHROPIC_TOKEN_PREFIXES.any? { |prefix| key.start_with?(prefix) }
 
         env_var_name = UserApiKey::API_KEY_ENV_MAPPING[provider]
         api_keys[env_var_name] = key if env_var_name
