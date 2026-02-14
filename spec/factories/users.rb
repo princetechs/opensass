@@ -16,5 +16,22 @@ FactoryBot.define do
     trait :admin do
       admin { true }
     end
+
+    trait :active_subscriber do
+      subscription_status { "active" }
+      subscription_ends_at { 30.days.from_now }
+      payment_customer_id { "cust_#{SecureRandom.hex(6)}" }
+    end
+
+    trait :trial_user do
+      subscription_status { "trial" }
+      trial_ends_at { 1.day.from_now }
+    end
+
+    trait :cancelled_subscriber do
+      subscription_status { "cancelled" }
+      subscription_ends_at { 7.days.from_now }
+      payment_customer_id { "cust_#{SecureRandom.hex(6)}" }
+    end
   end
 end

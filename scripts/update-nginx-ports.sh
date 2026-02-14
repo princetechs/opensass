@@ -28,7 +28,7 @@ Project.includes(container: :worker_node).where(status: "running").find_each do 
     puts "\"#{subdomain}.1mins.in\" 127.0.0.1:#{p.container.host_port};"
   end
 end
-' > "$TMPCONF" 2>/dev/null
+' 2>/dev/null | grep -v "^DodoPayments:" > "$TMPCONF"
 
 if [ -s "$TMPCONF" ]; then
   sudo cp "$TMPCONF" "$CONF"

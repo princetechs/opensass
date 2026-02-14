@@ -13,7 +13,7 @@ Rails.application.routes.draw do
     collection do
       post :start_trial
       get :success
-      get :cancel
+      delete :cancel
     end
   end
 
