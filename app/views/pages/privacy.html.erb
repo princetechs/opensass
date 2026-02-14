@@ -1,0 +1,126 @@
+<% content_for :title, "Privacy Policy — 1mins" %>
+
+<div style="max-width: 740px; margin: 2rem auto; padding-bottom: 4rem;">
+  <h1 style="margin-bottom: 0.25rem;">Privacy Policy</h1>
+  <p style="color: var(--text-dim); margin-bottom: 2rem;">Last updated: February 14, 2026</p>
+
+  <div style="display: flex; flex-direction: column; gap: 2rem; font-size: 0.95rem; line-height: 1.8; color: var(--text-secondary);">
+
+    <section>
+      <h2>1. Introduction</h2>
+      <p>1mins.in ("1mins", "we", "our", "us") is operated by PrinceTechs. This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our AI agent hosting platform at 1mins.in (the "Service").</p>
+      <p>By using our Service, you agree to the collection and use of information in accordance with this policy.</p>
+    </section>
+
+    <section>
+      <h2>2. Information We Collect</h2>
+      <h3>Account Information</h3>
+      <p>When you create an account, we collect:</p>
+      <ul>
+        <li><strong>Name and email address</strong> — provided directly or via Google OAuth</li>
+        <li><strong>Google account profile</strong> — name, email, and profile picture (if you sign in with Google)</li>
+        <li><strong>Password</strong> — only if you create a manual account (stored encrypted, never in plain text)</li>
+      </ul>
+
+      <h3>Payment Information</h3>
+      <p>Payments are processed by <strong>Dodo Payments</strong>. We do not store your credit card numbers, bank details, or full payment credentials. Dodo Payments handles all payment data under their own privacy policy.</p>
+
+      <h3>API Keys</h3>
+      <p>You provide your own LLM API keys (Anthropic, OpenAI, Google, etc.). These are <strong>encrypted at rest</strong> using Rails Active Record Encryption and are only used to configure your AI agent instances. We never share, sell, or use your API keys for any purpose other than running your agent.</p>
+
+      <h3>Usage Data</h3>
+      <p>We collect basic usage data including:</p>
+      <ul>
+        <li>IP addresses and browser information (for security and rate limiting)</li>
+        <li>Login timestamps and session data</li>
+        <li>Project creation and deployment activity</li>
+      </ul>
+
+      <h3>Cookies</h3>
+      <p>We use essential cookies for:</p>
+      <ul>
+        <li><strong>Session management</strong> — keeping you logged in</li>
+        <li><strong>CSRF protection</strong> — preventing cross-site request forgery</li>
+        <li><strong>Preferences</strong> — remembering your settings</li>
+      </ul>
+      <p>We do not use third-party advertising cookies or tracking scripts. We do not use Google Analytics or similar analytics services.</p>
+    </section>
+
+    <section>
+      <h2>3. How We Use Your Information</h2>
+      <p>We use your information to:</p>
+      <ul>
+        <li>Create and manage your account</li>
+        <li>Provision and operate your AI agent instances</li>
+        <li>Process payments through our payment provider</li>
+        <li>Send important service communications (account confirmation, security alerts)</li>
+        <li>Prevent fraud, abuse, and spam</li>
+        <li>Improve and maintain the Service</li>
+      </ul>
+      <p>We <strong>do not</strong> sell, rent, or share your personal information with third parties for marketing purposes.</p>
+    </section>
+
+    <section>
+      <h2>4. Data Storage & Security</h2>
+      <ul>
+        <li>Your data is hosted on <strong>Amazon Web Services (AWS)</strong> infrastructure in the Asia Pacific (Mumbai) region</li>
+        <li>API keys and sensitive credentials are <strong>encrypted at rest</strong></li>
+        <li>All connections to our Service use <strong>TLS/HTTPS encryption</strong></li>
+        <li>We use rate limiting, account lockout, and other security measures to protect against unauthorized access</li>
+        <li>AI agent containers run in <strong>isolated Docker environments</strong></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Data Retention</h2>
+      <p>We retain your account data for as long as your account is active. When you delete your account or a project:</p>
+      <ul>
+        <li>AI agent containers and their data are destroyed within <strong>24 hours</strong></li>
+        <li>Your API keys are permanently deleted</li>
+        <li>Account data is removed within <strong>30 days</strong></li>
+        <li>Payment records may be retained as required by law</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>6. Third-Party Services</h2>
+      <p>We use the following third-party services:</p>
+      <ul>
+        <li><strong>Google OAuth</strong> — for authentication (subject to <a href="https://policies.google.com/privacy" target="_blank" style="color: var(--primary);">Google's Privacy Policy</a>)</li>
+        <li><strong>Dodo Payments</strong> — for payment processing (subject to <a href="https://dodopayments.com/legal/privacy" target="_blank" style="color: var(--primary);">Dodo's Privacy Policy</a>)</li>
+        <li><strong>Amazon Web Services</strong> — for infrastructure hosting</li>
+        <li><strong>Cloudflare</strong> — for DNS and DDoS protection</li>
+      </ul>
+      <p>Your LLM API keys are sent to the respective AI providers (Anthropic, OpenAI, Google) only through your deployed agent instances, as configured by you.</p>
+    </section>
+
+    <section>
+      <h2>7. Your Rights</h2>
+      <p>You have the right to:</p>
+      <ul>
+        <li><strong>Access</strong> your personal data</li>
+        <li><strong>Correct</strong> inaccurate information</li>
+        <li><strong>Delete</strong> your account and associated data</li>
+        <li><strong>Export</strong> your data</li>
+        <li><strong>Withdraw consent</strong> at any time by deleting your account</li>
+      </ul>
+      <p>To exercise these rights, contact us at <a href="mailto:support@1mins.in" style="color: var(--primary);">support@1mins.in</a>.</p>
+    </section>
+
+    <section>
+      <h2>8. Children's Privacy</h2>
+      <p>Our Service is not intended for individuals under 18. We do not knowingly collect personal information from children.</p>
+    </section>
+
+    <section>
+      <h2>9. Changes to This Policy</h2>
+      <p>We may update this Privacy Policy from time to time. We will notify you of significant changes by email or through a notice on our website. Continued use of the Service after changes constitutes acceptance of the updated policy.</p>
+    </section>
+
+    <section>
+      <h2>10. Contact Us</h2>
+      <p>If you have questions about this Privacy Policy, contact us at:</p>
+      <p><strong>PrinceTechs</strong><br>Email: <a href="mailto:support@1mins.in" style="color: var(--primary);">support@1mins.in</a></p>
+    </section>
+  </div>
+</div>

@@ -10,6 +10,9 @@ Rails.application.routes.draw do
   # Dashboard
   get "dashboard", to: "dashboard#index", as: :dashboard
   root "pages#home"
+  get "privacy", to: "pages#privacy"
+  get "terms", to: "pages#terms"
+  get "refund", to: "pages#refund"
   resources :tenants, only: [ :new, :create ]
 
   # Settings
