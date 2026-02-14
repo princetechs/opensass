@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class LlmConfig < ApplicationRecord
-  PROVIDERS = %w[openai anthropic google azure bedrock ollama].freeze
+  PROVIDERS = %w[openai anthropic google azure bedrock ollama anthropic_subscription openai_codex].freeze
 
   # Associations
   belongs_to :project

@@ -59,20 +59,42 @@
       <div class="form-group">
         <label>AI Provider</label>
         <div class="provider-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.5rem;">
-          <% [["anthropic", "Anthropic", "Claude"], ["openai", "OpenAI", "GPT"], ["google", "Google", "Gemini"]].each do |val, name, model| %>
-            <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
-              <input type="radio" name="api_key_provider" value="<%= val %>" style="position: absolute; opacity: 0;" <%= 'checked' if val == 'anthropic' %>>
-              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);"><%= name %></div>
-              <div style="font-size: 0.75rem; color: var(--text-muted);"><%= model %></div>
-            </label>
-          <% end %>
+          <!-- Row 1: Claude Sub (default), Anthropic API, OpenAI -->
+          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+            <input type="radio" name="api_key_provider" value="anthropic_subscription" style="position: absolute; opacity: 0;" checked>
+            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Claude Subscription</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Pro / Max</div>
+          </label>
+          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+            <input type="radio" name="api_key_provider" value="anthropic" style="position: absolute; opacity: 0;">
+            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Anthropic</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">API Key</div>
+          </label>
+          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+            <input type="radio" name="api_key_provider" value="openai" style="position: absolute; opacity: 0;">
+            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">OpenAI</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">GPT</div>
+          </label>
+        </div>
+        <div class="provider-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 0.75rem;">
+          <!-- Row 2: Google, OpenAI Codex -->
+          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+            <input type="radio" name="api_key_provider" value="google" style="position: absolute; opacity: 0;">
+            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Google</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Gemini</div>
+          </label>
+          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+            <input type="radio" name="api_key_provider" value="openai_codex" style="position: absolute; opacity: 0;">
+            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Codex</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">ChatGPT Sub</div>
+          </label>
         </div>
       </div>
 
       <div class="form-group" style="margin-top: 1rem; margin-bottom: 0;">
-        <label for="api_key_value">API Key or Subscription Token</label>
-        <input type="password" name="api_key_value" id="api_key_value" placeholder="sk-ant-... or sk-..." class="form-input" autocomplete="off">
-        <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">Works with API keys and Claude Max subscription tokens. Your key is encrypted and only used for your agents.</p>
+        <label for="api_key_value" id="key-label">Setup Token</label>
+        <input type="password" name="api_key_value" id="api_key_value" placeholder="sk-ant-..." class="form-input" autocomplete="off">
+        <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;" id="key-help">Run `claude setup-token` in your terminal to get this token. Works with Claude Pro & Max subscriptions.</p>
       </div>
     </div>
 
@@ -94,3 +116,93 @@
     </div>
   <% end %>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Provider-specific configurations
+  const providerConfigs = {
+    'anthropic_subscription': {
+      label: 'Setup Token',
+      placeholder: 'sk-ant-...',
+      help: 'Run `claude setup-token` in your terminal to get this token. Works with Claude Pro & Max subscriptions.'
+    },
+    'anthropic': {
+      label: 'API Key',
+      placeholder: 'sk-ant-api...',
+      help: 'Get from console.anthropic.com'
+    },
+    'openai': {
+      label: 'API Key',
+      placeholder: 'sk-...',
+      help: 'Get from platform.openai.com'
+    },
+    'google': {
+      label: 'API Key',
+      placeholder: 'AI...',
+      help: 'Get from aistudio.google.com'
+    },
+    'openai_codex': {
+      label: 'Session Token',
+      placeholder: 'sess-...',
+      help: 'From ChatGPT subscription. Run `openclaw models auth login --provider openai-codex` to get the token.'
+    }
+  };
+
+  // Get elements
+  const providerRadios = document.querySelectorAll('input[name="api_key_provider"]');
+  const keyLabel = document.getElementById('key-label');
+  const keyInput = document.getElementById('api_key_value');
+  const keyHelp = document.getElementById('key-help');
+  const providerCards = document.querySelectorAll('.provider-card');
+
+  // Update UI based on selected provider
+  function updateProviderUI(provider) {
+    const config = providerConfigs[provider];
+    if (config) {
+      keyLabel.textContent = config.label;
+      keyInput.placeholder = config.placeholder;
+      keyHelp.textContent = config.help;
+    }
+  }
+
+  // Update card selection styles
+  function updateCardSelection() {
+    providerCards.forEach(card => {
+      const radio = card.querySelector('input[type="radio"]');
+      if (radio.checked) {
+        card.style.borderColor = 'var(--primary)';
+        card.style.background = 'var(--primary-bg, var(--bg-surface))';
+      } else {
+        card.style.borderColor = 'var(--border-default)';
+        card.style.background = 'var(--bg-surface)';
+      }
+    });
+  }
+
+  // Set initial state (anthropic_subscription is default)
+  updateProviderUI('anthropic_subscription');
+  updateCardSelection();
+
+  // Handle provider selection changes
+  providerRadios.forEach(radio => {
+    radio.addEventListener('change', function() {
+      if (this.checked) {
+        updateProviderUI(this.value);
+        updateCardSelection();
+      }
+    });
+  });
+
+  // Handle card clicks
+  providerCards.forEach(card => {
+    card.addEventListener('click', function() {
+      const radio = this.querySelector('input[type="radio"]');
+      if (radio) {
+        radio.checked = true;
+        updateProviderUI(radio.value);
+        updateCardSelection();
+      }
+    });
+  });
+});
+</script>

@@ -99,6 +99,30 @@ module Containers
 
     def detect_auth_profile
       resolver = ApiKeyResolver.new(user: @user, project: @project)
+      
+      # Check for anthropic_subscription provider (always treat as token)
+      subscription_key = resolver.resolve("anthropic_subscription")
+      if subscription_key.present?
+        return {
+          profile_name: "anthropic:claudemax",
+          provider: "anthropic",
+          model: "claude-sonnet-4-20250514",
+          token: subscription_key
+        }
+      end
+
+      # Check for openai_codex provider
+      codex_key = resolver.resolve("openai_codex")
+      if codex_key.present?
+        return {
+          profile_name: "openai:codex",
+          provider: "openai-codex",
+          model: "gpt-4o",
+          token: codex_key
+        }
+      end
+
+      # Check regular anthropic keys for token prefixes (backward compat)
       key = resolver.resolve("anthropic")
       return nil unless key.present?
 
@@ -135,7 +159,9 @@ module Containers
       UserApiKey::PROVIDERS.each do |provider|
         key = resolver.resolve(provider)
         next unless key
-        # Skip token-based keys — they go in auth-profiles.json
+        
+        # Skip token-based providers — they go in auth-profiles.json
+        next if provider == "anthropic_subscription" || provider == "openai_codex"
         next if ANTHROPIC_TOKEN_PREFIXES.any? { |prefix| key.start_with?(prefix) }
 
         env_var_name = UserApiKey::API_KEY_ENV_MAPPING[provider]
