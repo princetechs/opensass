@@ -22,7 +22,7 @@ module Workers
 
     def self.allocate_port(worker_node)
       used_ports = Container.where(worker_node: worker_node).where.not(status: "removed").pluck(:port).compact
-      base_port = 18789
+      base_port = worker_node.local? ? 18790 : 18789
       (base_port..base_port + 20).find { |p| !used_ports.include?(p) }
     end
 
