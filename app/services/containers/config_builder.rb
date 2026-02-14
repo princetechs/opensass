@@ -51,7 +51,7 @@ module Containers
           }
         }
         config[:agents] = {
-          defaults: { model: { primary: "#{auth_profile[:profile_name]}/#{auth_profile[:model]}" } }
+          defaults: { model: { primary: "#{auth_profile[:provider]}/#{auth_profile[:model]}" } }
         }
       elsif (model = default_model_for(api_keys))
         config[:agents] = {
