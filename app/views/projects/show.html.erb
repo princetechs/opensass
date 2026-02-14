@@ -103,6 +103,24 @@
   <% end %>
 </div>
 
+<!-- Subscription Controls -->
+<% unless @project.pending_payment? %>
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <h3 style="margin: 0 0 1rem;">Subscription</h3>
+    <% if @project.subscription_status == "cancelled" %>
+      <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+        <div style="color: #ef4444; font-weight: 600; font-size: 0.9rem;">Subscription cancelled</div>
+        <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem;">Your instance will remain active until the current billing period ends.</div>
+      </div>
+      <%= button_to "Reactivate Subscription", reactivate_subscription_project_path(@project), class: 'btn', style: "background: var(--gradient-primary); width: 100%; justify-content: center;" %>
+    <% elsif @project.subscription_status == "active" || @project.subscription_status.nil? %>
+      <div style="text-align: center;">
+        <%= button_to "Cancel Subscription", cancel_subscription_project_path(@project), class: 'btn btn-text', style: "color: var(--text-muted); font-size: 0.8rem; background: transparent; border: none; text-decoration: underline;", data: { confirm: 'Are you sure you want to cancel your subscription? Your instance will remain active until the current billing period ends.' } %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
 <% if @container %>
   <!-- Instance Control — full width -->
   <div class="card" style="margin-bottom: 1.5rem;">

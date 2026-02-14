@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ProjectsController < BaseController
-  before_action :set_project, only: [ :show, :edit, :update, :destroy, :checkout ]
+  before_action :set_project, only: [ :show, :edit, :update, :destroy, :checkout, :cancel_subscription, :reactivate_subscription ]
 
   def index
     @projects = current_tenant.projects.includes(:container).order(created_at: :desc)
@@ -102,6 +102,38 @@ class ProjectsController < BaseController
     end
 
     redirect_to @project, alert: "Could not create checkout session. Please try again."
+  end
+
+  def cancel_subscription
+    unless @project.subscription_status == "active" || @project.subscription_status.nil?
+      redirect_to @project, alert: "Subscription is already cancelled."
+      return
+    end
+
+    @project.update!(subscription_status: "cancelled")
+
+    # Call Dodo API to cancel subscription if subscription_id present
+    if @project.subscription_id.present?
+      begin
+        dodo = Dodo::Client.new
+        dodo.cancel_subscription(@project.subscription_id)
+      rescue Dodo::Client::ApiError => e
+        Rails.logger.error("[Projects] Dodo cancellation failed: #{e.message}")
+      end
+    end
+
+    redirect_to @project, notice: "Subscription cancelled successfully."
+  end
+
+  def reactivate_subscription
+    unless @project.subscription_status == "cancelled"
+      redirect_to @project, alert: "Subscription is not cancelled."
+      return
+    end
+
+    @project.update!(subscription_status: "active")
+
+    redirect_to @project, notice: "Subscription reactivated successfully."
   end
 
   def edit; end
