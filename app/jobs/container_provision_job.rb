@@ -205,8 +205,9 @@ class ContainerProvisionJob < ApplicationJob
 
   def auto_approve_telegram_pairing_local(container_name)
     # Create telegram allowFrom file to allow all senders (bot token is the security boundary)
-    allowfrom_json = '{"version":1,"allowFrom":["*"]}'
-    system("docker exec -u root #{container_name} sh -c 'mkdir -p /home/node/.openclaw/credentials && echo \\'#{allowfrom_json}\\' > /home/node/.openclaw/credentials/telegram-allowFrom.json && chown -R node:node /home/node/.openclaw/credentials'")
+    system("docker exec -u root #{container_name} mkdir -p /home/node/.openclaw/credentials")
+    system("echo '{\"version\":1,\"allowFrom\":[\"*\"]}' | docker exec -i -u root #{container_name} tee /home/node/.openclaw/credentials/telegram-allowFrom.json > /dev/null")
+    system("docker exec -u root #{container_name} chown -R node:node /home/node/.openclaw/credentials")
     Rails.logger.info("Auto-approved Telegram pairing for container #{container_name}")
   rescue => e
     Rails.logger.error("Failed to auto-approve Telegram pairing for #{container_name}: #{e.message}")
@@ -214,8 +215,9 @@ class ContainerProvisionJob < ApplicationJob
 
   def auto_approve_telegram_pairing_remote(ssh, container_name)
     # Create telegram allowFrom file to allow all senders (bot token is the security boundary)
-    allowfrom_json = '{"version":1,"allowFrom":["*"]}'
-    ssh.exec!("sudo docker exec -u root #{container_name} sh -c 'mkdir -p /home/node/.openclaw/credentials && echo \\'#{allowfrom_json}\\' > /home/node/.openclaw/credentials/telegram-allowFrom.json && chown -R node:node /home/node/.openclaw/credentials'")
+    ssh.exec!("sudo docker exec -u root #{container_name} mkdir -p /home/node/.openclaw/credentials")
+    ssh.exec!("echo '{\"version\":1,\"allowFrom\":[\"*\"]}' | sudo docker exec -i -u root #{container_name} tee /home/node/.openclaw/credentials/telegram-allowFrom.json > /dev/null")
+    ssh.exec!("sudo docker exec -u root #{container_name} chown -R node:node /home/node/.openclaw/credentials")
     Rails.logger.info("Auto-approved Telegram pairing for container #{container_name}")
   rescue => e
     Rails.logger.error("Failed to auto-approve Telegram pairing for #{container_name}: #{e.message}")

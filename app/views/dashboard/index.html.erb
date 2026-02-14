@@ -188,11 +188,9 @@
 
 <% if current_user.subscription_status.in?(%w[active trial]) %>
   <div class="cancel-subscription-section">
-    <%= link_to cancel_subscriptions_path, method: :delete, 
-        class: "cancel-subscription-link", 
-        data: { confirm: "Are you sure you want to cancel your subscription? Your access will continue until the end of your billing period." } do %>
-      Cancel Subscription
-    <% end %>
+    <%= button_to "Cancel Subscription", cancel_subscriptions_path, method: :delete, 
+        class: "cancel-subscription-link",
+        form: { data: { turbo_confirm: "Are you sure you want to cancel your subscription? Your access will continue until the end of your billing period." } } %>
   </div>
 
   <style>
