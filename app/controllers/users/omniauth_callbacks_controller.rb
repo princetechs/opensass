@@ -4,10 +4,13 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
   def google_oauth2
     @user = User.from_omniauth(request.env["omniauth.auth"])
 
+    Rails.logger.info "[OAuth] User #{@user.email} persisted=#{@user.persisted?} confirmed=#{@user.confirmed_at.present?} errors=#{@user.errors.full_messages}"
+
     if @user.persisted?
       ensure_tenant_exists(@user)
-      flash[:notice] = I18n.t("devise.omniauth_callbacks.success", kind: "Google")
-      sign_in_and_redirect @user, event: :authentication
+      sign_in(:user, @user)
+      flash[:notice] = "Successfully authenticated from Google account."
+      redirect_to dashboard_path
     else
       session["devise.google_data"] = request.env["omniauth.auth"].except(:extra)
       redirect_to new_user_registration_url, alert: @user.errors.full_messages.join("\n")
