@@ -19,7 +19,11 @@ module Workers
 
       return worker if worker
 
-      # No room — launch a new worker
+      # No active room — try to start a warm-pool instance
+      warm_worker = start_warm_instance
+      return warm_worker if warm_worker
+
+      # Last resort — cold provision a new worker
       launch_new_worker(required_memory)
     end
 
@@ -27,6 +31,18 @@ module Workers
       used_ports = Container.where(worker_node: worker_node).where.not(status: "removed").pluck(:port).compact
       base_port = worker_node.local? ? 18790 : 18789
       (base_port..base_port + 20).find { |p| !used_ports.include?(p) }
+    end
+
+    def self.start_warm_instance
+      manager = WarmPoolManager.new
+      node = manager.claim_warm_instance!
+      return nil unless node
+
+      Rails.logger.info("[PlacementScheduler] Started warm instance ##{node.id}")
+      node
+    rescue StandardError => e
+      Rails.logger.warn("[PlacementScheduler] Failed to start warm instance: #{e.message}")
+      nil
     end
 
     def self.launch_new_worker(min_memory)

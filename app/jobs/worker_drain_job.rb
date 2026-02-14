@@ -8,20 +8,35 @@ class WorkerDrainJob < ApplicationJob
     return unless worker
     return if worker.local?
     return if worker.container_count > 0
-    return if worker.terminated?
+    return if worker.terminated? || worker.warm_stopped?
 
-    Rails.logger.info("[WorkerDrain] Terminating empty worker ##{worker.id} (#{worker.instance_id} at #{worker.public_ip})")
+    cloud = Cloud::ProviderFactory.for(worker.cloud_provider)
+    warm_count = WorkerNode.where(status: "warm_stopped").count
 
-    worker.drain! if worker.may_drain?
+    if warm_count < WarmPoolManager::MINIMUM_WARM
+      # Keep as warm spare — stop instead of terminate
+      Rails.logger.info("[WorkerDrain] Stopping empty worker ##{worker.id} (#{worker.instance_id}) — adding to warm pool")
+      worker.drain! if worker.may_drain?
 
-    begin
-      cloud = Cloud::ProviderFactory.for(worker.cloud_provider)
+      cloud.stop_server(worker.instance_id)
+      worker.update!(
+        status: "warm_stopped",
+        allocated_memory_mb: 0,
+        allocated_cpus: 0.0,
+        container_count: 0
+      )
+      Rails.logger.info("[WorkerDrain] Worker ##{worker.id} stopped and added to warm pool")
+    else
+      # Already have enough warm spares — terminate
+      Rails.logger.info("[WorkerDrain] Terminating empty worker ##{worker.id} (#{worker.instance_id})")
+      worker.drain! if worker.may_drain?
+
       cloud.destroy_server(worker.instance_id)
       worker.terminate!
       Rails.logger.info("[WorkerDrain] Worker ##{worker.id} terminated successfully")
-    rescue => e
-      worker.update!(error_message: "Drain failed: #{e.message}")
-      Rails.logger.error("[WorkerDrain] Failed to terminate worker ##{worker.id}: #{e.message}")
     end
+  rescue StandardError => e
+    worker&.update!(error_message: "Drain failed: #{e.message}")
+    Rails.logger.error("[WorkerDrain] Failed to drain worker ##{worker&.id}: #{e.message}")
   end
 end

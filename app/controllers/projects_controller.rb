@@ -15,6 +15,9 @@ class ProjectsController < BaseController
   def new
     @project = current_tenant.projects.build
     @server_plans = ServerPlan.for_subscribers
+
+    # Intent detection: pre-warm a server if no capacity available
+    IntentDetectionJob.perform_later(current_user.id)
   end
 
   def create

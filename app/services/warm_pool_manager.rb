@@ -1,0 +1,94 @@
+# frozen_string_literal: true
+
+class WarmPoolManager
+  MINIMUM_WARM = 1
+
+  # Check if warm pool needs replenishing and provision if so
+  def ensure_warm_pool!
+    warm_count = WorkerNode.where(status: "warm_stopped").count
+    starting_count = WorkerNode.where(status: "starting").count
+
+    if (warm_count + starting_count) < MINIMUM_WARM
+      provision_warm_instance!
+    end
+  end
+
+  # Start a stopped warm instance and return it
+  # Returns nil if no warm instances available
+  def claim_warm_instance!
+    node = WorkerNode.where(status: "warm_stopped")
+      .lock("FOR UPDATE SKIP LOCKED")
+      .first
+
+    return nil unless node
+
+    node.start_warm!
+    cloud = Cloud::ProviderFactory.for(node.cloud_provider)
+
+    # Start the EC2 instance
+    cloud.start_server(node.instance_id)
+
+    # Wait for it to be running and get new public IP
+    new_ip = wait_until_running(cloud, node.instance_id)
+    node.update!(public_ip: new_ip)
+    node.mark_ready!
+
+    Rails.logger.info("[WarmPool] Started warm node ##{node.id} (#{node.instance_id}) — IP: #{new_ip}")
+
+    # Replenish the warm pool in background
+    WarmPoolReplenishJob.perform_later
+
+    node
+  rescue StandardError => e
+    node&.update!(error_message: "Warm start failed: #{e.message}")
+    node&.mark_error! if node&.may_mark_error?
+    Rails.logger.error("[WarmPool] Failed to start warm node ##{node&.id}: #{e.message}")
+    nil
+  end
+
+  # Check if there's capacity for at least a Standard plan
+  def capacity_available?(min_memory_mb = 1792)
+    WorkerNode.where(status: %w[ready])
+      .where("total_memory_mb - allocated_memory_mb >= ?", min_memory_mb)
+      .where("container_count < max_containers")
+      .exists?
+  end
+
+  private
+
+  def provision_warm_instance!
+    provider = CloudProvider.where(tenant_id: nil).active.first
+    return unless provider
+
+    Rails.logger.info("[WarmPool] Provisioning new warm instance...")
+
+    # Provision a full worker, then stop it
+    worker = Workers::NodeProvisioner.call(
+      cloud_provider: provider,
+      instance_type: "c7i-flex.large"
+    )
+
+    # Now stop it — it's ready for instant start later
+    cloud = Cloud::ProviderFactory.for(provider)
+    cloud.stop_server(worker.instance_id)
+    worker.update!(status: "warm_stopped")
+
+    Rails.logger.info("[WarmPool] Warm instance ##{worker.id} (#{worker.instance_id}) provisioned and stopped")
+    worker
+  rescue StandardError => e
+    Rails.logger.error("[WarmPool] Failed to provision warm instance: #{e.message}")
+    nil
+  end
+
+  def wait_until_running(cloud, instance_id, timeout: 120)
+    deadline = Time.current + timeout
+    loop do
+      info = cloud.server_status(instance_id)
+      if info[:status] == "running" && info[:public_ip].present?
+        return info[:public_ip]
+      end
+      raise "Timeout waiting for instance #{instance_id} to start" if Time.current > deadline
+      sleep 5
+    end
+  end
+end
