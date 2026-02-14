@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ProjectsController < BaseController
-  before_action :set_project, only: [ :show, :edit, :update, :destroy, :checkout, :cancel_subscription, :reactivate_subscription ]
+  before_action :set_project, only: [ :show, :edit, :update, :destroy, :checkout, :cancel_subscription, :reactivate_subscription, :update_settings ]
 
   def index
     @projects = current_tenant.projects.includes(:container).order(created_at: :desc)
@@ -117,12 +117,13 @@ class ProjectsController < BaseController
       begin
         dodo = Dodo::Client.new
         dodo.cancel_subscription(@project.subscription_id)
-      rescue Dodo::Client::ApiError => e
+      rescue => e
         Rails.logger.error("[Projects] Dodo cancellation failed: #{e.message}")
+        # Continue — local cancel still applies
       end
     end
 
-    redirect_to @project, notice: "Subscription cancelled successfully."
+    redirect_to @project, notice: "Subscription cancelled. You'll have access until the end of your billing period."
   end
 
   def reactivate_subscription
