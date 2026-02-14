@@ -13,10 +13,12 @@ module Containers
     def perform
       validate_container!
 
+      worker = @container.worker_node
+
       if @restart && @container.running?
-        restart_service
+        restart_container(worker)
       else
-        start_service
+        start_container(worker)
       end
 
       update_project_status
@@ -38,17 +40,28 @@ module Containers
       @container.created? || @container.stopped? || (@restart && @container.running?)
     end
 
-    def start_service
-      service_name = service_name_for(@container)
-      Docker::SwarmClient.instance.start_service(service_name)
+    def start_container(worker)
+      name = @container.docker_id
+
+      if worker&.local? || worker.nil?
+        result = `docker start #{Shellwords.escape(name)} 2>&1`.strip
+        raise "Failed to start container: #{result}" unless $?.success?
+      else
+        ssh_exec(worker, "sudo docker start #{Shellwords.escape(name)}")
+      end
+
       @container.start!
     end
 
-    def restart_service
-      service_name = service_name_for(@container)
-      Docker::SwarmClient.instance.stop_service(service_name)
-      sleep 2
-      Docker::SwarmClient.instance.start_service(service_name)
+    def restart_container(worker)
+      name = @container.docker_id
+
+      if worker&.local? || worker.nil?
+        `docker restart #{Shellwords.escape(name)} 2>&1`
+      else
+        ssh_exec(worker, "sudo docker restart #{Shellwords.escape(name)}")
+      end
+
       @container.restart!
     end
 
@@ -57,9 +70,14 @@ module Containers
       project.start! if project.may_start?
     end
 
-    def service_name_for(container)
-      project = container.project
-      "openclaw-#{project.tenant.subdomain}-#{project.id}"
+    def ssh_exec(worker, command)
+      require "net/ssh"
+      Net::SSH.start(worker.public_ip, worker.ssh_user,
+        key_data: [worker.ssh_private_key], timeout: 30) do |ssh|
+        result = ssh.exec!(command)
+        Rails.logger.info("[Launcher] Remote exec on #{worker.public_ip}: #{command} → #{result}")
+        result
+      end
     end
   end
 end

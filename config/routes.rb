@@ -3,7 +3,10 @@
 Rails.application.routes.draw do
   devise_for :admin_users, ActiveAdmin::Devise.config
   ActiveAdmin.routes(self)
-  devise_for :users
+  devise_for :users, controllers: {
+    omniauth_callbacks: "users/omniauth_callbacks",
+    registrations: "users/registrations"
+  }
 
   # Subscriptions
   resources :subscriptions, only: [:new, :create] do
@@ -23,6 +26,9 @@ Rails.application.routes.draw do
   # Dashboard
   get "dashboard", to: "dashboard#index", as: :dashboard
   root "pages#home"
+  get "privacy", to: "pages#privacy"
+  get "terms", to: "pages#terms"
+  get "refund", to: "pages#refund"
   resources :tenants, only: [ :new, :create ]
 
   # Settings
@@ -30,8 +36,16 @@ Rails.application.routes.draw do
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
+  # Webhooks
+  namespace :webhooks do
+    post "dodo", to: "dodo#create"
+  end
+
   # Projects
   resources :projects do
+    member do
+      post :checkout
+    end
     resources :containers, only: [ :show ] do
       member do
         post :start
@@ -40,7 +54,19 @@ Rails.application.routes.draw do
         post :reconfigure
       end
     end
+    resources :pairings, only: [ :index ] do
+      member do
+        post :approve
+        delete :revoke
+      end
+    end
     resources :llm_configs, only: [ :index, :new, :create, :edit, :update, :destroy ]
+  end
+
+  # Admin
+  namespace :admin do
+    resources :cloud_providers
+    resources :workers, only: [:index, :show, :destroy]
   end
 
   # API namespace

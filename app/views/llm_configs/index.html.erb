@@ -1,7 +1,7 @@
 <div class="dashboard-header">
   <div style="flex: 1;">
      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
-      <%= link_to @project, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-color);" do %>
+      <%= link_to @project, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-default);" do %>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       <% end %>
       <h1 style="margin: 0;">LLM Configurations</h1>
@@ -34,7 +34,7 @@
             <% end %>
           </div>
           
-           <div style="display: flex; gap: 2rem; font-size: 0.9rem; color: var(--text-muted); border-top: 1px solid var(--border-light); padding-top: 1rem;">
+           <div style="display: flex; gap: 2rem; font-size: 0.9rem; color: var(--text-muted); border-top: 1px solid var(--border-default); padding-top: 1rem;">
              <div>
                <span style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Status</span>
                <span style="<%= config.enabled? ? 'color: var(--success)' : 'color: var(--text-dim)' %>"><%= config.enabled? ? "Enabled" : "Disabled" %></span>

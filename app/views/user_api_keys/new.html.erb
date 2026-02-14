@@ -1,53 +1,49 @@
-<div class="container">
-  <div style="margin-bottom: 2rem;">
-    <%= link_to "← Back to API Keys", user_api_keys_path, style: "color: #58a6ff; text-decoration: none;" %>
+<div class="dashboard-header">
+  <div style="flex: 1;">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+      <%= link_to user_api_keys_path, class: "btn-icon", style: "width: 2rem; height: 2rem; flex-shrink: 0; background: transparent; border: 1px solid var(--border-default);" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <% end %>
+      <h1 style="margin: 0;">Add API Key</h1>
+    </div>
+    <p class="subtitle">Add a new LLM provider key</p>
   </div>
+</div>
 
-  <div class="card" style="max-width: 600px;">
-    <h2 style="margin: 0 0 1.5rem;">🔑 Add API Key</h2>
-
+<div class="container" style="max-width: 600px; margin: 0 auto;">
+  <div class="card">
     <%= form_with model: @api_key, local: true do |f| %>
       <% if @api_key.errors.any? %>
-        <div style="background: #f8514926; border: 1px solid #f85149; border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem;">
-          <strong style="color: #f85149;">Please fix the following errors:</strong>
-          <ul style="margin: 0.5rem 0 0; padding-left: 1.5rem; color: #f85149;">
-            <% @api_key.errors.full_messages.each do |message| %>
-              <li><%= message %></li>
-            <% end %>
-          </ul>
+        <div class="flash alert" style="margin-bottom: 1.5rem;">
+          <ul><% @api_key.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul>
         </div>
       <% end %>
 
-      <div style="margin-bottom: 1.5rem;">
-        <%= f.label :provider, style: "display: block; margin-bottom: 0.5rem; color: #c9d1d9; font-weight: 500;" %>
-        <%= f.select :provider, UserApiKey.provider_options, 
-            { prompt: "Select a provider..." } %>
+      <div class="form-group">
+        <%= f.label :provider %>
+        <%= f.select :provider, UserApiKey.provider_options, { prompt: "Select a provider..." }, class: "form-select" %>
       </div>
 
-      <div style="margin-bottom: 1.5rem;">
-        <%= f.label :api_key, "API Key", style: "display: block; margin-bottom: 0.5rem; color: #c9d1d9; font-weight: 500;" %>
-        <%= f.password_field :api_key, 
-            placeholder: "sk-...",
-            style: "width: 100%; padding: 0.75rem; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 1rem;" %>
-        <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: #8b949e;">Your API key will be encrypted and stored securely.</p>
+      <div class="form-group">
+        <label for="user_api_key_api_key">API Key</label>
+        <%= f.password_field :api_key, placeholder: "sk-...", class: "form-input" %>
+        <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">Your API key will be encrypted and stored securely.</p>
       </div>
 
-      <div style="margin-bottom: 1.5rem;">
-        <%= f.label :name, "Name (optional)", style: "display: block; margin-bottom: 0.5rem; color: #c9d1d9; font-weight: 500;" %>
-        <%= f.text_field :name, 
-            placeholder: "e.g., Personal Key, Work Key",
-            style: "width: 100%; padding: 0.75rem; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 1rem;" %>
+      <div class="form-group">
+        <label for="user_api_key_name">Name <span style="color: var(--text-dim); font-weight: 400;">(optional)</span></label>
+        <%= f.text_field :name, placeholder: "e.g., Personal Key, Work Key", class: "form-input" %>
       </div>
 
       <div style="margin-bottom: 1.5rem;">
         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-          <%= f.check_box :enabled, style: "width: 1.1rem; height: 1.1rem;" %>
-          <span style="color: #c9d1d9;">Enable this API key</span>
+          <%= f.check_box :enabled %>
+          <span>Enable this API key</span>
         </label>
       </div>
 
-      <div style="display: flex; gap: 1rem; padding-top: 1rem; border-top: 1px solid #30363d;">
-        <%= f.submit "Add API Key", class: "btn btn-primary", style: "flex: 1;" %>
+      <div class="actions" style="border-top: 1px solid var(--border-default); padding-top: 1.5rem;">
+        <%= f.submit "Add API Key", class: "btn", style: "flex: 1;" %>
         <%= link_to "Cancel", user_api_keys_path, class: "btn btn-secondary", style: "flex: 1; text-align: center;" %>
       </div>
     <% end %>

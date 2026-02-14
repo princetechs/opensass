@@ -1,28 +1,63 @@
-<div class="dashboard-header">
-  <div style="flex: 1;">
-    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
-      <%= link_to dashboard_path, class: "btn-icon", style: "width: 2rem; height: 2rem; background: transparent; border: 1px solid var(--border-color);" do %>
+<div class="dashboard-header show-header-row">
+  <div style="flex: 1; min-width: 0;">
+    <div class="show-header-title" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+      <%= link_to dashboard_path, class: "btn-icon", style: "width: 2rem; height: 2rem; flex-shrink: 0; background: transparent; border: 1px solid var(--border-default);" do %>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       <% end %>
-      <h1 style="margin: 0;"><%= @project.name %></h1>
-      <span class="status-badge <%= @container&.status || 'pending' %>">
+      <h1 style="margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= @project.name %></h1>
+      <span class="status-badge <%= @project.pending_payment? ? 'pending' : (@container&.status || 'pending') %>">
         <span class="status-dot"></span>
-        <%= @container&.status&.humanize || 'Pending' %>
+        <%= @project.pending_payment? ? 'Awaiting Payment' : (@container&.status&.humanize || 'Pending') %>
       </span>
     </div>
     <p class="subtitle"><%= @project.description %></p>
   </div>
   
-  <div class="actions" style="margin-top: 0; display: flex; gap: 0.75rem; align-items: center;">
-    <%= link_to edit_project_path(@project), class: 'btn btn-secondary', style: "height: 2.25rem; font-size: 0.875rem;" do %>
-      Edit Project
-    <% end %>
-    
-    <%= button_to @project, method: :delete, class: 'btn', style: "height: 2.25rem; font-size: 0.875rem; background: rgba(220, 38, 38, 0.1); color: #ef4444; border: 1px solid rgba(220, 38, 38, 0.2); box-shadow: none;", data: { confirm: 'Are you sure?' } do %>
-      Delete
-    <% end %>
+  <div class="show-header-actions">
+    <div class="actions" style="margin-top: 0; display: flex; gap: 0.75rem; align-items: center;">
+      <%= link_to edit_project_path(@project), class: 'btn btn-secondary', style: "font-size: 0.875rem;" do %>
+        Edit Project
+      <% end %>
+      
+      <%= button_to @project, method: :delete, class: 'btn', style: "font-size: 0.875rem; background: rgba(220, 38, 38, 0.1); color: #ef4444; border: 1px solid rgba(220, 38, 38, 0.2); box-shadow: none;", data: { confirm: 'Are you sure?' } do %>
+        Delete
+      <% end %>
+    </div>
   </div>
 </div>
+
+<% plan = @project.server_plan_info %>
+<% if plan %>
+<div class="card plan-info-card" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Server Plan</div>
+    <div style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);"><%= plan.display_name %> <span style="color: var(--text-muted); font-weight: 400; font-size: 0.85rem;">(<%= plan.name %>)</span></div>
+    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;"><%= plan.specs_label %></div>
+  </div>
+  <% if @project.server_region.present? %>
+  <div style="min-width: 120px;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Region</div>
+    <div style="font-weight: 600; color: var(--text-primary);"><%= @project.server_region %></div>
+  </div>
+  <% end %>
+  <div style="min-width: 80px; text-align: right;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Cost</div>
+    <div style="font-weight: 800; font-size: 1.25rem; color: var(--primary);"><%= plan.price_label %></div>
+  </div>
+</div>
+<% end %>
+
+<% if @project.pending_payment? %>
+  <div class="card" style="margin-bottom: 1.5rem; text-align: center; padding: 2rem; border: 2px dashed var(--border-emphasis); background: rgba(245, 158, 11, 0.05);">
+    <div style="font-size: 2rem; margin-bottom: 0.5rem;">💳</div>
+    <h3 style="margin: 0 0 0.5rem;">Payment Required</h3>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Complete payment to start provisioning your agent.</p>
+    <%= button_to "Pay Now & Deploy", checkout_project_path(@project), method: :post, class: "btn", style: "background: var(--gradient-primary); font-size: 1rem; height: 2.75rem; padding: 0 2rem;", data: { turbo: false } %>
+    <% if @project.subscription_status.present? %>
+      <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem;">Subscription: <%= @project.subscription_status.humanize %></p>
+    <% end %>
+  </div>
+<% end %>
 
 <div class="stats-grid">
   <% if @container %>
@@ -37,7 +72,7 @@
     </div>
     
     <div class="stat-card">
-       <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+       <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--primary);">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
       </div>
       <div class="stat-content">
@@ -47,7 +82,7 @@
     </div>
     
      <div class="stat-card">
-       <div class="stat-icon" style="background: rgba(6, 182, 212, 0.1); color: var(--secondary);">
+       <div class="stat-icon" style="background: rgba(100, 116, 139, 0.1); color: var(--slate);">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </div>
       <div class="stat-content">
@@ -69,7 +104,7 @@
 </div>
 
 <% if @container %>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+  <div class="show-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 1.5rem;">
     <div class="card" style="display: flex; flex-direction: column;">
        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
         <h3>Instance Control</h3>
@@ -88,7 +123,7 @@
         <% end %>
         
         <% if @container.running? %>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="control-grid-2col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
              <%= button_to restart_project_container_path(@project, @container), class: 'btn btn-secondary', style: "width: 100%; justify-content: center;" do %>
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                Restart
@@ -106,7 +141,7 @@
             View Logs
           <% end %>
 
-          <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+          <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-default);">
              <%= button_to reconfigure_project_container_path(@project, @container), class: 'btn btn-secondary', style: "width: 100%; justify-content: center; font-size: 0.8rem; color: var(--text-muted);", data: { confirm: 'This will destroy and recreate the container to apply new configurations (like API keys). Current data in the container may be lost. Continue?' } do %>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
                Reconfigure Instance
@@ -115,7 +150,38 @@
       </div>
     </div>
     
-    <div class="card" style="display: flex; flex-direction: column; <%= @container.running? ? 'background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%); border: 1px solid var(--border-emphasis);' : '' %>">
+    <div class="card" style="display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="margin: 0;">Telegram Pairing</h3>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </div>
+      
+      <% if @container.running? %>
+        <div style="margin-bottom: 1.5rem;">
+          <%= link_to project_pairings_path(@project), class: 'btn btn-secondary', style: "width: 100%; justify-content: center;" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path><path d="M22 7v3a2 2 0 0 1-2 2v0a2 2 0 0 1-2-2V7"></path></svg>
+            Manage Pairings
+          <% end %>
+        </div>
+        
+        <div style="font-size: 0.875rem; color: #64748b; line-height: 1.4;">
+          <p style="margin: 0 0 0.75rem;">Telegram pairing is <span style="color: white; font-weight: 600;">automatically approved</span> for new containers.</p>
+          <p style="margin: 0;">Anyone with the bot token can message your agent. Click above to review and manage approved users.</p>
+        </div>
+      <% else %>
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--text-muted); margin-bottom: 1.5rem; text-align: center;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem; opacity: 0.5;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <p style="margin: 0;">Pairing unavailable</p>
+          <p style="font-size: 0.875rem; margin-top: 0.5rem; opacity: 0.8;">Start instance to manage pairings</p>
+        </div>
+        
+        <button class="btn btn-secondary" disabled style="width: 100%; justify-content: center; cursor: not-allowed; border-style: dashed;">
+          Start Instance First
+        </button>
+      <% end %>
+    </div>
+    
+    <div class="card" style="display: flex; flex-direction: column; <%= @container.running? ? 'background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(220, 38, 38, 0.05) 100%); border: 1px solid var(--border-emphasis);' : '' %>">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
         <h3 style="margin: 0;">Access Application</h3>
         <% if @container.running? %>

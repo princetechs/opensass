@@ -1,15 +1,22 @@
 <nav>
-  <div class="logo">
-    <%= link_to "OpenClaw", root_path, class: "logo" %>
-  </div>
-  <div class="links">
-    <% if user_signed_in? %>
-      <%= link_to "Dashboard", root_path, class: "nav-link" %>
-      <%= link_to "Projects", projects_path, class: "nav-link" %>
-      <%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "btn btn-danger", style: "padding: 0.5rem 1rem; font-size: 0.875rem;" %>
-    <% else %>
-      <%= link_to "Sign In", new_user_session_path, class: "nav-link" %>
-      <%= link_to "Sign Up", new_user_registration_path, class: "btn" %>
-    <% end %>
+  <div class="container">
+    <div style="display: flex; align-items: center; gap: 2rem;">
+      <%= link_to root_path, class: "logo" do %>1mins<span style="color: var(--primary);">.</span><% end %>
+      <% if user_signed_in? %>
+        <div style="display: flex; gap: 1.5rem;">
+          <%= link_to "Dashboard", dashboard_path, class: "nav-link" %>
+          <%= link_to "Projects", projects_path, class: "nav-link" %>
+        </div>
+      <% end %>
+    </div>
+    <div class="nav-meta">
+      <% if user_signed_in? %>
+        <span style="color: var(--text-muted);"><%= current_user.email %></span>
+        <%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "btn btn-secondary", style: "height: 2rem; padding: 0 0.75rem; font-size: 0.8rem;" %>
+      <% else %>
+        <%= link_to "Sign In", new_user_session_path, class: "btn btn-secondary", style: "height: 2rem; padding: 0 0.75rem; font-size: 0.8rem;" %>
+        <%= link_to "Sign Up", new_user_registration_path, class: "btn", style: "height: 2rem; padding: 0 0.75rem; font-size: 0.8rem;" %>
+      <% end %>
+    </div>
   </div>
 </nav>

@@ -43,7 +43,9 @@ gem "thruster", require: false
 # gem "image_processing", "~> 1.2"
 
 # Authentication
-gem "devise", "~> 4.9"
+gem "devise"
+gem "omniauth-google-oauth2"
+gem "omniauth-rails_csrf_protection"
 
 # Docker API
 gem "docker-api", "~> 2.2"
@@ -66,6 +68,9 @@ gem "pg"
 
 # Cloud Storage (AWS S3) - required for production Active Storage
 gem "aws-sdk-s3", require: false
+gem "aws-sdk-ec2", require: false
+gem "net-ssh"
+gem "net-scp"
 
 # Error tracking (Sentry)
 gem "sentry-ruby"

@@ -12,7 +12,9 @@ module Containers
     def perform
       validate_container!
 
-      status = check_service_status
+      worker = @container.worker_node
+      status = check_health(worker)
+
       update_health_status(status)
       @result = { container: @container, health: status }
     rescue StandardError => e
@@ -26,30 +28,55 @@ module Containers
       raise ActiveRecord::Rollback if errors.any?
     end
 
-    def check_service_status
-      service_name = service_name_for(@container)
-      status_info = Docker::SwarmClient.instance.service_status(service_name)
-
-      if status_info[:running]
-        "healthy"
+    def check_health(worker)
+      if worker&.local? || worker.nil?
+        check_local_health
       else
-        handle_stopped_service
+        check_remote_health(worker)
+      end
+    end
+
+    def check_local_health
+      name = @container.docker_id
+      running = `docker inspect --format '{{.State.Running}}' #{Shellwords.escape(name)} 2>/dev/null`.strip
+
+      if running == "true"
+        check_port_health("localhost", @container.host_port)
+      else
+        handle_stopped_container
         "unhealthy"
       end
     end
 
-    def handle_stopped_service
+    def check_remote_health(worker)
+      require "net/ssh"
+      result = Net::SSH.start(worker.public_ip, worker.ssh_user,
+        key_data: [worker.ssh_private_key], timeout: 10) do |ssh|
+        ssh.exec!("sudo docker inspect --format '{{.State.Running}}' #{Shellwords.escape(@container.docker_id)} 2>/dev/null")
+      end
+
+      if result&.strip == "true"
+        check_port_health(worker.public_ip, @container.host_port)
+      else
+        handle_stopped_container
+        "unhealthy"
+      end
+    end
+
+    def check_port_health(host, port)
+      return "healthy" unless port
+
+      response = `curl -sf -o /dev/null -w '%{http_code}' --max-time 5 http://#{host}:#{port}/ 2>/dev/null`.strip
+      response.start_with?("2", "3") ? "healthy" : "unhealthy"
+    end
+
+    def handle_stopped_container
       @container.stop! if @container.may_stop?
       @container.project.stop! if @container.project.may_stop?
     end
 
     def update_health_status(status)
       @container.update_health(status)
-    end
-
-    def service_name_for(container)
-      project = container.project
-      "openclaw-#{project.tenant.subdomain}-#{project.id}"
     end
   end
 end

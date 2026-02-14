@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class UserApiKey < ApplicationRecord
-  PROVIDERS = %w[openai anthropic google azure bedrock].freeze
+  PROVIDERS = %w[openai anthropic google azure bedrock anthropic_subscription openai_codex].freeze
 
   # Map our provider names to OpenClaw environment variable names
   API_KEY_ENV_MAPPING = {
@@ -10,7 +10,9 @@ class UserApiKey < ApplicationRecord
     "google" => "GEMINI_API_KEY",
     "azure" => "AZURE_OPENAI_API_KEY",
     "bedrock" => "AWS_ACCESS_KEY_ID",
-    "ollama" => nil
+    "ollama" => nil,
+    "anthropic_subscription" => nil,
+    "openai_codex" => nil
   }.freeze
 
   # Associations

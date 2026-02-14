@@ -3,7 +3,8 @@
 class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
-         :trackable, :lockable, :timeoutable
+         :confirmable, :trackable, :lockable, :timeoutable,
+         :omniauthable, omniauth_providers: [:google_oauth2]
 
   # Subscription status constants
   SUBSCRIPTION_STATUSES = {
@@ -23,8 +24,42 @@ class User < ApplicationRecord
 
   # Validations
   validates :first_name, presence: true, length: { maximum: 50 }
-  validates :last_name, presence: true, length: { maximum: 50 }
+  validates :last_name, length: { maximum: 50 }
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validate :reject_disposable_email, on: :create, unless: :oauth_user?
+
+  DISPOSABLE_DOMAINS = %w[
+    tempmail.com tempmail.net temp-mail.org guerrillamail.com guerrillamailblock.com
+    mailinator.com yopmail.com throwaway.email dispostable.com sharklasers.com
+    guerrillamail.info grr.la guerrillamail.biz guerrillamail.de guerrillamail.net
+    zoemail.org trashmail.com trashmail.me trashmail.net muhaos.com mailnesia.com
+    maildrop.cc discard.email fakeinbox.com tempinbox.com mailcatch.com
+    tempr.email temp-mail.io emailondeck.com 10minutemail.com minutemail.com
+    getairmail.com mailnull.com spamgourmet.com mytemp.email mohmal.com
+  ].freeze
+
+  def reject_disposable_email
+    domain = email.to_s.split("@").last&.downcase
+    if DISPOSABLE_DOMAINS.include?(domain)
+      errors.add(:email, "disposable email addresses are not allowed")
+    end
+  end
+
+  # OAuth
+  def self.from_omniauth(auth)
+    where(provider: auth.provider, uid: auth.uid).first_or_create do |user|
+      user.email = auth.info.email
+      user.password = Devise.friendly_token[0, 20]
+      user.first_name = auth.info.first_name || auth.info.name&.split(" ")&.first || "User"
+      user.last_name = auth.info.last_name || auth.info.name&.split(" ")&.last || ""
+      user.confirmed_at = Time.current if user.respond_to?(:confirmed_at)
+    end
+  end
+
+    def oauth_user?
+    provider.present?
+  end
+
   validates :subscription_status, inclusion: { in: SUBSCRIPTION_STATUSES.values }, allow_nil: true
 
   # Override Devise confirm method to set verified status

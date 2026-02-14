@@ -13,7 +13,17 @@ module Containers
     def perform
       return success_response unless @container
 
-      remove_service
+      project = @container.project
+      worker_node = @container.worker_node
+
+      if worker_node && !worker_node.local?
+        destroy_remote_container(worker_node)
+      else
+        remove_docker_container
+      end
+
+      deallocate_worker_resources
+
       mark_removed
       NginxUpdater.call
       @result = @container
@@ -22,21 +32,71 @@ module Containers
       raise ActiveRecord::Rollback
     end
 
-    def remove_service
-      service_name = service_name_for(@container)
-      client = Docker::SwarmClient.instance
-      return unless client.service_exists?(service_name)
+    def destroy_remote_container(worker_node)
+      require "net/ssh"
+      container_name = @container.docker_id
 
-      client.remove_service(service_name)
+      Net::SSH.start(worker_node.public_ip, worker_node.ssh_user,
+        key_data: [worker_node.ssh_private_key], timeout: 30) do |ssh|
+        ssh.exec!("sudo docker stop #{container_name} 2>/dev/null || true")
+        ssh.exec!("sudo docker rm -f #{container_name} 2>/dev/null || true")
+      end
+    rescue => e
+      Rails.logger.error("[Destroyer] Failed to remove remote container: #{e.message}")
+    end
+
+    def remove_docker_container
+      docker_id = @container.docker_id
+      project = @container.project
+
+      system("docker stop #{docker_id} 2>/dev/null")
+      system("docker rm -f #{docker_id} 2>/dev/null")
+
+      # Also try finding by name pattern
+      names = `docker ps -a --format "{{.Names}}" 2>/dev/null`.strip.split("\n")
+      pattern = /openclaw-.*-#{project.id}$/
+      names.select { |n| n.match?(pattern) }.each do |name|
+        system("docker stop #{name} 2>/dev/null")
+        system("docker rm -f #{name} 2>/dev/null")
+      end
+
+      config_path = "/tmp/openclaw-configs/#{container_name_for(project)}.json"
+      FileUtils.rm_f(config_path)
+    end
+
+    def deallocate_worker_resources
+      worker_node = @container.worker_node
+      return unless worker_node
+
+      memory = @container.memory_mb || 2048
+      cpus = @container.cpus || 1.0
+
+      worker_node.decrement!(:allocated_memory_mb, memory)
+      worker_node.decrement!(:allocated_cpus, cpus)
+      worker_node.decrement!(:container_count)
+
+      # Ensure no negative values
+      worker_node.update_columns(
+        allocated_memory_mb: [worker_node.allocated_memory_mb, 0].max,
+        allocated_cpus: [worker_node.allocated_cpus, 0.0].max,
+        container_count: [worker_node.container_count, 0].max
+      )
+
+      worker_node.mark_ready! if worker_node.full? && worker_node.may_mark_ready?
+
+      # Schedule drain check for empty remote workers
+      if !worker_node.local? && worker_node.container_count <= 0
+        WorkerDrainJob.set(wait: 5.minutes).perform_later(worker_node.id)
+      end
     end
 
     def mark_removed
       @container.remove! if @container.may_remove?
     end
 
-    def service_name_for(container)
-      project = container.project
-      "openclaw-#{project.tenant.subdomain}-#{project.id}"
+    def container_name_for(project)
+      subdomain = project.tenant.subdomain
+      "openclaw-#{subdomain}-#{project.id}"
     end
   end
 end

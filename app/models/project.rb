@@ -16,16 +16,30 @@ class Project < ApplicationRecord
   validates :name, presence: true, length: { minimum: 2, maximum: 100 }
   validates :name, uniqueness: { scope: :tenant_id }
 
+  # Server plan
+  def server_plan_info
+    ServerPlan.find(server_plan) if server_plan.present?
+  end
+
+  def dodo_product_id
+    server_plan_info&.dodo_product_id
+  end
+
   # Callbacks
   before_create :generate_gateway_token
 
   # AASM State Machine
   aasm column: :status do
-    state :pending, initial: true
+    state :pending_payment, initial: true
+    state :pending
     state :provisioning
     state :running
     state :stopped
     state :error
+
+    event :mark_paid do
+      transitions from: :pending_payment, to: :pending
+    end
 
     event :provision do
       transitions from: :pending, to: :provisioning
@@ -40,7 +54,7 @@ class Project < ApplicationRecord
     end
 
     event :fail do
-      transitions from: [ :pending, :provisioning, :running ], to: :error
+      transitions from: [ :pending_payment, :pending, :provisioning, :running ], to: :error
     end
 
     event :recover do

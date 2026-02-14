@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ProjectsController < BaseController
-  before_action :set_project, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_project, only: [ :show, :edit, :update, :destroy, :checkout ]
 
   def index
     @projects = current_tenant.projects.includes(:container).order(created_at: :desc)
@@ -14,18 +14,94 @@ class ProjectsController < BaseController
 
   def new
     @project = current_tenant.projects.build
+    @server_plans = ServerPlan.for_subscribers
   end
 
   def create
     @project = current_tenant.projects.build(project_params)
     @project.created_by = current_user
+    @project.status = "pending_payment"
+
+    # Auto-set region from plan
+    plan = ServerPlan.find(@project.server_plan)
+    @project.server_region = plan&.default_region if plan
+
+    # Store telegram bot token in settings
+    if params[:telegram_bot_token].present?
+      @project.settings = (@project.settings || {}).merge("telegram_bot_token" => params[:telegram_bot_token])
+    end
 
     if @project.save
-      ContainerProvisionJob.perform_later(@project.id, user_id: current_user.id)
-      redirect_to @project, notice: "Project created. Container provisioning..."
+      # Create UserApiKey if provided
+      if params[:api_key_provider].present? && params[:api_key_value].present?
+        current_user.user_api_keys.find_or_initialize_by(provider: params[:api_key_provider]).tap do |key|
+          key.api_key = params[:api_key_value]
+          key.enabled = true
+          key.save
+        end
+
+        @project.llm_configs.create(
+          provider: params[:api_key_provider],
+          api_key: params[:api_key_value],
+          is_primary: true,
+          enabled: true
+        )
+      end
+
+      # Create Dodo checkout session
+      begin
+        dodo = Dodo::Client.new
+        result = dodo.create_subscription(
+          product_id: @project.dodo_product_id,
+          customer_name: current_user.full_name.presence || current_user.email.split("@").first,
+          customer_email: current_user.email,
+          metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
+          return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
+        )
+
+        @project.update(checkout_session_id: result["subscription_id"])
+
+        if result["payment_link"]
+          redirect_to result["payment_link"], allow_other_host: true
+          return
+        end
+      rescue Dodo::Client::ApiError => e
+        Rails.logger.error("[Projects] Dodo checkout failed: #{e.message}")
+        # Fall through to project page — user can retry
+      end
+
+      redirect_to @project, notice: "Project created. Complete payment to start provisioning."
     else
+      @server_plans = ServerPlan.for_subscribers
       render :new, status: :unprocessable_entity
     end
+  end
+
+  def checkout
+    begin
+      dodo = Dodo::Client.new
+      result = dodo.create_subscription(
+        product_id: @project.dodo_product_id,
+        customer_name: current_user.full_name.presence || current_user.email.split("@").first,
+        customer_email: current_user.email,
+        metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
+        return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
+      )
+
+      @project.update(
+        checkout_session_id: result["subscription_id"],
+        subscription_id: result["subscription_id"]
+      )
+
+      if result["payment_link"]
+        redirect_to result["payment_link"], allow_other_host: true
+        return
+      end
+    rescue Dodo::Client::ApiError => e
+      Rails.logger.error("[Projects] Dodo checkout failed: #{e.message}")
+    end
+
+    redirect_to @project, alert: "Could not create checkout session. Please try again."
   end
 
   def edit; end
@@ -51,6 +127,6 @@ class ProjectsController < BaseController
   end
 
   def project_params
-    params.require(:project).permit(:name, :description)
+    params.require(:project).permit(:name, :description, :server_plan)
   end
 end

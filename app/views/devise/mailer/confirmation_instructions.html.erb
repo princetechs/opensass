@@ -1,5 +1,57 @@
-<p>Welcome <%= @email %>!</p>
-
-<p>You can confirm your account email through the link below:</p>
-
-<p><%= link_to 'Confirm my account', confirmation_url(@resource, confirmation_token: @token) %></p>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="margin: 0; padding: 0; background-color: #0a0a0a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #0a0a0a; padding: 40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="500" cellpadding="0" cellspacing="0" style="max-width: 500px; width: 100%;">
+          <!-- Logo -->
+          <tr>
+            <td align="center" style="padding-bottom: 32px;">
+              <span style="font-family: 'Segoe UI', sans-serif; font-size: 28px; font-weight: 800; color: #fafafa; letter-spacing: -0.03em;">1mins<span style="color: #ef4444;">.</span></span>
+            </td>
+          </tr>
+          <!-- Card -->
+          <tr>
+            <td style="background-color: #1e1e1e; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 40px 32px;">
+              <h1 style="margin: 0 0 8px; font-size: 24px; font-weight: 700; color: #fafafa;">Confirm your email</h1>
+              <p style="margin: 0 0 24px; font-size: 15px; color: #a3a3a3; line-height: 1.6;">
+                Hey <%= @resource.first_name %>, thanks for signing up! Please confirm your email address to start deploying AI agents.
+              </p>
+              <table cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
+                <tr>
+                  <td style="background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 8px;">
+                    <a href="<%= confirmation_url(@resource, confirmation_token: @token) %>" style="display: inline-block; padding: 14px 32px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none;">
+                      Confirm Email Address →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin: 0 0 16px; font-size: 13px; color: #737373; line-height: 1.5;">
+                This link expires in 3 days. If you didn't create an account on 1mins.in, you can safely ignore this email.
+              </p>
+              <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 24px 0;">
+              <p style="margin: 0; font-size: 12px; color: #525252;">
+                Can't click the button? Copy this link:<br>
+                <a href="<%= confirmation_url(@resource, confirmation_token: @token) %>" style="color: #ef4444; word-break: break-all;"><%= confirmation_url(@resource, confirmation_token: @token) %></a>
+              </p>
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding-top: 24px;">
+              <p style="margin: 0; font-size: 12px; color: #525252;">
+                &copy; <%= Date.today.year %> 1mins.in by PrinceTechs
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

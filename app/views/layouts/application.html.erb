@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title><%= content_for?(:title) ? yield(:title) : "dplyr" %></title>
+  <title><%= content_for?(:title) ? yield(:title) : "1mins — Deploy AI Agents in Under 1 Minute" %></title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Deploy your own 24/7 AI assistant with Telegram, webchat, and any LLM. No servers, no DevOps. Live in under 1 minute.">
+  <meta name="theme-color" content="#0a0a0a">
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,47 +18,42 @@
 <body>
   <nav>
     <div class="container">
-      <div style="display: flex; align-items: center; gap: 2rem;">
-        <a href="/" class="logo">dplyr</a>
+      <div class="nav-top">
+        <a href="/" class="logo">1mins<span style="color: var(--primary);">.</span></a>
         <% if current_user %>
-          <div style="display: flex; gap: 1.5rem;">
-            <%= link_to "Dashboard", dashboard_path, style: "color: var(--text-primary); font-weight: 500;" %>
-            <%= link_to "Projects", projects_path, style: "color: var(--text-muted); font-weight: 500;" %>
+          <div class="nav-actions-mobile">
+            <%= link_to new_project_path, class: "btn", style: "height: 2rem; font-size: 0.8rem; padding: 0 0.75rem;" do %>+ New<% end %>
+          </div>
+        <% else %>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <%= link_to "Login", new_user_session_path, class: "btn btn-secondary", style: "height: 2.25rem; font-size: 0.85rem;" %>
+            <%= link_to "Get Started", new_user_registration_path, class: "btn", style: "height: 2.25rem; font-size: 0.85rem;" %>
           </div>
         <% end %>
       </div>
-      
       <% if current_user %>
-        <div class="nav-meta">
-          <%= link_to "📋 Subscription", new_subscription_path, style: "color: var(--text-muted); text-decoration: none;" %>
-          <span style="color: var(--border-color);">|</span>
-          <%= link_to "🔑 API Keys", user_api_keys_path, style: "color: var(--text-muted); text-decoration: none;" %>
-          <span style="color: var(--border-color);">|</span>
-          <span style="color: var(--text-muted);"><%= current_user.email %></span>
-          <span style="color: var(--border-color);">|</span>
-          <%= button_to "Logout", destroy_user_session_path, method: :delete, style: "background: none; border: none; color: var(--text-muted); cursor: pointer; font-family: inherit; font-size: inherit; padding: 0;" %>
+        <div class="nav-bottom">
+          <div class="nav-links-row">
+            <%= link_to "Dashboard", dashboard_path, class: "nav-link" %>
+            <%= link_to "Projects", projects_path, class: "nav-link" %>
+            <%= link_to "API Keys", user_api_keys_path, class: "nav-link" %>
+          </div>
+          <div class="nav-user">
+            <span class="nav-email"><%= current_user.email %></span>
+            <%= button_to "Logout", destroy_user_session_path, method: :delete, class: "nav-logout" %>
+          </div>
         </div>
-      <% else %>
-         <div style="display: flex; gap: 1rem;">
-            <%= link_to "Login", new_user_session_path, class: "btn btn-secondary" %>
-            <%= link_to "Get Started", new_user_registration_path, class: "btn" %>
-         </div>
       <% end %>
     </div>
   </nav>
-  
+
   <main class="container">
     <% if notice %>
-      <div class="flash notice">
-        <%= notice %>
-      </div>
+      <div class="flash notice"><%= notice %></div>
     <% end %>
     <% if alert %>
-      <div class="flash alert">
-        <%= alert %>
-      </div>
+      <div class="flash alert"><%= alert %></div>
     <% end %>
-    
     <%= yield %>
   </main>
 </body>

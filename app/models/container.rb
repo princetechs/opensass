@@ -5,10 +5,11 @@ class Container < ApplicationRecord
 
   # Associations
   belongs_to :project
+  belongs_to :worker_node, optional: true
 
   # Validations
   validates :docker_id, uniqueness: true, allow_nil: true
-  validates :host_port, uniqueness: true, allow_nil: true
+  validates :host_port, uniqueness: { scope: :worker_node_id }, allow_nil: true
 
   # AASM State Machine
   aasm column: :status do
@@ -105,6 +106,15 @@ class Container < ApplicationRecord
     # Generate a name based on project info
     return "openclaw-#{project.tenant.subdomain}-#{project_id}" if project&.tenant&.subdomain
     "openclaw-container-#{project_id}"
+  end
+
+  # Get the container's docker name for pairing operations
+  def container_docker_name
+    if worker_node&.local?
+      "openclaw-#{project.tenant.subdomain}-#{project.id}"
+    else
+      "openclaw-#{project.id}"
+    end
   end
 
   # Ransackable attributes for ActiveAdmin
