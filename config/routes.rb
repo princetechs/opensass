@@ -47,6 +47,7 @@ Rails.application.routes.draw do
       post :checkout
       post :cancel_subscription
       post :reactivate_subscription
+      patch :update_settings
     end
     resources :containers, only: [ :show ] do
       member do

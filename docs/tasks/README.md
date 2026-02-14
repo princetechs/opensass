@@ -58,7 +58,8 @@ bin/rails tasks:status
 | 022 | Web Terminal Access | Complete |
 | 023 | User-Level API Keys | Complete |
 | 031 | Signup Verification & Payment-Gated Access | Pending |
-| 032 | Cancel Subscription | In Progress |
+| 032 | Cancel & Reactivate Subscription | Complete |
+| 033 | Live Config Update (API Key & Telegram) | In Progress |
 
 ## Quick Commands
 
