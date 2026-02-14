@@ -31,15 +31,13 @@ module Workers
       provider = CloudProvider.where(tenant_id: nil).active.first
       raise "No cloud provider configured" unless provider
 
-      # Use cheapest viable instance per plan:
-      # Standard (≤2GB) → t3.small (free tier eligible, 2GB RAM, 1 container)
-      # Pro (>4GB)       → c7i-flex.large (3.7GB RAM, 2 containers)
+      # Always launch 4GB servers to pack multiple Standard (2GB) users.
+      # c7i-flex.large (4GB, 2 vCPU) fits 2x Standard or 1x Pro.
+      # Only launch bigger for Pro plans needing >4GB.
       instance_type = if min_memory > 4096
         provider.provider_type == "aws" ? "m7i-flex.large" : "CX32"
-      elsif min_memory > 2048
-        provider.provider_type == "aws" ? "c7i-flex.large" : "CX22"
       else
-        provider.provider_type == "aws" ? "t3.small" : "CX22"
+        provider.provider_type == "aws" ? "c7i-flex.large" : "CX22"
       end
 
       Workers::NodeProvisioner.call(

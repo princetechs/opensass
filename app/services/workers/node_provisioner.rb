@@ -4,7 +4,7 @@ module Workers
   class NodeProvisioner
     CAPACITY_MAP = {
       "t3.small"        => { total_memory_mb: 2048, total_cpus: 2.0, max_containers: 1 },
-      "c7i-flex.large"  => { total_memory_mb: 3072, total_cpus: 1.5, max_containers: 2 },
+      "c7i-flex.large"  => { total_memory_mb: 4096, total_cpus: 2.0, max_containers: 2 },
       "m7i-flex.large"  => { total_memory_mb: 7168, total_cpus: 1.5, max_containers: 3 },
       "CX22"            => { total_memory_mb: 3072, total_cpus: 2.0, max_containers: 2 },
       "CX32"            => { total_memory_mb: 7168, total_cpus: 3.0, max_containers: 3 }
