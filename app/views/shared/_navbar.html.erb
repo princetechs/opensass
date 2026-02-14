@@ -1,7 +1,7 @@
 <nav>
   <div class="container">
     <div style="display: flex; align-items: center; gap: 2rem;">
-      <%= link_to "dplyr", root_path, class: "logo" %>
+      <%= link_to root_path, class: "logo" do %>1mins<span style="color: var(--primary);">.</span><% end %>
       <% if user_signed_in? %>
         <div style="display: flex; gap: 1.5rem;">
           <%= link_to "Dashboard", dashboard_path, class: "nav-link" %>

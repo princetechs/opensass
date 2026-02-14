@@ -440,6 +440,12 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
   .empty-state { padding: 2rem 1rem; }
   .empty-icon { font-size: 3rem; }
 
+  /* Comparison grid (DIY vs 1mins) */
+  .landing-page [style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
+
+  /* Use cases grid */
+  .landing-page [style*="minmax(250px"] { grid-template-columns: 1fr 1fr !important; }
+
   /* Terminal — better mobile sizing */
   #terminal-container { margin-left: -1rem; margin-right: -1rem; border-radius: 0 !important; border-left: none !important; border-right: none !important; }
   #terminal-wrapper { height: 300px !important; }
@@ -468,6 +474,9 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
 
   /* Provider grid — stack on very small */
   .provider-grid { grid-template-columns: 1fr !important; }
+
+  /* Use cases grid — single column on phone */
+  .landing-page [style*="minmax(250px"] { grid-template-columns: 1fr !important; }
 
   /* Terminal */
   #terminal-wrapper { height: 250px !important; }

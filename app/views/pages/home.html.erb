@@ -1,74 +1,186 @@
-<% content_for :title, "dplyr — Deploy AI Agents Instantly" %>
+<% content_for :title, "1mins — Your AI Assistant, Live in Under 1 Minute" %>
 
 <div class="landing-page">
   <!-- Hero -->
   <section class="landing-hero container">
-    <h1>Deploy Your AI Agent<br/><span class="gradient-text">In Seconds</span></h1>
-    <p>One-click deployment for your private AI agent. Fully managed infrastructure, Telegram-ready, powered by any LLM provider.</p>
+    <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--primary-glow); border: 1px solid rgba(239,68,68,0.2); padding: 0.375rem 1rem; border-radius: 99px; font-size: 0.8rem; color: var(--primary-light); font-weight: 600; margin-bottom: 1.5rem;">
+      <span style="width: 6px; height: 6px; background: var(--primary); border-radius: 50%; animation: pulse 2s infinite;"></span>
+      Now Live — Start deploying today
+    </div>
+    <h1 style="font-size: 3.5rem; line-height: 1.08;">Your Own AI Assistant<br/><span class="gradient-text">Live in Under 1 Minute</span></h1>
+    <p style="font-size: 1.2rem; max-width: 640px; margin: 1.5rem auto 0;">Deploy a private, 24/7 AI assistant on Telegram or webchat. Bring your own API key, pick a plan, and you're live. No servers. No DevOps. No waiting.</p>
 
     <div class="landing-actions">
       <% if user_signed_in? %>
-        <%= link_to new_project_path, class: "btn" do %>
-          Start Deploying →
+        <%= link_to new_project_path, class: "btn", style: "font-size: 1.05rem; height: 3rem; padding: 0 2rem;" do %>
+          Deploy Your Agent →
         <% end %>
       <% elsif ENV["GOOGLE_CLIENT_ID"].present? %>
-        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "btn" do %>
-          Sign in with Google →
+        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "btn", style: "font-size: 1.05rem; height: 3rem; padding: 0 2rem;" do %>
+          Get Started with Google →
         <% end %>
       <% else %>
-        <%= link_to new_user_registration_path, class: "btn" do %>
-          Get Started →
+        <%= link_to new_user_registration_path, class: "btn", style: "font-size: 1.05rem; height: 3rem; padding: 0 2rem;" do %>
+          Get Started Free →
         <% end %>
+      <% end %>
+    </div>
+
+    <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem;">No credit card required to sign up · Cancel anytime</p>
+  </section>
+
+  <!-- How It Works -->
+  <section class="container" style="padding: 4rem 0;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Three Steps. Under 60 Seconds.</h2>
+      <p style="color: var(--text-muted);">No terminal. No SSH. No config files.</p>
+    </div>
+
+    <div class="features-grid" style="padding: 0;">
+      <div class="feature-card" style="position: relative;">
+        <div style="position: absolute; top: -12px; left: 1.5rem; background: var(--gradient-primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem;">1</div>
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+        </div>
+        <h3>Sign In</h3>
+        <p>One click with Google. No forms, no email verification, no passwords to remember.</p>
+      </div>
+
+      <div class="feature-card" style="position: relative;">
+        <div style="position: absolute; top: -12px; left: 1.5rem; background: var(--gradient-primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem;">2</div>
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3>Pick a Plan & Add Your API Key</h3>
+        <p>Choose Standard or Pro, paste your Anthropic/OpenAI/Google API key, optionally connect Telegram.</p>
+      </div>
+
+      <div class="feature-card" style="position: relative;">
+        <div style="position: absolute; top: -12px; left: 1.5rem; background: var(--gradient-primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem;">3</div>
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </div>
+        <h3>You're Live</h3>
+        <p>Your AI agent is deployed with its own URL. Chat via webchat or Telegram — instantly, 24/7.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases -->
+  <section class="container" style="padding: 4rem 0;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">What Can Your AI Agent Do?</h2>
+      <p style="color: var(--text-muted);">One assistant, unlimited possibilities. Powered by Claude, GPT, or Gemini.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+      <% [
+        ["📧", "Email & Inbox", "Read, summarize, draft replies, and manage your email automatically"],
+        ["📅", "Calendar & Scheduling", "Get reminders, plan your week, take meeting notes, sync across timezones"],
+        ["💬", "Customer Support", "Answer tickets, handle FAQs, route complex issues to humans"],
+        ["📊", "Research & Analysis", "Search the web, summarize documents, compare options, generate reports"],
+        ["🏠", "Smart Home", "Control devices, set routines, monitor cameras, get weather alerts"],
+        ["💰", "Finance & Tracking", "Track expenses, manage subscriptions, compare quotes, do your taxes"],
+        ["🌐", "Translation", "Real-time message translation in any language, across all your chats"],
+        ["🔧", "DevOps & Code", "Monitor servers, run scripts, deploy code, manage infrastructure from chat"]
+      ].each do |emoji, title, desc| %>
+        <div style="padding: 1.25rem; background: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-md); transition: all 0.2s;">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;"><%= emoji %></div>
+          <h4 style="margin: 0 0 0.25rem; font-size: 0.95rem;"><%= title %></h4>
+          <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;"><%= desc %></p>
+        </div>
       <% end %>
     </div>
   </section>
 
-  <!-- Features -->
-  <section class="container" id="features">
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-        </div>
-        <h3>Lightning Fast</h3>
-        <p>From zero to a running AI agent in under 60 seconds. Optimized provisioning, no DevOps required.</p>
+  <!-- Why 1mins vs DIY -->
+  <section class="container" style="padding: 4rem 0;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Why Not Just Self-Host?</h2>
+      <p style="color: var(--text-muted);">You could. But here's what that actually looks like.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 800px; margin: 0 auto;">
+      <div class="card" style="border-color: rgba(239,68,68,0.2);">
+        <h3 style="color: var(--text-muted); font-size: 1rem; margin-bottom: 1rem;">🐌 Self-Hosting</h3>
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+          <li style="color: var(--text-dim);">❌ Buy a VPS — <strong>15 min</strong></li>
+          <li style="color: var(--text-dim);">❌ SSH keys & connect — <strong>10 min</strong></li>
+          <li style="color: var(--text-dim);">❌ Install Node.js & deps — <strong>10 min</strong></li>
+          <li style="color: var(--text-dim);">❌ Install & configure OpenClaw — <strong>15 min</strong></li>
+          <li style="color: var(--text-dim);">❌ Connect AI provider — <strong>5 min</strong></li>
+          <li style="color: var(--text-dim);">❌ Set up Telegram — <strong>5 min</strong></li>
+          <li style="border-top: 1px solid var(--border-default); padding-top: 0.75rem; color: var(--text-muted); font-weight: 600;">~60 minutes (if you know what you're doing)</li>
+        </ul>
       </div>
 
+      <div class="card" style="border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.03);">
+        <h3 style="color: var(--success); font-size: 1rem; margin-bottom: 1rem;">⚡ 1mins</h3>
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+          <li style="color: var(--text-secondary);">✅ Sign in with Google</li>
+          <li style="color: var(--text-secondary);">✅ Pick plan, paste API key</li>
+          <li style="color: var(--text-secondary);">✅ Click deploy</li>
+          <li style="color: var(--text-secondary);">✅ You're live 🎉</li>
+          <li style="color: transparent;">.</li>
+          <li style="color: transparent;">.</li>
+          <li style="border-top: 1px solid rgba(34,197,94,0.2); padding-top: 0.75rem; color: var(--success); font-weight: 700; font-size: 1.1rem;">Under 1 minute. Every time.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="container" style="padding: 4rem 0;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Everything Included</h2>
+      <p style="color: var(--text-muted);">No hidden costs. No surprise configs. Just works.</p>
+    </div>
+
+    <div class="features-grid" style="padding: 0;">
       <div class="feature-card">
         <div class="feature-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
         </div>
-        <h3>Fully Managed</h3>
-        <p>We handle servers, updates, and monitoring. You focus on building your agent's personality and skills.</p>
+        <h3>Fully Managed Infrastructure</h3>
+        <p>Dedicated cloud servers auto-provisioned for your agent. We handle updates, monitoring, scaling, and uptime — you just chat.</p>
       </div>
 
       <div class="feature-card">
         <div class="feature-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
         </div>
-        <h3>Telegram Ready</h3>
-        <p>Connect your Telegram bot token and your agent goes live on Telegram instantly. WebChat included too.</p>
+        <h3>Telegram + Webchat</h3>
+        <p>Connect your Telegram bot in one step. Every agent also gets a private webchat URL you can share with anyone.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </div>
+        <h3>Any LLM Provider</h3>
+        <p>Works with Anthropic Claude, OpenAI GPT, Google Gemini, Azure, and more. Bring your own API key — you control the costs.</p>
       </div>
     </div>
   </section>
 
   <!-- Pricing -->
-  <section class="container" style="margin: 6rem auto;">
+  <section class="container" id="pricing" style="padding: 4rem 0;">
     <div style="text-align: center; margin-bottom: 3rem;">
-      <h2 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Simple Pricing</h2>
-      <p style="color: var(--text-muted);">Pick a plan, deploy in seconds. Upgrade anytime.</p>
+      <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Simple, Transparent Pricing</h2>
+      <p style="color: var(--text-muted);">No setup fees. No hidden charges. Cancel anytime.</p>
     </div>
 
-    <div class="pricing-grid">
+    <div class="pricing-grid" style="max-width: 700px; margin: 0 auto;">
       <div class="pricing-card">
-        <h3 style="margin-bottom: 0.5rem;">Standard</h3>
-        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">Great for personal agents</p>
+        <h3 style="margin-bottom: 0.25rem;">Standard</h3>
+        <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">Perfect for personal AI assistants</p>
         <div class="pricing-price">$49<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
         <ul class="pricing-specs">
-          <li>⚡ 2 vCPUs</li>
-          <li>💾 4 GB RAM</li>
-          <li>💿 80 GB SSD</li>
+          <li>⚡ 2 vCPUs shared</li>
+          <li>💾 2 GB RAM</li>
           <li>🌐 Webchat + Telegram</li>
+          <li>🔄 24/7 uptime, auto-restart</li>
+          <li>🔑 Your own API key</li>
         </ul>
         <% if user_signed_in? %>
           <%= link_to "Get Started", new_project_path, class: "btn btn-secondary", style: "width: 100%;" %>
@@ -78,17 +190,19 @@
       </div>
 
       <div class="pricing-card featured">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
           <h3>Pro</h3>
           <span class="badge" style="background: var(--primary-glow); color: var(--primary); border-color: rgba(239,68,68,0.2);">Popular</span>
         </div>
-        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">For production workloads</p>
+        <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">For power users & production workloads</p>
         <div class="pricing-price" style="color: var(--primary);">$65<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
         <ul class="pricing-specs">
-          <li>⚡ 4 vCPUs</li>
-          <li>💾 8 GB RAM</li>
-          <li>💿 160 GB SSD</li>
+          <li>⚡ 4 dedicated vCPUs</li>
+          <li>💾 4 GB RAM</li>
           <li>🌐 Webchat + Telegram</li>
+          <li>🔄 24/7 uptime, auto-restart</li>
+          <li>🔑 Your own API key</li>
+          <li>🚀 Priority provisioning</li>
         </ul>
         <% if user_signed_in? %>
           <%= link_to "Get Started", new_project_path, class: "btn", style: "width: 100%;" %>
@@ -97,13 +211,62 @@
         <% end %>
       </div>
     </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+      <p style="font-size: 0.85rem; color: var(--text-dim);">💡 You bring your own LLM API key — so you only pay for the compute you use. No markup on AI costs.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="container" style="padding: 4rem 0;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Questions?</h2>
+    </div>
+
+    <div style="max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem;">
+      <% [
+        ["What is this exactly?", "1mins is a managed hosting platform for OpenClaw AI agents. You get a private, always-on AI assistant that runs on dedicated cloud servers — accessible via Telegram or webchat."],
+        ["Do I need technical skills?", "No. If you can sign in with Google and paste an API key, you can deploy an AI agent. We handle all the server stuff."],
+        ["What's OpenClaw?", "OpenClaw is an open-source AI agent platform that gives your assistant memory, tools, web browsing, file management, and more. It's like having a personal AI that actually does things — not just chats."],
+        ["Why do I need my own API key?", "Your API key means you control your AI costs directly with the provider (Anthropic, OpenAI, etc). No middleman markup. You pay them for AI usage, you pay us for hosting."],
+        ["Can I connect multiple channels?", "Currently we support Telegram and webchat. Discord, WhatsApp, and Slack are coming soon."],
+        ["What if I want to cancel?", "Cancel anytime from your dashboard. No contracts, no lock-in. Your data is deleted within 24 hours."]
+      ].each do |question, answer| %>
+        <div class="card" style="cursor: default;">
+          <h4 style="margin: 0 0 0.5rem; font-size: 1rem;"><%= question %></h4>
+          <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;"><%= answer %></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="container" style="padding: 4rem 0; text-align: center;">
+    <div style="background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(220,38,38,0.04)); border: 1px solid rgba(239,68,68,0.15); border-radius: var(--radius-lg); padding: 4rem 2rem;">
+      <h2 style="font-size: 2.25rem; margin-bottom: 0.75rem;">Ready to Deploy?</h2>
+      <p style="color: var(--text-secondary); font-size: 1.1rem; max-width: 500px; margin: 0 auto 2rem;">Your AI assistant is one click away. No servers, no config, no waiting.</p>
+      <% if user_signed_in? %>
+        <%= link_to new_project_path, class: "btn", style: "font-size: 1.05rem; height: 3rem; padding: 0 2.5rem;" do %>
+          Deploy Now →
+        <% end %>
+      <% elsif ENV["GOOGLE_CLIENT_ID"].present? %>
+        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "btn", style: "font-size: 1.05rem; height: 3rem; padding: 0 2.5rem;" do %>
+          Get Started with Google →
+        <% end %>
+      <% else %>
+        <%= link_to new_user_registration_path, class: "btn", style: "font-size: 1.05rem; height: 3rem; padding: 0 2.5rem;" do %>
+          Get Started →
+        <% end %>
+      <% end %>
+    </div>
   </section>
 
   <!-- Footer -->
-  <footer style="text-align: center; padding: 3rem 1rem; border-top: 1px solid var(--border-default); margin-top: 4rem;">
+  <footer style="text-align: center; padding: 3rem 1rem; border-top: 1px solid var(--border-default); margin-top: 2rem;">
     <div class="container">
-      <div style="font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">dplyr</div>
-      <p style="font-size: 0.875rem; color: var(--text-dim);">&copy; <%= Date.today.year %> dplyr by PrinceTechs. All rights reserved.</p>
+      <div style="font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">1mins<span style="color: var(--primary);">.</span></div>
+      <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.5rem;">Deploy AI agents in under 1 minute.</p>
+      <p style="font-size: 0.75rem; color: var(--text-dim);">&copy; <%= Date.today.year %> 1mins.in by PrinceTechs. All rights reserved.</p>
     </div>
   </footer>
 </div>
