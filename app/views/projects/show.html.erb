@@ -26,6 +26,7 @@
   </div>
 </div>
 
+<%# ── Server Plan + Cancel ── %>
 <% plan = @project.server_plan_info %>
 <% if plan %>
 <div class="card plan-info-card" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
@@ -44,12 +45,21 @@
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Cost</div>
     <div style="font-weight: 800; font-size: 1.25rem; color: var(--primary);"><%= plan.price_label %></div>
   </div>
+  <%# Cancel / Reactivate button inline %>
+  <% unless @project.pending_payment? %>
+    <div style="display: flex; align-items: center; border-left: 1px solid var(--border-default); padding-left: 1.5rem; margin-left: 0.5rem;">
+      <% if @project.subscription_status == "cancelled" %>
+        <%= button_to "Reactivate", reactivate_subscription_project_path(@project), class: 'btn', style: "background: var(--gradient-primary); font-size: 0.8rem; padding: 0.4rem 1rem; white-space: nowrap;" %>
+      <% elsif @project.subscription_status == "active" || @project.subscription_status.nil? %>
+        <%= button_to "Cancel Plan", cancel_subscription_project_path(@project), class: 'btn btn-text', style: "color: var(--text-muted); font-size: 0.75rem; background: transparent; border: 1px solid var(--border-default); padding: 0.4rem 0.75rem; white-space: nowrap; border-radius: 6px;", data: { confirm: 'Cancel your subscription? Instance stays active until billing period ends.' } %>
+      <% end %>
+    </div>
+  <% end %>
 </div>
 <% end %>
 
 <% if @project.pending_payment? %>
   <div class="card" style="margin-bottom: 1.5rem; text-align: center; padding: 2rem; border: 2px dashed var(--border-emphasis); background: rgba(245, 158, 11, 0.05);">
-    <div style="font-size: 2rem; margin-bottom: 0.5rem;"></div>
     <h3 style="margin: 0 0 0.5rem;">Payment Required</h3>
     <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Complete payment to start provisioning your agent.</p>
     <%= button_to "Pay Now & Deploy", checkout_project_path(@project), method: :post, class: "btn", style: "background: var(--gradient-primary); font-size: 1rem; height: 2.75rem; padding: 0 2rem;", data: { turbo: false } %>
@@ -59,6 +69,7 @@
   </div>
 <% end %>
 
+<%# ── Stats: Health, Uptime, WebChat link ── %>
 <div class="stats-grid">
   <% if @container %>
     <div class="stat-card">
@@ -81,15 +92,28 @@
       </div>
     </div>
     
-     <div class="stat-card">
-       <div class="stat-icon" style="background: rgba(100, 116, 139, 0.1); color: var(--slate);">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    <%# WebChat link card instead of Port %>
+    <% if @container.running? && @project.webchat_url %>
+      <a href="<%= @project.webchat_url %>" target="_blank" class="stat-card" style="text-decoration: none; cursor: pointer; transition: border-color 0.2s;">
+        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--primary);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">WebChat</span>
+          <span class="stat-value" style="font-size: 1rem;">Open Chat ↗</span>
+        </div>
+      </a>
+    <% else %>
+      <div class="stat-card" style="opacity: 0.5;">
+        <div class="stat-icon" style="background: rgba(100, 116, 139, 0.1); color: var(--slate);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">WebChat</span>
+          <span class="stat-value" style="font-size: 1rem; color: var(--text-muted);">Offline</span>
+        </div>
       </div>
-      <div class="stat-content">
-        <span class="stat-label">Port</span>
-        <span class="stat-value" style="font-family: monospace; font-size: 1.25rem;"><%= @container.host_port %></span>
-      </div>
-    </div>
+    <% end %>
   <% else %>
      <div class="stat-card">
        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
@@ -103,26 +127,8 @@
   <% end %>
 </div>
 
-<!-- Subscription Controls -->
-<% unless @project.pending_payment? %>
-  <div class="card" style="margin-bottom: 1.5rem;">
-    <h3 style="margin: 0 0 1rem;">Subscription</h3>
-    <% if @project.subscription_status == "cancelled" %>
-      <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-        <div style="color: #ef4444; font-weight: 600; font-size: 0.9rem;">Subscription cancelled</div>
-        <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem;">Your instance will remain active until the current billing period ends.</div>
-      </div>
-      <%= button_to "Reactivate Subscription", reactivate_subscription_project_path(@project), class: 'btn', style: "background: var(--gradient-primary); width: 100%; justify-content: center;" %>
-    <% elsif @project.subscription_status == "active" || @project.subscription_status.nil? %>
-      <div style="text-align: center;">
-        <%= button_to "Cancel Subscription", cancel_subscription_project_path(@project), class: 'btn btn-text', style: "color: var(--text-muted); font-size: 0.8rem; background: transparent; border: none; text-decoration: underline;", data: { confirm: 'Are you sure you want to cancel your subscription? Your instance will remain active until the current billing period ends.' } %>
-      </div>
-    <% end %>
-  </div>
-<% end %>
-
 <% if @container %>
-  <!-- Instance Control — full width -->
+  <%# ── Instance Control (no Reconfigure — moved to Settings) ── %>
   <div class="card" style="margin-bottom: 1.5rem;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
       <h3 style="margin: 0;">Instance Control</h3>
@@ -152,39 +158,11 @@
       <%= link_to project_container_path(@project, @container), class: 'btn btn-secondary', style: "flex: 1; min-width: 100px; justify-content: center;" do %>
         >_ Logs
       <% end %>
-      
-      <%= button_to reconfigure_project_container_path(@project, @container), class: 'btn btn-secondary', style: "flex: 1; min-width: 100px; justify-content: center; font-size: 0.8rem; color: var(--text-muted);", data: { confirm: 'Destroy and recreate container? Data may be lost.' } do %>
-        ⟲ Reconfigure
-      <% end %>
     </div>
   </div>
 
-  <!-- Quick Links row: WebChat + Pairings + Logs -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-    <!-- WebChat -->
-    <% if @container.running? && @project.webchat_url %>
-      <a href="<%= @project.webchat_url %>" target="_blank" class="card" style="text-decoration: none; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--border-emphasis); background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(220, 38, 38, 0.05) 100%); transition: border-color 0.2s;">
-        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(239, 68, 68, 0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-        </div>
-        <div>
-          <div style="font-weight: 600; color: var(--text-primary); font-size: 0.95rem;">Open WebChat</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted);">Live • Click to open ↗</div>
-        </div>
-      </a>
-    <% else %>
-      <div class="card" style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; opacity: 0.5;">
-        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(100, 116, 139, 0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-        </div>
-        <div>
-          <div style="font-weight: 600; color: var(--text-muted); font-size: 0.95rem;">WebChat</div>
-          <div style="font-size: 0.75rem; color: var(--text-dim);">Offline</div>
-        </div>
-      </div>
-    <% end %>
-
-    <!-- Telegram Pairing -->
+  <%# ── Quick Links: Telegram Pairing ── %>
+  <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.5rem;">
     <% if @container.running? %>
       <%= link_to project_pairings_path(@project), class: "card", style: "text-decoration: none; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; transition: border-color 0.2s;" do %>
         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(100, 116, 139, 0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -192,7 +170,7 @@
         </div>
         <div>
           <div style="font-weight: 600; color: var(--text-primary); font-size: 0.95rem;">Telegram Pairing</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted);">Auto-approved • Manage →</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Manage connected users →</div>
         </div>
       <% end %>
     <% else %>
@@ -208,7 +186,7 @@
     <% end %>
   </div>
 
-  <!-- Settings Section — collapsed by default -->
+  <%# ── Settings (API key, Telegram, Reconfigure) — collapsed ── %>
   <% current_key = (@project.created_by || current_user).user_api_keys.first %>
   <% current_token = @project.settings&.dig("telegram_bot_token") %>
   
@@ -219,7 +197,7 @@
         Settings
       </h3>
       <div style="display: flex; gap: 0.75rem; align-items: center;">
-        <span style="font-size: 0.75rem; color: var(--text-muted);">API key & Telegram</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">API key, Telegram & Reconfigure</span>
         <span id="settings-chevron" style="color: var(--text-muted); transition: transform 0.2s; display: inline-block;">▼</span>
       </div>
     </div>
@@ -231,7 +209,6 @@
           <div style="margin-bottom: 1.5rem;">
             <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--text-primary);">AI Provider & Key</label>
             
-            <!-- Provider Selection -->
             <div style="margin-bottom: 0.75rem;">
               <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
                 <label class="provider-option" style="display: block; cursor: pointer; padding: 0.75rem; border-radius: 8px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
@@ -264,14 +241,13 @@
               </div>
             </div>
 
-            <!-- API Key Input -->
             <input type="password" name="api_key_value" id="api_key_value" 
                    placeholder="<%= current_key ? "Current: ...#{current_key.api_key.last(8)}" : "Enter your API key" %>"
                    class="form-input" style="width: 100%; margin-bottom: 0.5rem;" autocomplete="off">
             <div style="font-size: 0.75rem; color: var(--text-muted);">Leave blank to keep current key</div>
           </div>
 
-          <!-- Telegram Bot Token Section -->
+          <!-- Telegram Bot Token -->
           <div style="margin-bottom: 1.5rem;">
             <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--text-primary);">Telegram Bot Token</label>
             <input type="text" name="telegram_bot_token" 
@@ -288,11 +264,24 @@
             </button>
           </div>
         <% end %>
+
+        <%# Reconfigure (destroy & recreate) — inside Settings %>
+        <div style="border-top: 1px solid var(--border-default); margin-top: 1.25rem; padding-top: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">Reconfigure Instance</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Destroy and recreate the container. Data may be lost.</div>
+            </div>
+            <%= button_to reconfigure_project_container_path(@project, @container), class: 'btn', style: "background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.8rem; padding: 0.4rem 1rem; white-space: nowrap;", data: { confirm: 'Destroy and recreate container? Data may be lost.' } do %>
+              Reconfigure
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Web Terminal — collapsed by default -->
+  <%# ── Web Terminal — collapsed ── %>
   <div id="terminal-container" class="card" style="background: #0d1117; border: 1px solid #30363d;">
     <div onclick="toggleTerminal()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;">
       <h3 style="margin: 0; color: #c9d1d9; font-family: monospace; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -385,7 +374,6 @@
       const btn = document.getElementById('fullscreen-btn');
       
       if (!isFullscreen) {
-        // Ensure expanded and initialized
         if (!terminalExpanded) toggleTerminal();
         if (!terminalInitialized) initTerminal();
         
@@ -411,7 +399,6 @@
       chevron.style.transform = settingsExpanded ? 'rotate(180deg)' : '';
     }
     
-    // Handle provider option selection
     document.addEventListener('DOMContentLoaded', function() {
       const providerOptions = document.querySelectorAll('.provider-option');
       
@@ -438,7 +425,6 @@
         });
       });
       
-      // Set initial state
       updateProviderSelection();
     });
     
