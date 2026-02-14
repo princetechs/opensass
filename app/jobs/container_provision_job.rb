@@ -190,7 +190,10 @@ class ContainerProvisionJob < ApplicationJob
     worker_node.increment!(:allocated_memory_mb, memory_mb)
     worker_node.increment!(:allocated_cpus, cpus)
     worker_node.increment!(:container_count)
-    worker_node.mark_full! if worker_node.ready? && (worker_node.allocated_memory_mb + 2048 > worker_node.total_memory_mb)
+    worker_node.mark_full! if worker_node.ready? && (
+      worker_node.allocated_memory_mb + 2048 > worker_node.total_memory_mb ||
+      worker_node.container_count >= worker_node.max_containers
+    )
   end
 
   def build_env(project)

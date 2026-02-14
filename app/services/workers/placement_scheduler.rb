@@ -10,6 +10,7 @@ module Workers
       worker = WorkerNode.ready
         .where("total_memory_mb - allocated_memory_mb >= ?", required_memory)
         .where("total_cpus - allocated_cpus >= ?", required_cpus)
+        .where("container_count < max_containers")
         .order(Arel.sql("(total_memory_mb - allocated_memory_mb) ASC"))
         .lock("FOR UPDATE SKIP LOCKED")
         .first

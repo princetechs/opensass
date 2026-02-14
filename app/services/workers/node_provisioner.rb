@@ -85,7 +85,7 @@ module Workers
           "which docker > /dev/null 2>&1 && echo 'docker already installed' || (sudo yum install -y docker 2>/dev/null || sudo dnf install -y docker 2>/dev/null || (curl -fsSL https://get.docker.com | sh))",
           "sudo systemctl enable docker",
           "sudo systemctl start docker",
-          "sudo docker pull #{OpenSass.config.openclaw_image}"
+          "sudo docker image inspect #{OpenSass.config.openclaw_image} > /dev/null 2>&1 && echo 'image already present' || sudo docker pull #{OpenSass.config.openclaw_image}"
         ]
         commands.each do |cmd|
           result = ssh.exec!(cmd)

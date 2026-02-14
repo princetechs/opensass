@@ -90,6 +90,11 @@ module Containers
       )
 
       worker_node.mark_ready! if worker_node.full? && worker_node.may_mark_ready?
+
+      # Schedule drain check for empty remote workers
+      if !worker_node.local? && worker_node.container_count <= 0
+        WorkerDrainJob.set(wait: 5.minutes).perform_later(worker_node.id)
+      end
     end
 
     def mark_removed
