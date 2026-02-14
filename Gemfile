@@ -16,6 +16,8 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
+gem 'activeadmin', git: 'https://github.com/activeadmin/activeadmin.git'
+gem "activeadmin_assets"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -41,7 +43,7 @@ gem "thruster", require: false
 # gem "image_processing", "~> 1.2"
 
 # Authentication
-gem "devise"
+gem "devise", "~> 4.9"
 
 # Docker API
 gem "docker-api", "~> 2.2"
@@ -72,9 +74,18 @@ gem "sentry-rails"
 # Structured logging for production
 gem "lograge"
 
+# HTTP client for payment API calls
+gem "http"
+
+# DodoPayments SDK
+gem "dodopayments", "~> 1.75.0"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+
+  # Load environment variables from .env file
+  gem "dotenv-rails"
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   gem "brakeman", require: false
@@ -102,3 +113,5 @@ group :test do
 end
 
 gem "letter_opener_web", "~> 3.0", group: :development
+
+gem "tailwindcss-rails", "~> 4.4"

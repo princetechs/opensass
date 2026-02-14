@@ -46,4 +46,13 @@ class UserApiKey < ApplicationRecord
     return nil unless api_key.present?
     "#{api_key[0..7]}...#{api_key[-4..]}"
   end
+
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["api_key", "created_at", "enabled", "id", "name", "provider", "updated_at", "user_id"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["user"]
+  end
 end

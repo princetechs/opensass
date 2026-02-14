@@ -1,0 +1,18 @@
+<div class="dashboard-header" style="text-align: center;">
+  <div style="margin: 0 auto;">
+    <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
+    <h1 style="margin: 0 0 0.5rem 0; color: var(--accent-success);">Payment Successful!</h1>
+    <p class="subtitle"><%= @message %></p>
+  </div>
+</div>
+
+<div style="max-width: 500px; margin: 2rem auto; text-align: center;">
+  <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px; padding: 2rem; margin-bottom: 2rem;">
+    <h3 style="margin: 0 0 1rem 0; color: var(--text-primary);">Your subscription is now active</h3>
+    <p style="margin: 0; color: var(--text-dim);">You have full access to all features. Start creating projects and containers now!</p>
+  </div>
+  
+  <%= link_to projects_path, class: "btn btn-primary", style: "width: 100%; font-size: 1.1rem; padding: 0.75rem 2rem;" do %>
+    Go to Projects →
+  <% end %>
+</div>

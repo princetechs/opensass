@@ -106,4 +106,14 @@ class Container < ApplicationRecord
     return "openclaw-#{project.tenant.subdomain}-#{project_id}" if project&.tenant&.subdomain
     "openclaw-container-#{project_id}"
   end
+
+  # Ransackable attributes for ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    ["created_at", "docker_id", "health_status", "host_port", "id", "image_name", "last_health_check", 
+     "project_id", "started_at", "status", "stopped_at", "updated_at"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["project"]
+  end
 end

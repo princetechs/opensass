@@ -57,6 +57,7 @@ bin/rails tasks:status
 | 021 | OpenClaw Gateway Authorization | Complete |
 | 022 | Web Terminal Access | Complete |
 | 023 | User-Level API Keys | Complete |
+| 031 | Signup Verification & Payment-Gated Access | Pending |
 
 ## Quick Commands
 
