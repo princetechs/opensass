@@ -12,8 +12,9 @@ module Containers
     def perform
       validate_container!
 
-      stop_container
+      stop_service
       update_project_status
+      NginxUpdater.call
       @result = @container
     rescue StandardError => e
       add_error(e.message)
@@ -26,14 +27,20 @@ module Containers
       raise ActiveRecord::Rollback if errors.any?
     end
 
-    def stop_container
-      Docker::Client.instance.stop(@container.docker_id)
+    def stop_service
+      service_name = service_name_for(@container)
+      Docker::SwarmClient.instance.stop_service(service_name)
       @container.stop!
     end
 
     def update_project_status
       project = @container.project
       project.stop! if project.may_stop?
+    end
+
+    def service_name_for(container)
+      project = container.project
+      "openclaw-#{project.tenant.subdomain}-#{project.id}"
     end
   end
 end

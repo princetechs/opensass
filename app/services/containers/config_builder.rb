@@ -19,7 +19,8 @@ module Containers
     end
 
     def build_config
-      {
+      api_keys = build_api_keys
+      config = {
         gateway: {
           mode: OpenSass.config.gateway_mode,
           auth: {
@@ -29,8 +30,37 @@ module Containers
             allowInsecureAuth: true
           }
         },
-        env: build_api_keys
+        env: api_keys
       }
+
+      # Auto-detect default model based on available API keys
+      model = default_model_for(api_keys)
+      if model
+        config[:agents] = {
+          defaults: {
+            model: {
+              primary: model
+            }
+          }
+        }
+      end
+
+      config
+    end
+
+    # Pick a sensible default model based on which API keys are available
+    MODEL_PRIORITY = {
+      "ANTHROPIC_API_KEY" => "anthropic/claude-sonnet-4-20250514",
+      "OPENAI_API_KEY" => "openai/gpt-4o",
+      "GEMINI_API_KEY" => "google/gemini-2.5-flash",
+      "AZURE_OPENAI_API_KEY" => "azure/gpt-4o"
+    }.freeze
+
+    def default_model_for(api_keys)
+      MODEL_PRIORITY.each do |env_var, model|
+        return model if api_keys[env_var].present?
+      end
+      nil
     end
 
     def build_api_keys

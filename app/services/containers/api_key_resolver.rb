@@ -31,6 +31,16 @@ module Containers
         return project_config.api_key if project_config&.has_api_key?
       end
 
+      # Priority 3: Any tenant member's key (fallback)
+      if @project&.tenant
+        tenant_users = User.joins(:memberships).where(memberships: { tenant_id: @project.tenant_id })
+        tenant_users.each do |u|
+          next if u == @user # already checked
+          key = u.user_api_keys.enabled.find_by(provider: provider)
+          return key.api_key if key&.api_key.present?
+        end
+      end
+
       # No key found
       nil
     end

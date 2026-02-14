@@ -15,9 +15,10 @@ module Containers
       @project.provision! if @project.pending?
 
       port = allocate_port
-      docker_container = create_docker_container(port)
+      config_json = build_config_json
+      service_result = create_swarm_service(port, config_json)
 
-      @result = create_container_record(docker_container.id, port)
+      @result = create_container_record(service_result[:service_id], port, service_result[:config_name])
       @project.reload
     rescue StandardError => e
       @project.fail! if @project.may_fail?
@@ -35,17 +36,15 @@ module Containers
       PortAllocator.allocate
     end
 
-    def create_docker_container(port)
+    def create_swarm_service(port, config_json)
       ensure_image_exists
-      setup_storage
-      config_path = write_config_file
 
-      Docker::Client.instance.create_container(
-        name: container_name,
+      Docker::SwarmClient.instance.create_service(
+        name: service_name,
         image: OpenSass.config.openclaw_image,
         env: build_environment,
-        ports: { "18789/tcp" => port },
-        binds: [ "#{config_path}:/tmp/openclaw_config.json" ],
+        port: port,
+        config_json: config_json,
         memory: OpenSass.config.container_memory_limit,
         cpu: OpenSass.config.container_cpu_limit,
         command: [
@@ -58,58 +57,38 @@ module Containers
     end
 
     def ensure_image_exists
-      client = Docker::Client.instance
+      client = Docker::SwarmClient.instance
       return if client.image_exists?(OpenSass.config.openclaw_image)
 
       client.pull_image(OpenSass.config.openclaw_image)
     end
 
-    def create_container_record(docker_id, port)
+    def create_container_record(service_id, port, config_name = nil)
       Container.create!(
         project: @project,
-        docker_id: docker_id,
+        docker_id: service_id,
         host_port: port,
         status: "created"
       )
     end
 
-    def container_name
+    def service_name
       "openclaw-#{@project.tenant.subdomain}-#{@project.id}"
     end
 
     def build_environment
-      env = {
+      {
         "OPENCLAW_GATEWAY_TOKEN" => @project.gateway_token,
         "OPENCLAW_GATEWAY_CONTROLUI_ALLOWINSECUREAUTH" => "true",
         "PROJECT_ID" => @project.id.to_s,
         "TENANT_ID" => @project.tenant_id.to_s,
-        "NODE_OPTIONS" => "--max-old-space-size=2560",
+        "NODE_OPTIONS" => "--max-old-space-size=1536",
         "PORT" => "3000"
       }
-
-
-
-      env
     end
 
-
-
-
-
-    def setup_storage
-      FileUtils.mkdir_p(@project.storage_path)
-      # Ensure secure permissions (only owner can read/write)
-      FileUtils.chmod(0700, @project.storage_path)
-    end
-
-    def write_config_file
-      config_json = Containers::ConfigBuilder.call(project: @project, user: @user)
-      config_path = @project.storage_path.join("openclaw.json")
-
-      File.write(config_path, config_json)
-      FileUtils.chmod(0600, config_path)
-
-      config_path
+    def build_config_json
+      Containers::ConfigBuilder.call(project: @project, user: @user)
     end
   end
 end

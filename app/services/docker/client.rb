@@ -29,7 +29,9 @@ module Docker
           "PortBindings" => build_port_bindings(ports),
           "Binds" => binds,
           "Memory" => parse_memory(memory),
-          "NanoCpus" => parse_cpu(cpu)
+          "MemorySwap" => parse_memory(memory) ? parse_memory(memory) * 2 : nil,
+          "NanoCpus" => parse_cpu(cpu),
+          "RestartPolicy" => { "Name" => "unless-stopped" }
         }.compact
       }.compact
 

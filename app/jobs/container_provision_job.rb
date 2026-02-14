@@ -10,6 +10,8 @@ class ContainerProvisionJob < ApplicationJob
 
     if result.success? && auto_start
       Containers::Launcher.call(container: result.data)
+      # Update Nginx routing for new container
+      Containers::NginxUpdater.call
     elsif result.failure?
       Rails.logger.error("Failed to provision container for project #{project_id}: #{result.errors.join(', ')}")
     end

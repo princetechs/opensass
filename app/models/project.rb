@@ -51,12 +51,16 @@ class Project < ApplicationRecord
   # Instance methods
   def webchat_url
     return nil unless container&.host_port
-    "http://localhost:#{container.host_port}/?token=#{gateway_token}"
+    base_domain = ENV.fetch("APP_DOMAIN", "1mins.in")
+    scheme = ENV.fetch("APP_SCHEME", "https")
+    "#{scheme}://#{name.parameterize}-#{id}.#{base_domain}/?token=#{gateway_token}"
   end
 
   def api_url
     return nil unless container&.host_port
-    "http://localhost:#{container.host_port}/api?token=#{gateway_token}"
+    base_domain = ENV.fetch("APP_DOMAIN", "1mins.in")
+    scheme = ENV.fetch("APP_SCHEME", "https")
+    "#{scheme}://#{name.parameterize}-#{id}.#{base_domain}/api?token=#{gateway_token}"
   end
 
   def storage_path
