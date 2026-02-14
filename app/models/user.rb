@@ -105,14 +105,7 @@ class User < ApplicationRecord
 
   # Check if user can access the service
   def can_access_service?
-    case subscription_status
-    when 'trial'
-      trial_active?
-    when 'active'
-      subscription_valid?
-    else
-      false
-    end
+    subscription_status.in?(%w[active trial]) || admin?
   end
 
   # Check if trial is still valid
