@@ -3,7 +3,7 @@
 module Webhooks
   class DodoPaymentsController < ApplicationController
     skip_before_action :verify_authenticity_token
-    skip_before_action :authenticate_user!, if: -> { defined?(authenticate_user!) }
+    skip_before_action :authenticate_user!, raise: false
 
     def create
       payload = request.body.read
