@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_10_010000) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_14_191345) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -56,6 +56,24 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_10_010000) do
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
   end
 
+  create_table "cloud_providers", force: :cascade do |t|
+    t.bigint "tenant_id"
+    t.string "name", null: false
+    t.string "provider_type", null: false
+    t.string "api_credentials"
+    t.string "region"
+    t.string "default_size"
+    t.jsonb "config", default: {}
+    t.boolean "active", default: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_cloud_providers_on_active"
+    t.index ["name"], name: "idx_cloud_providers_platform_name", unique: true, where: "(tenant_id IS NULL)"
+    t.index ["provider_type"], name: "index_cloud_providers_on_provider_type"
+    t.index ["tenant_id", "name"], name: "idx_cloud_providers_tenant_name", unique: true, where: "(tenant_id IS NOT NULL)"
+    t.index ["tenant_id"], name: "index_cloud_providers_on_tenant_id"
+  end
+
   create_table "containers", force: :cascade do |t|
     t.integer "project_id", null: false
     t.string "docker_id"
@@ -67,10 +85,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_10_010000) do
     t.datetime "last_health_check"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "worker_node_id"
+    t.integer "memory_mb"
+    t.float "cpus"
+    t.integer "port"
     t.index ["docker_id"], name: "index_containers_on_docker_id", unique: true
-    t.index ["host_port"], name: "index_containers_on_host_port", unique: true
     t.index ["project_id"], name: "index_containers_on_project_id"
     t.index ["status"], name: "index_containers_on_status"
+    t.index ["worker_node_id", "host_port"], name: "index_containers_on_worker_and_port", unique: true
+    t.index ["worker_node_id"], name: "index_containers_on_worker_node_id"
   end
 
   create_table "llm_configs", force: :cascade do |t|
@@ -110,6 +133,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_10_010000) do
     t.string "gateway_token"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "server_plan"
+    t.string "server_region"
+    t.jsonb "settings", default: {}
+    t.string "subscription_id"
+    t.string "subscription_status"
+    t.string "checkout_session_id"
+    t.string "payment_status", default: "pending"
     t.index ["created_by_id"], name: "index_projects_on_created_by_id"
     t.index ["status"], name: "index_projects_on_status"
     t.index ["tenant_id", "name"], name: "index_projects_on_tenant_id_and_name", unique: true
@@ -174,21 +204,76 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_10_010000) do
     t.datetime "last_payment_at"
     t.string "subscription_plan_name"
     t.decimal "subscription_amount", precision: 10, scale: 2
+    t.string "provider"
+    t.string "uid"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["payment_customer_id"], name: "index_users_on_payment_customer_id"
+    t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["subscription_status"], name: "index_users_on_subscription_status"
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
 
+  create_table "worker_nodes", force: :cascade do |t|
+    t.bigint "cloud_provider_id"
+    t.string "instance_id"
+    t.string "public_ip"
+    t.string "private_ip"
+    t.string "status", default: "provisioning", null: false
+    t.string "instance_type"
+    t.string "region"
+    t.integer "total_memory_mb"
+    t.integer "allocated_memory_mb", default: 0, null: false
+    t.float "total_cpus"
+    t.float "allocated_cpus", default: 0.0, null: false
+    t.integer "max_containers"
+    t.integer "container_count", default: 0, null: false
+    t.text "ssh_private_key"
+    t.string "ssh_user", default: "ec2-user"
+    t.datetime "last_health_check"
+    t.text "error_message"
+    t.datetime "launched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cloud_provider_id"], name: "index_worker_nodes_on_cloud_provider_id"
+    t.index ["instance_id"], name: "index_worker_nodes_on_instance_id", unique: true
+    t.index ["status"], name: "index_worker_nodes_on_status"
+  end
+
+  create_table "workers", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "cloud_provider_id", null: false
+    t.string "instance_id"
+    t.string "public_ip"
+    t.string "status", default: "provisioning", null: false
+    t.string "size"
+    t.string "region"
+    t.text "ssh_key"
+    t.text "error_message"
+    t.datetime "started_at"
+    t.datetime "stopped_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cloud_provider_id"], name: "index_workers_on_cloud_provider_id"
+    t.index ["instance_id"], name: "index_workers_on_instance_id", unique: true
+    t.index ["project_id"], name: "index_workers_on_project_id"
+    t.index ["public_ip"], name: "index_workers_on_public_ip"
+    t.index ["status"], name: "index_workers_on_status"
+  end
+
   add_foreign_key "api_tokens", "tenants"
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "cloud_providers", "tenants"
   add_foreign_key "containers", "projects"
+  add_foreign_key "containers", "worker_nodes"
   add_foreign_key "llm_configs", "projects"
   add_foreign_key "memberships", "tenants"
   add_foreign_key "memberships", "users"
   add_foreign_key "projects", "tenants"
   add_foreign_key "projects", "users", column: "created_by_id"
   add_foreign_key "user_api_keys", "users"
+  add_foreign_key "worker_nodes", "cloud_providers"
+  add_foreign_key "workers", "cloud_providers"
+  add_foreign_key "workers", "projects"
 end

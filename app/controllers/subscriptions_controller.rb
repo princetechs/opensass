@@ -72,7 +72,24 @@ class SubscriptionsController < ApplicationController
   end
 
   def cancel
-    @message = 'Payment cancelled. You can try again anytime.'
+    unless current_user.subscription_status.in?(%w[active trial])
+      redirect_to dashboard_path, alert: "No active subscription to cancel."
+      return
+    end
+
+    # Cancel via Dodo if they have a payment_customer_id
+    if current_user.payment_customer_id.present?
+      begin
+        dodo = Dodo::Client.new
+        dodo.cancel_subscription(current_user.payment_customer_id)
+      rescue => e
+        Rails.logger.error "[Subscriptions] Dodo cancel failed: #{e.message}"
+        # Continue with local cancel even if Dodo fails
+      end
+    end
+
+    current_user.update!(subscription_status: "cancelled")
+    redirect_to dashboard_path, notice: "Your subscription has been cancelled. You'll have access until the end of your billing period."
   end
 
   private

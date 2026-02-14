@@ -185,3 +185,33 @@
     <% end %>
   </div>
 <% end %>
+
+<% if current_user.subscription_status.in?(%w[active trial]) %>
+  <div class="cancel-subscription-section">
+    <%= link_to cancel_subscriptions_path, method: :delete, 
+        class: "cancel-subscription-link", 
+        data: { confirm: "Are you sure you want to cancel your subscription? Your access will continue until the end of your billing period." } do %>
+      Cancel Subscription
+    <% end %>
+  </div>
+
+  <style>
+    .cancel-subscription-section {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .cancel-subscription-link {
+      color: #6b7280;
+      font-size: 0.875rem;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .cancel-subscription-link:hover {
+      color: #ef4444;
+    }
+  </style>
+<% end %>

@@ -24,6 +24,15 @@ module Dodo
       post("/subscriptions", body)
     end
 
+    def cancel_subscription(subscription_id)
+      # POST to Dodo API to cancel
+      uri = URI("#{BASE_URL}/subscriptions/#{subscription_id}/cancel")
+      req = Net::HTTP::Post.new(uri)
+      req["Authorization"] = "Bearer #{API_KEY}"
+      req["Content-Type"] = "application/json"
+      execute(uri, req)
+    end
+
     private
 
     def get(path)
