@@ -95,6 +95,9 @@ class ContainerProvisionJob < ApplicationJob
     verify = `docker ps -q --filter name=#{container_name} 2>&1`.strip
     raise "Container not running after start" if verify.empty?
 
+    # Auto-approve Telegram pairing
+    auto_approve_telegram_pairing_local(container_name)
+
     docker_id = result[0..11]
 
     # Create container record
@@ -162,6 +165,9 @@ class ContainerProvisionJob < ApplicationJob
       end
 
       ssh.exec!("sudo docker restart #{container_name}")
+
+      # Auto-approve Telegram pairing
+      auto_approve_telegram_pairing_remote(ssh, container_name)
     end
 
     # Create container record
@@ -195,6 +201,24 @@ class ContainerProvisionJob < ApplicationJob
       worker_node.allocated_memory_mb + 1536 > worker_node.total_memory_mb ||
       worker_node.container_count >= worker_node.max_containers
     )
+  end
+
+  def auto_approve_telegram_pairing_local(container_name)
+    # Create telegram allowFrom file to allow all senders (bot token is the security boundary)
+    allowfrom_json = '{"version":1,"allowFrom":["*"]}'
+    system("docker exec -u root #{container_name} sh -c 'mkdir -p /home/node/.openclaw/credentials && echo \\'#{allowfrom_json}\\' > /home/node/.openclaw/credentials/telegram-allowFrom.json && chown -R node:node /home/node/.openclaw/credentials'")
+    Rails.logger.info("Auto-approved Telegram pairing for container #{container_name}")
+  rescue => e
+    Rails.logger.error("Failed to auto-approve Telegram pairing for #{container_name}: #{e.message}")
+  end
+
+  def auto_approve_telegram_pairing_remote(ssh, container_name)
+    # Create telegram allowFrom file to allow all senders (bot token is the security boundary)
+    allowfrom_json = '{"version":1,"allowFrom":["*"]}'
+    ssh.exec!("sudo docker exec -u root #{container_name} sh -c 'mkdir -p /home/node/.openclaw/credentials && echo \\'#{allowfrom_json}\\' > /home/node/.openclaw/credentials/telegram-allowFrom.json && chown -R node:node /home/node/.openclaw/credentials'")
+    Rails.logger.info("Auto-approved Telegram pairing for container #{container_name}")
+  rescue => e
+    Rails.logger.error("Failed to auto-approve Telegram pairing for #{container_name}: #{e.message}")
   end
 
   def build_env(project)

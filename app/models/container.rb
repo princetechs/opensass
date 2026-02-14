@@ -107,4 +107,13 @@ class Container < ApplicationRecord
     return "openclaw-#{project.tenant.subdomain}-#{project_id}" if project&.tenant&.subdomain
     "openclaw-container-#{project_id}"
   end
+
+  # Get the container's docker name for pairing operations
+  def container_docker_name
+    if worker_node&.local?
+      "openclaw-#{project.tenant.subdomain}-#{project.id}"
+    else
+      "openclaw-#{project.id}"
+    end
+  end
 end

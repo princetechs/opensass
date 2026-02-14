@@ -38,6 +38,12 @@ Rails.application.routes.draw do
         post :reconfigure
       end
     end
+    resources :pairings, only: [ :index ] do
+      member do
+        post :approve
+        delete :revoke
+      end
+    end
     resources :llm_configs, only: [ :index, :new, :create, :edit, :update, :destroy ]
   end
 
