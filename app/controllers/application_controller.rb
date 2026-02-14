@@ -16,13 +16,9 @@ class ApplicationController < ActionController::Base
   end
   helper_method :current_tenant
 
-  # Redirect to subscription page if user doesn't have access
+  # After sign in, go to dashboard
   def after_sign_in_path_for(resource)
-    if resource.is_a?(User) && !resource.can_access_service?
-      new_subscription_path
-    else
-      super
-    end
+    dashboard_path
   end
 end
 
