@@ -8,18 +8,21 @@ module Containers
       @user = user
     end
 
+    # Returns { config_json:, auth_profiles_json: }
+    # auth_profiles_json is nil if no token-based auth is needed
     def call
-      json_config
+      {
+        config_json: JSON.pretty_generate(build_config),
+        auth_profiles_json: build_auth_profiles
+      }
     end
 
     private
 
-    def json_config
-      JSON.pretty_generate(build_config)
-    end
-
     def build_config
       api_keys = build_api_keys
+      auth_profile = detect_auth_profile
+
       config = {
         gateway: {
           mode: OpenSass.config.gateway_mode,
@@ -31,19 +34,28 @@ module Containers
             allowInsecureAuth: true
           },
           trustedProxies: ["172.17.0.0/16", "127.0.0.1"]
-        },
-        env: api_keys
+        }
       }
 
-      # Auto-detect default model based on available API keys
-      model = default_model_for(api_keys)
-      if model
-        config[:agents] = {
-          defaults: {
-            model: {
-              primary: model
+      # Add env keys (only regular API keys, not tokens)
+      config[:env] = api_keys if api_keys.any?
+
+      # Set up auth profile for token-based providers (Claude Max etc)
+      if auth_profile
+        config[:auth] = {
+          profiles: {
+            auth_profile[:profile_name] => {
+              provider: auth_profile[:provider],
+              mode: "token"
             }
           }
+        }
+        config[:agents] = {
+          defaults: { model: { primary: "#{auth_profile[:profile_name]}/#{auth_profile[:model]}" } }
+        }
+      elsif (model = default_model_for(api_keys))
+        config[:agents] = {
+          defaults: { model: { primary: model } }
         }
       end
 
@@ -51,22 +63,54 @@ module Containers
       telegram_token = @project.settings&.dig("telegram_bot_token")
       if telegram_token.present?
         config[:channels] = {
-          telegram: {
-            enabled: true,
-            botToken: telegram_token
-          }
+          telegram: { enabled: true, botToken: telegram_token }
         }
         config[:plugins] = {
-          entries: {
-            telegram: { enabled: true }
-          }
+          entries: { telegram: { enabled: true } }
         }
       end
 
       config
     end
 
-    # Pick a sensible default model based on which API keys are available
+    # Build auth-profiles.json for token-based auth (Claude Max, etc)
+    def build_auth_profiles
+      auth_profile = detect_auth_profile
+      return nil unless auth_profile
+
+      JSON.pretty_generate({
+        version: 1,
+        profiles: {
+          auth_profile[:profile_name] => {
+            type: "token",
+            provider: auth_profile[:provider],
+            token: auth_profile[:token]
+          }
+        },
+        lastGood: {
+          auth_profile[:provider] => auth_profile[:profile_name]
+        }
+      })
+    end
+
+    # Detect if user has a token-based auth (sk-ant-oat01-* = Claude Max)
+    def detect_auth_profile
+      resolver = ApiKeyResolver.new(user: @user, project: @project)
+      key = resolver.resolve("anthropic")
+      return nil unless key.present?
+
+      if key.start_with?("sk-ant-oat01-")
+        {
+          profile_name: "anthropic:claudemax",
+          provider: "anthropic",
+          model: "claude-sonnet-4-20250514",
+          token: key
+        }
+      else
+        nil # Regular API key, handled via env
+      end
+    end
+
     MODEL_PRIORITY = {
       "ANTHROPIC_API_KEY" => "anthropic/claude-sonnet-4-20250514",
       "OPENAI_API_KEY" => "openai/gpt-4o",
@@ -88,6 +132,8 @@ module Containers
       UserApiKey::PROVIDERS.each do |provider|
         key = resolver.resolve(provider)
         next unless key
+        # Skip token-based keys — they go in auth-profiles.json
+        next if key.start_with?("sk-ant-oat01-")
 
         env_var_name = UserApiKey::API_KEY_ENV_MAPPING[provider]
         api_keys[env_var_name] = key if env_var_name

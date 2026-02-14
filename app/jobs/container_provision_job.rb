@@ -27,16 +27,18 @@ class ContainerProvisionJob < ApplicationJob
     cpus = plan == "pro" ? 2.0 : 1.0
     port = Workers::PlacementScheduler.allocate_port(worker_node)
 
-    config_json = Containers::ConfigBuilder.call(project: project, user: user)
+    build_result = Containers::ConfigBuilder.call(project: project, user: user)
+    config_json = build_result[:config_json]
+    auth_profiles_json = build_result[:auth_profiles_json]
 
     if worker_node.local?
-      deploy_local(project, user, config_json, memory_mb, cpus, port, worker_node)
+      deploy_local(project, user, config_json, auth_profiles_json, memory_mb, cpus, port, worker_node)
     else
-      deploy_remote(project, config_json, memory_mb, cpus, port, worker_node)
+      deploy_remote(project, config_json, auth_profiles_json, memory_mb, cpus, port, worker_node)
     end
   end
 
-  def deploy_local(project, user, config_json, memory_mb, cpus, port, worker_node)
+  def deploy_local(project, user, config_json, auth_profiles_json, memory_mb, cpus, port, worker_node)
     container_name = "openclaw-#{project.tenant.subdomain}-#{project.id}"
 
     # Write config to temp file
@@ -75,6 +77,16 @@ class ContainerProvisionJob < ApplicationJob
     # Copy config and fix permissions
     system("docker cp #{config_path} #{container_name}:/tmp/openclaw-config.json 2>/dev/null")
     system("docker exec -u root #{container_name} sh -c 'chown -R node:node /home/node/.openclaw && cp /tmp/openclaw-config.json /home/node/.openclaw/openclaw.json && chown node:node /home/node/.openclaw/openclaw.json' 2>/dev/null")
+
+    # Write auth-profiles.json for token-based auth (Claude Max etc)
+    if auth_profiles_json.present?
+      auth_path = "#{config_dir}/#{container_name}-auth.json"
+      File.write(auth_path, auth_profiles_json)
+      system("docker exec -u root #{container_name} sh -c 'mkdir -p /home/node/.openclaw/agents/main/agent' 2>/dev/null")
+      system("docker cp #{auth_path} #{container_name}:/home/node/.openclaw/agents/main/agent/auth-profiles.json 2>/dev/null")
+      system("docker exec -u root #{container_name} sh -c 'chown -R node:node /home/node/.openclaw/agents' 2>/dev/null")
+    end
+
     system("docker restart #{container_name} 2>/dev/null")
     sleep 3
 
@@ -107,7 +119,7 @@ class ContainerProvisionJob < ApplicationJob
     Containers::NginxUpdater.call
   end
 
-  def deploy_remote(project, config_json, memory_mb, cpus, port, worker_node)
+  def deploy_remote(project, config_json, auth_profiles_json, memory_mb, cpus, port, worker_node)
     require "net/ssh"
     container_name = "openclaw-#{project.id}"
 
@@ -139,6 +151,15 @@ class ContainerProvisionJob < ApplicationJob
       # Copy config and fix permissions
       ssh.exec!("sudo docker cp /tmp/openclaw-configs/#{container_name}.json #{container_name}:/tmp/openclaw-config.json")
       ssh.exec!("sudo docker exec -u root #{container_name} sh -c 'chown -R node:node /home/node/.openclaw && cp /tmp/openclaw-config.json /home/node/.openclaw/openclaw.json && chown node:node /home/node/.openclaw/openclaw.json'")
+
+      # Write auth-profiles.json for token-based auth (Claude Max etc)
+      if auth_profiles_json.present?
+        ssh.exec!("cat > /tmp/openclaw-configs/#{container_name}-auth.json << 'OCEOF'\n#{auth_profiles_json}\nOCEOF")
+        ssh.exec!("sudo docker exec -u root #{container_name} sh -c 'mkdir -p /home/node/.openclaw/agents/main/agent'")
+        ssh.exec!("sudo docker cp /tmp/openclaw-configs/#{container_name}-auth.json #{container_name}:/home/node/.openclaw/agents/main/agent/auth-profiles.json")
+        ssh.exec!("sudo docker exec -u root #{container_name} sh -c 'chown -R node:node /home/node/.openclaw/agents'")
+      end
+
       ssh.exec!("sudo docker restart #{container_name}")
     end
 
