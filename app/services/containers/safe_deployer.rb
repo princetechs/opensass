@@ -1,0 +1,293 @@
+# frozen_string_literal: true
+
+module Containers
+  class SafeDeployer < BaseService
+    def initialize(project:, user:, worker_node:, plan:)
+      super()
+      @project = project
+      @user = user
+      @worker_node = worker_node
+      @plan = plan
+    end
+
+    private
+
+    def perform
+      validate_inputs!
+      
+      @memory_mb = @plan == "pro" ? 3584 : 1536
+      @cpus = @plan == "pro" ? 2.0 : 0.75
+      @port = Workers::PlacementScheduler.allocate_port(@worker_node)
+
+      build_configuration
+      
+      if @worker_node.local?
+        deploy_local_container
+      else
+        deploy_remote_container
+      end
+
+      create_container_record
+      update_worker_allocation
+      update_project_status
+      
+      @result = @container
+    end
+
+    def validate_inputs!
+      add_error("Project not found") unless @project
+      add_error("User not found") unless @user
+      add_error("Worker node not found") unless @worker_node
+      add_error("Invalid plan") unless %w[standard pro].include?(@plan)
+      raise ActiveRecord::Rollback if errors.any?
+    end
+
+    def build_configuration
+      result = Containers::ConfigBuilder.call(project: @project, user: @user)
+      @config_json = result[:config_json]
+      @auth_profiles_json = result[:auth_profiles_json]
+      @container_name = generate_container_name
+    end
+
+    def generate_container_name
+      if @worker_node.local?
+        # Sanitize tenant subdomain for use in container names
+        subdomain = @project.tenant.subdomain.gsub(/[^a-z0-9-]/, '-')
+        "openclaw-#{subdomain}-#{@project.id}"
+      else
+        "openclaw-#{@project.id}"
+      end
+    end
+
+    def deploy_local_container
+      docker_client = Docker::Client.instance
+      
+      # Remove existing container if any
+      begin
+        existing_container = docker_client.find_container(@container_name)
+        docker_client.remove(@container_name, force: true)
+      rescue Docker::DockerError => e
+        Rails.logger.debug("No existing container to remove: #{e.message}")
+      end
+
+      # Ensure image exists
+      image_name = OpenSass.config.openclaw_image
+      unless docker_client.image_exists?(image_name)
+        docker_client.pull_image(image_name)
+      end
+
+      # Create container with proper configuration
+      container = docker_client.create_container(
+        name: @container_name,
+        image: image_name,
+        env: build_environment_variables,
+        ports: { "18789/tcp" => @port.to_s },
+        memory: "#{@memory_mb}m",
+        cpu: @cpus,
+        command: ["node", "openclaw.mjs", "gateway", "--bind", "lan", "--port", "18789", "--allow-unconfigured"],
+        binds: ["#{@container_name}-data:/home/node/.openclaw"]
+      )
+
+      # Start container
+      docker_client.start(container.id)
+      @docker_id = container.id[0..11]
+
+      # Configure container
+      configure_local_container(container.id)
+      
+      Rails.logger.info("[SafeDeployer] Local container #{@container_name} deployed successfully")
+    end
+
+    def configure_local_container(container_id)
+      # Write configuration files using Docker API
+      write_container_config(container_id, '/tmp/openclaw-config.json', @config_json)
+      
+      if @auth_profiles_json.present?
+        ensure_directory(container_id, '/home/node/.openclaw/agents/main/agent')
+        write_container_config(container_id, '/home/node/.openclaw/agents/main/agent/auth-profiles.json', @auth_profiles_json)
+      end
+
+      # Copy config to proper location and set permissions
+      copy_and_fix_permissions(container_id)
+      setup_telegram_pairing(container_id)
+
+      # Restart to pick up new configuration
+      Docker::Client.instance.stop(container_id, timeout: 5)
+      Docker::Client.instance.start(container_id)
+      
+      # Wait for startup
+      sleep 3
+    end
+
+    def deploy_remote_container
+      @container_name = "openclaw-#{@project.id}"
+      
+      Net::SSH.start(@worker_node.public_ip, @worker_node.ssh_user,
+                     key_data: [@worker_node.ssh_private_key], 
+                     timeout: 30,
+                     non_interactive: true) do |ssh|
+        
+        # Create temporary directory for configs
+        ssh.exec!("mkdir -p /tmp/openclaw-configs")
+        
+        # Write configuration files securely
+        write_remote_config(ssh, "/tmp/openclaw-configs/#{@container_name}.json", @config_json)
+        
+        if @auth_profiles_json.present?
+          write_remote_config(ssh, "/tmp/openclaw-configs/#{@container_name}-auth.json", @auth_profiles_json)
+        end
+
+        # Remove existing container
+        ssh.exec!("sudo docker rm -f #{@container_name} 2>/dev/null || true")
+
+        # Pull image if needed
+        image_name = "ghcr.io/openclaw/openclaw:latest"
+        ssh.exec!("sudo docker pull #{image_name}")
+
+        # Create container using docker run with safe parameters
+        create_remote_container(ssh, image_name)
+        
+        # Configure the remote container
+        configure_remote_container(ssh)
+      end
+      
+      @docker_id = @container_name
+      Rails.logger.info("[SafeDeployer] Remote container #{@container_name} deployed successfully")
+    end
+
+    def create_remote_container(ssh, image_name)
+      # Build environment variables safely
+      env_vars = build_environment_variables.map { |k, v| "--env '#{k}=#{v.gsub("'", "'\"'\"'")}'" }.join(' ')
+      
+      # Create container with safe parameter passing
+      cmd = [
+        "sudo docker run -d",
+        "--name '#{@container_name}'",
+        "--restart unless-stopped",
+        "-p #{@port}:18789",
+        "-v '#{@container_name}-data:/home/node/.openclaw'",
+        "--memory #{@memory_mb}m",
+        "--memory-swap #{@memory_mb * 2}m",
+        "--cpus #{@cpus}",
+        env_vars,
+        "'#{image_name}'",
+        "node openclaw.mjs gateway --bind lan --port 18789 --allow-unconfigured"
+      ].join(' ')
+      
+      result = ssh.exec!(cmd)
+      raise "Failed to create container: #{result}" unless ssh.exec!("echo $?").strip == "0"
+    end
+
+    def configure_remote_container(ssh)
+      # Copy configuration files
+      ssh.exec!("sudo docker cp /tmp/openclaw-configs/#{@container_name}.json #{@container_name}:/tmp/openclaw-config.json")
+      
+      if @auth_profiles_json.present?
+        ssh.exec!("sudo docker exec #{@container_name} mkdir -p /home/node/.openclaw/agents/main/agent")
+        ssh.exec!("sudo docker cp /tmp/openclaw-configs/#{@container_name}-auth.json #{@container_name}:/home/node/.openclaw/agents/main/agent/auth-profiles.json")
+      end
+
+      # Fix permissions and copy config
+      ssh.exec!("sudo docker exec #{@container_name} chown -R node:node /home/node/.openclaw")
+      ssh.exec!("sudo docker exec #{@container_name} cp /tmp/openclaw-config.json /home/node/.openclaw/openclaw.json")
+      
+      # Setup telegram pairing
+      ssh.exec!("sudo docker exec #{@container_name} mkdir -p /home/node/.openclaw/credentials")
+      ssh.exec!("echo '{\"version\":1,\"allowFrom\":[]}' | sudo docker exec -i #{@container_name} tee /home/node/.openclaw/credentials/telegram-allowFrom.json > /dev/null")
+      ssh.exec!("sudo docker exec #{@container_name} chown -R node:node /home/node/.openclaw")
+
+      # Restart container
+      ssh.exec!("sudo docker restart #{@container_name}")
+      
+      # Cleanup temporary files
+      ssh.exec!("rm -rf /tmp/openclaw-configs/#{@container_name}*")
+    end
+
+    def write_container_config(container_id, path, content)
+      # Use docker cp instead of exec with shell commands
+      temp_file = Tempfile.new(['config', '.json'])
+      begin
+        temp_file.write(content)
+        temp_file.close
+        
+        # Copy file to container
+        system("docker", "cp", temp_file.path, "#{container_id}:#{path}")
+      ensure
+        temp_file.unlink
+      end
+    end
+
+    def write_remote_config(ssh, path, content)
+      # Use heredoc to safely write content
+      ssh.exec!("cat > '#{path}' << 'OCEOF'\n#{content}\nOCEOF")
+    end
+
+    def build_environment_variables
+      {
+        "OPENCLAW_GATEWAY_TOKEN" => @project.gateway_token,
+        "OPENCLAW_GATEWAY_CONTROLUI_ALLOWINSECUREAUTH" => "true",
+        "PROJECT_ID" => @project.id.to_s,
+        "TENANT_ID" => @project.tenant_id.to_s,
+        "NODE_OPTIONS" => "--max-old-space-size=#{@plan == 'pro' ? 3072 : 1280}",
+        "PORT" => "3000"
+      }
+    end
+
+    def create_container_record
+      @container = Container.create!(
+        project: @project,
+        worker_node: @worker_node,
+        docker_id: @docker_id,
+        host_port: @port,
+        port: @port,
+        memory_mb: @memory_mb,
+        cpus: @cpus,
+        status: "running",
+        started_at: Time.current
+      )
+    end
+
+    def update_worker_allocation
+      @worker_node.increment!(:allocated_memory_mb, @memory_mb)
+      @worker_node.increment!(:allocated_cpus, @cpus)
+      @worker_node.increment!(:container_count)
+      
+      if @worker_node.ready? && (
+          @worker_node.allocated_memory_mb + 1536 > @worker_node.total_memory_mb ||
+          @worker_node.container_count >= @worker_node.max_containers
+        )
+        @worker_node.mark_full!
+      end
+    end
+
+    def update_project_status
+      @project.start! if @project.may_start?
+      Containers::NginxUpdater.call
+    end
+
+    # Helper methods for container configuration
+    def ensure_directory(container_id, path)
+      system("docker", "exec", container_id, "mkdir", "-p", path)
+    end
+
+    def copy_and_fix_permissions(container_id)
+      system("docker", "exec", container_id, "chown", "-R", "node:node", "/home/node/.openclaw")
+      system("docker", "exec", container_id, "cp", "/tmp/openclaw-config.json", "/home/node/.openclaw/openclaw.json")
+    end
+
+    def setup_telegram_pairing(container_id)
+      system("docker", "exec", container_id, "mkdir", "-p", "/home/node/.openclaw/credentials")
+      
+      temp_file = Tempfile.new(['telegram-allowFrom', '.json'])
+      begin
+        temp_file.write('{"version":1,"allowFrom":[]}')
+        temp_file.close
+        system("docker", "cp", temp_file.path, "#{container_id}:/home/node/.openclaw/credentials/telegram-allowFrom.json")
+      ensure
+        temp_file.unlink
+      end
+      
+      system("docker", "exec", container_id, "chown", "-R", "node:node", "/home/node/.openclaw")
+    end
+  end
+end

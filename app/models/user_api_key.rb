@@ -51,7 +51,7 @@ class UserApiKey < ApplicationRecord
 
   # Ransackable attributes for ActiveAdmin
   def self.ransackable_attributes(auth_object = nil)
-    ["api_key", "created_at", "enabled", "id", "name", "provider", "updated_at", "user_id"]
+    ["created_at", "enabled", "id", "name", "provider", "updated_at", "user_id"]
   end
 
   def self.ransackable_associations(auth_object = nil)

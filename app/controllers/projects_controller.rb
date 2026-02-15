@@ -141,41 +141,21 @@ class ProjectsController < BaseController
   end
 
   def update_settings
-    changed = false
+    result = Projects::SettingsUpdater.call(
+      project: @project,
+      current_user: current_user,
+      settings_params: settings_params
+    )
 
-    # Update API key
-    if params[:api_key_value].present?
-      provider = params[:api_key_provider].presence || "anthropic_subscription"
-      user = @project.created_by || current_user
-      key = user.user_api_keys.find_or_initialize_by(provider: provider)
-      key.api_key = params[:api_key_value]
-      key.enabled = true
-      key.save!
-      changed = true
-    end
-
-    # Update Telegram bot token
-    if params[:telegram_bot_token].present?
-      @project.settings = (@project.settings || {}).merge("telegram_bot_token" => params[:telegram_bot_token])
-      @project.save!
-      changed = true
-    end
-
-    # Toggle webchat
-    if params[:webchat_enabled].present?
-      webchat_on = params[:webchat_enabled] == "1"
-      @project.settings = (@project.settings || {}).merge("webchat_enabled" => webchat_on)
-      @project.save!
-      changed = true
-    end
-
-    if changed && @project.container&.status == "running"
-      Containers::ConfigUpdater.call(project: @project)
-      redirect_to @project, notice: "Settings updated and container restarted."
-    elsif changed
-      redirect_to @project, notice: "Settings saved. Changes will apply on next start."
+    if result.success?
+      if @project.container&.status == "running"
+        Containers::ConfigUpdater.call(project: @project)
+        redirect_to @project, notice: "Settings updated and container restarted."
+      else
+        redirect_to @project, notice: "Settings saved. Changes will apply on next start."
+      end
     else
-      redirect_to @project, alert: "No changes provided."
+      redirect_to @project, alert: result.errors.join(", ")
     end
   end
 
@@ -203,5 +183,9 @@ class ProjectsController < BaseController
 
   def project_params
     params.require(:project).permit(:name, :description, :server_plan)
+  end
+
+  def settings_params
+    params.permit(:api_key_provider, :api_key_value, :telegram_bot_token, :webchat_enabled)
   end
 end
