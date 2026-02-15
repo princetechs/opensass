@@ -59,8 +59,8 @@ bin/rails tasks:status
 | 023 | User-Level API Keys | Complete |
 | 031 | Signup Verification & Payment-Gated Access | Pending |
 | 032 | Cancel & Reactivate Subscription | Complete |
-| 033 | Live Config Update (API Key & Telegram) | In Progress |
-| 034 | Warm Pool & Intent-Based Pre-Provisioning | Pending |
+| 033 | Live Config Update (API Key & Telegram) | Complete |
+| 034 | Warm Pool & Intent-Based Pre-Provisioning | Complete |
 
 ## Quick Commands
 

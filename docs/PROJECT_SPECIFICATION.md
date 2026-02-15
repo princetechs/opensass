@@ -10,7 +10,7 @@
 
 | Component | Technology |
 |-----------|-----------|
-| **Framework** | Rails 8 (Ruby 3.3) |
+| **Framework** | Rails 8 (Ruby 3.4.3) |
 | **Database** | PostgreSQL 16 |
 | **Cache/Queue** | Redis 6, SolidQueue |
 | **Containers** | Docker (direct `docker run`, no orchestrator) |
@@ -163,4 +163,29 @@ provisioning → ready ⇄ full
               draining → terminated
                  ↓
                error
+
+warm_stopped → starting → ready
 ```
+
+## Current Infrastructure
+
+| Node | Type | Provider | Status |
+|------|------|----------|--------|
+| #1 | Local | — | running |
+| #5 | EC2 | AWS | warm_stopped |
+
+---
+
+## Key Services (Additional)
+
+| Service | Purpose |
+|---------|---------|
+| `Workers::WarmPoolManager` | Maintain 1 stopped EC2 for fast provisioning |
+| `Containers::ConfigUpdater` | Live-update API keys + Telegram tokens without restart |
+
+## Key Jobs (Additional)
+
+| Job | Purpose |
+|-----|---------|
+| `IntentDetectionJob` | Pre-warm instance when user visits New Project page |
+| `IdleReaperJob` | Clean up idle warm instances after 5 minutes |

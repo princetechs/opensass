@@ -42,17 +42,49 @@
 
 ---
 
-## Phase 2: Optimization (Planned)
+## Phase 2: Warm Pool ✅ COMPLETE (Task 034)
+
+### What's Implemented
+
+- **WarmPoolManager** maintains 1 stopped EC2 instance (~$0.80/mo storage cost)
+- **IntentDetectionJob** fires when user visits New Project page (pre-warms before payment)
+- **IdleReaperJob** cleans up idle warm instances after 5 minutes of no assignment
+- **WorkerNode** has new states: `warm_stopped` and `starting`
+- **PlacementScheduler** tries warm pool first → start stopped instance (~60s) before cold provision (~3-5min)
+- Cloud-agnostic: works with both AWS and Hetzner providers
+
+### Warm Pool Flow
+
+```
+User visits New Project → IntentDetectionJob → WarmPoolManager.ensure_warm_instance
+                                                        │
+                                              Already warm? → Skip
+                                              No warm?     → Launch + stop EC2
+                                                        │
+User pays → PlacementScheduler.find_slot
+                    │
+            Warm instance? → Start it (~60s) ✅
+            No warm?       → Cold provision (~3-5min)
+```
+
+### Cost
+| State | Monthly Cost |
+|-------|-------------|
+| Warm stopped EC2 (EBS only) | ~$0.80 |
+| Running (when assigned) | Normal instance rate |
+
+---
+
+## Phase 3: Further Optimization (Planned)
 
 - [ ] Pre-baked AMI/snapshot with Docker + OpenClaw image pre-installed (faster provisioning)
-- [ ] Warm pool: keep 1 spare worker always ready (eliminate cold-start delay)
 - [ ] Elastic IPs for management server
 - [ ] Container migration between workers (rebalancing)
 - [ ] Hetzner as primary provider when AWS free tier ends
 
 ---
 
-## Phase 3: Scale (Planned)
+## Phase 4: Scale (Planned)
 
 - [ ] Multiple regions (currently: ap-south-1 AWS, fsn1 Hetzner)
 - [ ] Usage-based billing (scale container resources dynamically)
