@@ -54,47 +54,75 @@
     <!-- AI Provider + Key -->
     <div class="card" style="margin-bottom: 1.5rem;">
       <h2 style="margin-top: 0; margin-bottom: 0.25rem;">AI Configuration</h2>
-      <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Connect your AI provider to power your agent.</p>
+      <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Choose how to power your AI agent.</p>
 
       <div class="form-group">
         <label>AI Provider</label>
-        <div class="provider-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.5rem;">
-          <!-- Row 1: Claude Sub (default), Anthropic API, OpenAI -->
-          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
-            <input type="radio" name="api_key_provider" value="anthropic_subscription" style="position: absolute; opacity: 0;" checked>
-            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Claude Subscription</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">Pro / Max</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem;">
+          <!-- 1mins AI (default - no key needed) -->
+          <label class="provider-card" id="platform-card" style="display: block; cursor: pointer; padding: 1.25rem 1rem; border-radius: 10px; border: 2px solid var(--primary); background: rgba(239, 68, 68, 0.05); text-align: center; transition: all 0.2s;">
+            <input type="radio" name="api_key_provider" value="platform" style="position: absolute; opacity: 0;" checked>
+            <div style="font-weight: 700; font-size: 1rem; color: var(--primary);">1mins AI</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">$17 credits included</div>
+            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 0.25rem;">No API key needed</div>
           </label>
-          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
-            <input type="radio" name="api_key_provider" value="anthropic" style="position: absolute; opacity: 0;">
-            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Anthropic</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">API Key</div>
-          </label>
-          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
-            <input type="radio" name="api_key_provider" value="openai" style="position: absolute; opacity: 0;">
-            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">OpenAI</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">GPT</div>
-          </label>
-        </div>
-        <div class="provider-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 0.75rem;">
-          <!-- Row 2: Google, OpenAI Codex -->
-          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
-            <input type="radio" name="api_key_provider" value="google" style="position: absolute; opacity: 0;">
-            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Google</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">Gemini</div>
-          </label>
-          <label class="provider-card" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
-            <input type="radio" name="api_key_provider" value="openai_codex" style="position: absolute; opacity: 0;">
-            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Codex</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">ChatGPT Sub</div>
+          <!-- Bring your own key -->
+          <label class="provider-card" id="byok-card" style="display: block; cursor: pointer; padding: 1.25rem 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+            <input type="radio" name="api_key_provider" value="byok" style="position: absolute; opacity: 0;">
+            <div style="font-weight: 700; font-size: 1rem; color: var(--text-primary);">Bring Your Own Key</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Unlimited usage</div>
+            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 0.25rem;">Use your own API key</div>
           </label>
         </div>
       </div>
 
-      <div class="form-group" style="margin-top: 1rem; margin-bottom: 0;">
-        <label for="api_key_value" id="key-label">Setup Token</label>
-        <input type="password" name="api_key_value" id="api_key_value" placeholder="sk-ant-..." class="form-input" autocomplete="off">
-        <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;" id="key-help">Run `claude setup-token` in your terminal to get this token. Works with Claude Pro & Max subscriptions.</p>
+      <!-- BYOK provider selection (hidden by default) -->
+      <div id="byok-section" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-default);">
+        <div class="form-group">
+          <label>Provider</label>
+          <div class="provider-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.5rem;">
+            <label class="provider-card byok-provider" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+              <input type="radio" name="byok_provider" value="anthropic_subscription" style="position: absolute; opacity: 0;" checked>
+              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Claude Sub</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Pro / Max</div>
+            </label>
+            <label class="provider-card byok-provider" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+              <input type="radio" name="byok_provider" value="anthropic" style="position: absolute; opacity: 0;">
+              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Anthropic</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">API Key</div>
+            </label>
+            <label class="provider-card byok-provider" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+              <input type="radio" name="byok_provider" value="openai" style="position: absolute; opacity: 0;">
+              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">OpenAI</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">GPT</div>
+            </label>
+          </div>
+          <div class="provider-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 0.75rem;">
+            <label class="provider-card byok-provider" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+              <input type="radio" name="byok_provider" value="google" style="position: absolute; opacity: 0;">
+              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Google</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Gemini</div>
+            </label>
+            <label class="provider-card byok-provider" style="display: block; cursor: pointer; padding: 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
+              <input type="radio" name="byok_provider" value="openai_codex" style="position: absolute; opacity: 0;">
+              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);">Codex</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">ChatGPT Sub</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem; margin-bottom: 0;">
+          <label for="api_key_value" id="key-label">Setup Token</label>
+          <input type="password" name="api_key_value" id="api_key_value" placeholder="sk-ant-..." class="form-input" autocomplete="off">
+          <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;" id="key-help">Run `claude setup-token` in your terminal to get this token. Works with Claude Pro & Max subscriptions.</p>
+        </div>
+      </div>
+
+      <!-- Platform AI info -->
+      <div id="platform-info" style="margin-top: 1rem; padding: 1rem; background: rgba(239, 68, 68, 0.03); border: 1px solid rgba(239, 68, 68, 0.1); border-radius: 8px;">
+        <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+          <strong style="color: var(--text-primary);">$17/mo AI credits included</strong> with your plan. Powered by Claude Sonnet. Switch to your own API key anytime from project settings for unlimited usage.
+        </div>
       </div>
     </div>
 
@@ -119,90 +147,93 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  // Provider-specific configurations
   const providerConfigs = {
-    'anthropic_subscription': {
-      label: 'Setup Token',
-      placeholder: 'sk-ant-...',
-      help: 'Run `claude setup-token` in your terminal to get this token. Works with Claude Pro & Max subscriptions.'
-    },
-    'anthropic': {
-      label: 'API Key',
-      placeholder: 'sk-ant-api...',
-      help: 'Get from console.anthropic.com'
-    },
-    'openai': {
-      label: 'API Key',
-      placeholder: 'sk-...',
-      help: 'Get from platform.openai.com'
-    },
-    'google': {
-      label: 'API Key',
-      placeholder: 'AI...',
-      help: 'Get from aistudio.google.com'
-    },
-    'openai_codex': {
-      label: 'Session Token',
-      placeholder: 'sess-...',
-      help: 'From ChatGPT subscription. Run `openclaw models auth login --provider openai-codex` to get the token.'
-    }
+    'anthropic_subscription': { label: 'Setup Token', placeholder: 'sk-ant-...', help: 'Run `claude setup-token` in your terminal. Works with Claude Pro & Max subscriptions.' },
+    'anthropic': { label: 'API Key', placeholder: 'sk-ant-api...', help: 'Get from console.anthropic.com' },
+    'openai': { label: 'API Key', placeholder: 'sk-...', help: 'Get from platform.openai.com' },
+    'google': { label: 'API Key', placeholder: 'AI...', help: 'Get from aistudio.google.com' },
+    'openai_codex': { label: 'Session Token', placeholder: 'sess-...', help: 'From ChatGPT subscription.' }
   };
 
-  // Get elements
-  const providerRadios = document.querySelectorAll('input[name="api_key_provider"]');
+  const byokSection = document.getElementById('byok-section');
+  const platformInfo = document.getElementById('platform-info');
+  const platformCard = document.getElementById('platform-card');
+  const byokCard = document.getElementById('byok-card');
   const keyLabel = document.getElementById('key-label');
   const keyInput = document.getElementById('api_key_value');
   const keyHelp = document.getElementById('key-help');
-  const providerCards = document.querySelectorAll('.provider-card');
+  const topRadios = document.querySelectorAll('input[name="api_key_provider"]');
+  const byokRadios = document.querySelectorAll('input[name="byok_provider"]');
+  const byokProviderCards = document.querySelectorAll('.byok-provider');
 
-  // Update UI based on selected provider
-  function updateProviderUI(provider) {
+  function toggleByokSection(showByok) {
+    byokSection.style.display = showByok ? 'block' : 'none';
+    platformInfo.style.display = showByok ? 'none' : 'block';
+    platformCard.style.borderColor = showByok ? 'var(--border-default)' : 'var(--primary)';
+    platformCard.style.background = showByok ? 'var(--bg-surface)' : 'rgba(239, 68, 68, 0.05)';
+    byokCard.style.borderColor = showByok ? 'var(--primary)' : 'var(--border-default)';
+    byokCard.style.background = showByok ? 'rgba(239, 68, 68, 0.05)' : 'var(--bg-surface)';
+    if (!showByok) keyInput.value = '';
+  }
+
+  function updateByokUI(provider) {
     const config = providerConfigs[provider];
     if (config) {
       keyLabel.textContent = config.label;
       keyInput.placeholder = config.placeholder;
       keyHelp.textContent = config.help;
     }
-  }
-
-  // Update card selection styles
-  function updateCardSelection() {
-    providerCards.forEach(card => {
+    byokProviderCards.forEach(card => {
       const radio = card.querySelector('input[type="radio"]');
-      if (radio.checked) {
-        card.style.borderColor = 'var(--primary)';
-        card.style.background = 'var(--primary-bg, var(--bg-surface))';
-      } else {
-        card.style.borderColor = 'var(--border-default)';
-        card.style.background = 'var(--bg-surface)';
-      }
+      card.style.borderColor = radio.checked ? 'var(--primary)' : 'var(--border-default)';
+      card.style.background = radio.checked ? 'rgba(239, 68, 68, 0.05)' : 'var(--bg-surface)';
     });
   }
 
-  // Set initial state (anthropic_subscription is default)
-  updateProviderUI('anthropic_subscription');
-  updateCardSelection();
+  // Initial state: platform selected
+  toggleByokSection(false);
+  updateByokUI('anthropic_subscription');
 
-  // Handle provider selection changes
-  providerRadios.forEach(radio => {
+  // Top-level toggle: platform vs BYOK
+  topRadios.forEach(radio => {
     radio.addEventListener('change', function() {
-      if (this.checked) {
-        updateProviderUI(this.value);
-        updateCardSelection();
-      }
+      toggleByokSection(this.value === 'byok');
     });
   });
 
-  // Handle card clicks
-  providerCards.forEach(card => {
+  // BYOK provider selection
+  byokRadios.forEach(radio => {
+    radio.addEventListener('change', function() {
+      if (this.checked) updateByokUI(this.value);
+    });
+  });
+
+  byokProviderCards.forEach(card => {
     card.addEventListener('click', function() {
       const radio = this.querySelector('input[type="radio"]');
-      if (radio) {
-        radio.checked = true;
-        updateProviderUI(radio.value);
-        updateCardSelection();
-      }
+      if (radio) { radio.checked = true; updateByokUI(radio.value); }
     });
+  });
+
+  // Card clicks for top-level
+  [platformCard, byokCard].forEach(card => {
+    card.addEventListener('click', function() {
+      const radio = this.querySelector('input[type="radio"]');
+      if (radio) { radio.checked = true; toggleByokSection(radio.value === 'byok'); }
+    });
+  });
+
+  // Before form submit: copy byok_provider to api_key_provider if BYOK selected
+  document.querySelector('form').addEventListener('submit', function() {
+    const topVal = document.querySelector('input[name="api_key_provider"]:checked').value;
+    if (topVal === 'byok') {
+      const byokVal = document.querySelector('input[name="byok_provider"]:checked').value;
+      // Create hidden field with actual provider
+      const hidden = document.createElement('input');
+      hidden.type = 'hidden'; hidden.name = 'api_key_provider'; hidden.value = byokVal;
+      this.appendChild(hidden);
+    }
+    // If platform, api_key_provider stays "platform" — controller handles it
   });
 });
 </script>

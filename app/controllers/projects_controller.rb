@@ -35,8 +35,8 @@ class ProjectsController < BaseController
     end
 
     if @project.save
-      # Create UserApiKey if provided
-      if params[:api_key_provider].present? && params[:api_key_value].present?
+      # Store API key if user brought their own (not platform)
+      if params[:api_key_provider].present? && params[:api_key_provider] != "platform" && params[:api_key_value].present?
         current_user.user_api_keys.find_or_initialize_by(provider: params[:api_key_provider]).tap do |key|
           key.api_key = params[:api_key_value]
           key.enabled = true
@@ -49,6 +49,12 @@ class ProjectsController < BaseController
           is_primary: true,
           enabled: true
         )
+      end
+
+      # Mark if using platform API credits
+      if params[:api_key_provider] == "platform" || params[:api_key_value].blank?
+        @project.settings = (@project.settings || {}).merge("using_platform_api" => true)
+        @project.save
       end
 
       # Create Dodo checkout session

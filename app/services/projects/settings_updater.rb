@@ -2,7 +2,7 @@
 
 module Projects
   class SettingsUpdater < BaseService
-    ALLOWED_PROVIDERS = UserApiKey::PROVIDERS.freeze
+    ALLOWED_PROVIDERS = (UserApiKey::PROVIDERS + ["platform"]).freeze
     
     def initialize(project:, current_user:, settings_params:)
       super()

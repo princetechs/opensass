@@ -63,6 +63,14 @@ module Containers
         }
       end
 
+      # If using platform API key, set sensible defaults (cost-efficient model)
+      resolver = ApiKeyResolver.new(user: @user, project: @project)
+      if resolver.using_platform_key? && api_keys.any?
+        config[:agents] ||= {}
+        config[:agents][:defaults] ||= {}
+        config[:agents][:defaults][:model] = { primary: "anthropic/claude-sonnet-4-20250514" }
+      end
+
       # Add Telegram channel if token provided
       telegram_token = @project.settings&.dig("telegram_bot_token")
       if telegram_token.present?
