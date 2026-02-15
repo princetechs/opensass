@@ -45,7 +45,7 @@ class LlmConfig < ApplicationRecord
 
   # Ransackable attributes for ActiveAdmin
   def self.ransackable_attributes(auth_object = nil)
-    ["api_key", "created_at", "enabled", "id", "is_primary", "llm_model", "project_id", 
+    ["created_at", "enabled", "id", "is_primary", "llm_model", "project_id", 
      "provider", "updated_at"]
   end
 

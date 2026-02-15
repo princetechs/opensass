@@ -87,7 +87,7 @@ class Project < ApplicationRecord
 
   # Ransackable attributes for ActiveAdmin
   def self.ransackable_attributes(auth_object = nil)
-    ["created_at", "created_by_id", "description", "gateway_token", "id", "name", "status", "tenant_id", "updated_at"]
+    ["created_at", "created_by_id", "description", "id", "name", "status", "tenant_id", "updated_at"]
   end
 
   def self.ransackable_associations(auth_object = nil)

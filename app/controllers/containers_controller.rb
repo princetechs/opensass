@@ -63,21 +63,7 @@ class ContainersController < BaseController
   def fetch_logs
     return "" unless @container&.docker_id
 
-    worker = @container.worker_node
-    if worker&.local? || worker.nil?
-      # Local container
-      logs = `docker logs #{Shellwords.escape(@container.docker_id)} --tail 100 2>&1`
-    else
-      # Remote container — fetch via SSH
-      require "net/ssh"
-      logs = Net::SSH.start(worker.public_ip, worker.ssh_user,
-        key_data: [worker.ssh_private_key], timeout: 10) do |ssh|
-        ssh.exec!("sudo docker logs #{Shellwords.escape(@container.docker_id)} --tail 100 2>&1")
-      end
-    end
-
-    logs.to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
-  rescue StandardError => e
-    "Error fetching logs: #{e.message}"
+    result = Containers::LogsFetcher.call(container: @container)
+    result.success? ? result.data : result.errors.join("\n")
   end
 end

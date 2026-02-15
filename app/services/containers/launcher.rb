@@ -72,11 +72,28 @@ module Containers
 
     def ssh_exec(worker, command)
       require "net/ssh"
-      Net::SSH.start(worker.public_ip, worker.ssh_user,
-        key_data: [worker.ssh_private_key], timeout: 30) do |ssh|
-        result = ssh.exec!(command)
+      
+      connection = nil
+      begin
+        connection = Net::SSH.start(worker.public_ip, worker.ssh_user,
+          key_data: [worker.ssh_private_key], 
+          timeout: 30,
+          non_interactive: true,
+          verify_host_key: :never)
+        
+        result = connection.exec!(command)
         Rails.logger.info("[Launcher] Remote exec on #{worker.public_ip}: #{command} → #{result}")
         result
+      rescue Net::SSH::Exception => e
+        Rails.logger.error("[Launcher] SSH connection failed: #{e.message}")
+        add_error("Failed to connect to worker node: #{e.message}")
+        raise
+      rescue StandardError => e
+        Rails.logger.error("[Launcher] Remote command execution failed: #{e.message}")
+        add_error("Command execution failed: #{e.message}")  
+        raise
+      ensure
+        connection&.close
       end
     end
   end

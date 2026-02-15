@@ -88,6 +88,9 @@ class Container < ApplicationRecord
       health_status: status,
       last_health_check: Time.current
     )
+  rescue ActiveRecord::RecordInvalid => e
+    Rails.logger.error "[Container##{id}] Failed to update health status: #{e.message}"
+    false
   end
 
   # Generate a user-friendly container name based on project

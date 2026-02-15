@@ -39,9 +39,13 @@ class CloudProvider < ApplicationRecord
 
   def parsed_credentials
     return {} unless api_credentials.present?
-    JSON.parse(api_credentials)
-  rescue JSON::ParserError
-    {}
+    
+    begin
+      JSON.parse(api_credentials)
+    rescue JSON::ParserError => e
+      Rails.logger.warn "[CloudProvider##{id}] Invalid JSON credentials: #{e.message}"
+      {}
+    end
   end
 
   private
