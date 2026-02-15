@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_14_191345) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_15_002629) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_191345) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["tenant_id"], name: "index_api_tokens_on_tenant_id"
+    t.index ["token_digest", "revoked_at", "expires_at"], name: "index_api_tokens_on_token_digest_and_revoked_at_and_expires_at"
     t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
     t.index ["user_id", "tenant_id"], name: "index_api_tokens_on_user_id_and_tenant_id"
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
@@ -91,7 +92,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_191345) do
     t.integer "port"
     t.index ["docker_id"], name: "index_containers_on_docker_id", unique: true
     t.index ["project_id"], name: "index_containers_on_project_id"
+    t.index ["status", "stopped_at"], name: "index_containers_on_status_and_stopped_at"
     t.index ["status"], name: "index_containers_on_status"
+    t.index ["stopped_at"], name: "index_containers_on_stopped_at"
     t.index ["worker_node_id", "host_port"], name: "index_containers_on_worker_and_port", unique: true
     t.index ["worker_node_id"], name: "index_containers_on_worker_node_id"
   end
@@ -119,6 +122,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_191345) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["role"], name: "index_memberships_on_role"
+    t.index ["tenant_id", "role", "accepted_at"], name: "index_memberships_on_tenant_id_and_role_and_accepted_at"
     t.index ["tenant_id"], name: "index_memberships_on_tenant_id"
     t.index ["user_id", "tenant_id"], name: "index_memberships_on_user_id_and_tenant_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
@@ -141,6 +145,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_191345) do
     t.string "checkout_session_id"
     t.string "payment_status", default: "pending"
     t.index ["created_by_id"], name: "index_projects_on_created_by_id"
+    t.index ["payment_status"], name: "index_projects_on_payment_status"
+    t.index ["status", "payment_status"], name: "index_projects_on_status_and_payment_status"
     t.index ["status"], name: "index_projects_on_status"
     t.index ["tenant_id", "name"], name: "index_projects_on_tenant_id_and_name", unique: true
     t.index ["tenant_id"], name: "index_projects_on_tenant_id"
@@ -211,6 +217,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_191345) do
     t.index ["payment_customer_id"], name: "index_users_on_payment_customer_id"
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["subscription_status", "subscription_ends_at"], name: "index_users_on_subscription_status_and_subscription_ends_at"
+    t.index ["subscription_status", "trial_ends_at"], name: "index_users_on_subscription_status_and_trial_ends_at"
     t.index ["subscription_status"], name: "index_users_on_subscription_status"
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
@@ -238,6 +246,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_191345) do
     t.datetime "updated_at", null: false
     t.index ["cloud_provider_id"], name: "index_worker_nodes_on_cloud_provider_id"
     t.index ["instance_id"], name: "index_worker_nodes_on_instance_id", unique: true
+    t.index ["status", "container_count", "max_containers"], name: "index_worker_nodes_containers"
+    t.index ["status", "total_memory_mb", "allocated_memory_mb"], name: "index_worker_nodes_capacity"
     t.index ["status"], name: "index_worker_nodes_on_status"
   end
 
