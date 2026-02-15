@@ -30,12 +30,16 @@ module Containers
           auth: {
             token: @project.gateway_token
           },
-          controlUi: {
-            allowInsecureAuth: true
-          },
           trustedProxies: ["172.17.0.1", "127.0.0.1"]
         }
       }
+
+      # Only enable webchat/controlUi when explicitly turned on
+      if @project.webchat_enabled?
+        config[:gateway][:controlUi] = { allowInsecureAuth: true }
+      else
+        config[:gateway][:controlUi] = { enabled: false }
+      end
 
       # Add env keys (only regular API keys, not tokens)
       config[:env] = api_keys if api_keys.any?

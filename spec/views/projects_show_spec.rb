@@ -54,7 +54,14 @@ RSpec.describe "Project show page UI", type: :request do
       expect(response.body).not_to match(/stat-label.*Port/m)
     end
 
-    it "shows 'Open Chat' for running container" do
+    it "shows webchat disabled by default with Turn On button" do
+      get project_path(project)
+      expect(response.body).to include("Disabled")
+      expect(response.body).to include("Turn On")
+    end
+
+    it "shows 'Open Chat' when webchat is enabled" do
+      project.update!(settings: (project.settings || {}).merge("webchat_enabled" => true))
       get project_path(project)
       expect(response.body).to include("Open Chat")
     end
@@ -104,7 +111,7 @@ RSpec.describe "Project show page UI", type: :request do
     it "shows pairing management link" do
       get project_path(project)
       expect(response.body).to include("Telegram Pairing")
-      expect(response.body).to include("Manage connected users")
+      expect(response.body).to include("Approve or revoke users")
     end
   end
 end

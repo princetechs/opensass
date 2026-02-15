@@ -92,8 +92,8 @@
     <% else %>
       <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #64748b; padding: 2rem; text-align: center;">
         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem; opacity: 0.5;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-        <p style="margin: 0; font-weight: 500;">Auto-approval enabled</p>
-        <p style="font-size: 0.875rem; margin-top: 0.5rem; opacity: 0.8;">New users are automatically approved</p>
+        <p style="margin: 0; font-weight: 500;">No approved users</p>
+        <p style="font-size: 0.875rem; margin-top: 0.5rem; opacity: 0.8;">Approve pending requests to grant access</p>
       </div>
     <% end %>
   </div>
@@ -105,9 +105,9 @@
     <h3 style="margin: 0; color: #ef4444;">Security Information</h3>
   </div>
   <div style="color: #64748b; line-height: 1.5;">
-    <p style="margin: 0 0 0.75rem;">• <strong style="color: white;">Auto-approval is enabled</strong> for new containers to simplify setup</p>
-    <p style="margin: 0 0 0.75rem;">• The Telegram bot token itself serves as the primary security boundary</p>
-    <p style="margin: 0 0 0.75rem;">• Only users who know your bot token can initiate conversations</p>
-    <p style="margin: 0;">• You can revoke access for specific users above if needed</p>
+    <p style="margin: 0 0 0.75rem;">• <strong style="color: white;">Approval required</strong> — new users must be approved before they can chat</p>
+    <p style="margin: 0 0 0.75rem;">• Users send a message to your bot, then appear here as a pending request</p>
+    <p style="margin: 0 0 0.75rem;">• Only approved users can interact with your AI agent</p>
+    <p style="margin: 0;">• Revoke access at any time to block a user</p>
   </div>
 </div>
