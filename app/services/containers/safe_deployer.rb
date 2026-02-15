@@ -196,9 +196,14 @@ module Containers
       ssh.exec!("echo '{\"version\":1,\"allowFrom\":[]}' | sudo docker exec -i #{@container_name} tee /home/node/.openclaw/credentials/telegram-allowFrom.json > /dev/null")
       ssh.exec!("sudo docker exec #{@container_name} chown -R node:node /home/node/.openclaw")
 
-      # Restart container
+      # Restart container and wait for it to be ready
       ssh.exec!("sudo docker restart #{@container_name}")
-      
+      sleep 5
+
+      # Verify container is running
+      status = ssh.exec!("sudo docker inspect -f '{{.State.Running}}' #{@container_name} 2>/dev/null").to_s.strip
+      Rails.logger.warn("[SafeDeployer] Remote container #{@container_name} not running after restart") unless status == "true"
+
       # Cleanup temporary files
       ssh.exec!("rm -rf /tmp/openclaw-configs/#{@container_name}*")
     end

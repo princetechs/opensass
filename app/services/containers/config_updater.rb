@@ -38,6 +38,9 @@ module Containers
       
       system("docker exec -u root #{name} chown -R node:node /home/node/.openclaw")
       system("docker restart #{name}")
+
+      # Update nginx to reflect any config changes (e.g. webchat toggle)
+      NginxUpdater.call
       true
     end
 
@@ -62,6 +65,9 @@ module Containers
         ssh.exec!("sudo docker exec -u root #{name} chown -R node:node /home/node/.openclaw")
         ssh.exec!("sudo docker restart #{name}")
       end
+
+      # Update nginx to reflect any config changes (e.g. webchat toggle)
+      NginxUpdater.call
       true
     end
   end
