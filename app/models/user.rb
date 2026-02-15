@@ -153,20 +153,15 @@ class User < ApplicationRecord
     update!(subscription_status: 'expired')
   end
 
-  # Devise override - block login for unverified or expired users
+  # Devise override - only block unconfirmed users
+  # Subscription gating is handled per-project, NOT at login
   def active_for_authentication?
-    super && can_access_service_or_needs_setup?
+    super
   end
 
   def inactive_message
     if !confirmed?
       :unconfirmed
-    elsif verified_unsubscribed?
-      :not_subscribed
-    elsif trial? && !trial_active?
-      :trial_expired
-    elsif !can_access_service?
-      :subscription_expired
     else
       super
     end
