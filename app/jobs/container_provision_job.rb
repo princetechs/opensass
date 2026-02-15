@@ -96,7 +96,7 @@ class ContainerProvisionJob < ApplicationJob
     raise "Container not running after start" if verify.empty?
 
     # Auto-approve Telegram pairing
-    auto_approve_telegram_pairing_local(container_name)
+    setup_telegram_pairing_local(container_name)
 
     docker_id = result[0..11]
 
@@ -167,7 +167,7 @@ class ContainerProvisionJob < ApplicationJob
       ssh.exec!("sudo docker restart #{container_name}")
 
       # Auto-approve Telegram pairing
-      auto_approve_telegram_pairing_remote(ssh, container_name)
+      setup_telegram_pairing_remote(ssh, container_name)
     end
 
     # Create container record
@@ -203,24 +203,24 @@ class ContainerProvisionJob < ApplicationJob
     )
   end
 
-  def auto_approve_telegram_pairing_local(container_name)
-    # Create telegram allowFrom file to allow all senders (bot token is the security boundary)
+  def setup_telegram_pairing_local(container_name)
+    # Create empty allowFrom — users must be approved via the pairing UI
     system("docker exec -u root #{container_name} mkdir -p /home/node/.openclaw/credentials")
-    system("echo '{\"version\":1,\"allowFrom\":[\"*\"]}' | docker exec -i -u root #{container_name} tee /home/node/.openclaw/credentials/telegram-allowFrom.json > /dev/null")
+    system("echo '{\"version\":1,\"allowFrom\":[]}' | docker exec -i -u root #{container_name} tee /home/node/.openclaw/credentials/telegram-allowFrom.json > /dev/null")
     system("docker exec -u root #{container_name} chown -R node:node /home/node/.openclaw/credentials")
-    Rails.logger.info("Auto-approved Telegram pairing for container #{container_name}")
+    Rails.logger.info("Telegram pairing initialized for container #{container_name} (approval required)")
   rescue => e
-    Rails.logger.error("Failed to auto-approve Telegram pairing for #{container_name}: #{e.message}")
+    Rails.logger.error("Failed to setup Telegram pairing for #{container_name}: #{e.message}")
   end
 
-  def auto_approve_telegram_pairing_remote(ssh, container_name)
-    # Create telegram allowFrom file to allow all senders (bot token is the security boundary)
+  def setup_telegram_pairing_remote(ssh, container_name)
+    # Create empty allowFrom — users must be approved via the pairing UI
     ssh.exec!("sudo docker exec -u root #{container_name} mkdir -p /home/node/.openclaw/credentials")
-    ssh.exec!("echo '{\"version\":1,\"allowFrom\":[\"*\"]}' | sudo docker exec -i -u root #{container_name} tee /home/node/.openclaw/credentials/telegram-allowFrom.json > /dev/null")
+    ssh.exec!("echo '{\"version\":1,\"allowFrom\":[]}' | sudo docker exec -i -u root #{container_name} tee /home/node/.openclaw/credentials/telegram-allowFrom.json > /dev/null")
     ssh.exec!("sudo docker exec -u root #{container_name} chown -R node:node /home/node/.openclaw/credentials")
-    Rails.logger.info("Auto-approved Telegram pairing for container #{container_name}")
+    Rails.logger.info("Telegram pairing initialized for container #{container_name} (approval required)")
   rescue => e
-    Rails.logger.error("Failed to auto-approve Telegram pairing for #{container_name}: #{e.message}")
+    Rails.logger.error("Failed to setup Telegram pairing for #{container_name}: #{e.message}")
   end
 
   def build_env(project)

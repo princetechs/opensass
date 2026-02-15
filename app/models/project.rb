@@ -63,8 +63,12 @@ class Project < ApplicationRecord
   end
 
   # Instance methods
+  def webchat_enabled?
+    settings&.dig("webchat_enabled") == true
+  end
+
   def webchat_url
-    return nil unless container&.host_port
+    return nil unless container&.host_port && webchat_enabled?
     base_domain = ENV.fetch("APP_DOMAIN", "1mins.in")
     scheme = ENV.fetch("APP_SCHEME", "https")
     "#{scheme}://#{name.parameterize}-#{id}.#{base_domain}/?token=#{gateway_token}"

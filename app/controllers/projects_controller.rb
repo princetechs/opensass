@@ -161,6 +161,14 @@ class ProjectsController < BaseController
       changed = true
     end
 
+    # Toggle webchat
+    if params[:webchat_enabled].present?
+      webchat_on = params[:webchat_enabled] == "1"
+      @project.settings = (@project.settings || {}).merge("webchat_enabled" => webchat_on)
+      @project.save!
+      changed = true
+    end
+
     if changed && @project.container&.status == "running"
       Containers::ConfigUpdater.call(project: @project)
       redirect_to @project, notice: "Settings updated and container restarted."

@@ -113,7 +113,15 @@ RSpec.describe Containers::ConfigBuilder do
         expect(config["gateway"]["auth"]["token"]).to eq(project.gateway_token)
       end
 
-      it "allows insecure auth for controlUi" do
+      it "disables controlUi by default" do
+        result = builder.call
+        config = JSON.parse(result[:config_json])
+
+        expect(config["gateway"]["controlUi"]["enabled"]).to be false
+      end
+
+      it "enables controlUi with allowInsecureAuth when webchat enabled" do
+        project.settings = (project.settings || {}).merge("webchat_enabled" => true)
         result = builder.call
         config = JSON.parse(result[:config_json])
 

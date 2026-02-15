@@ -92,28 +92,28 @@
       </div>
     </div>
     
-    <%# WebChat link card instead of Port %>
-    <% if @container.running? && @project.webchat_url %>
-      <a href="<%= @project.webchat_url %>" target="_blank" class="stat-card" style="text-decoration: none; cursor: pointer; transition: border-color 0.2s;">
-        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--primary);">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">WebChat</span>
-          <span class="stat-value" style="font-size: 1rem;">Open Chat ↗</span>
-        </div>
-      </a>
-    <% else %>
-      <div class="stat-card" style="opacity: 0.5;">
-        <div class="stat-icon" style="background: rgba(100, 116, 139, 0.1); color: var(--slate);">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">WebChat</span>
-          <span class="stat-value" style="font-size: 1rem; color: var(--text-muted);">Offline</span>
-        </div>
+    <%# WebChat card with toggle %>
+    <div class="stat-card" style="position: relative;">
+      <div class="stat-icon" style="background: <%= @project.webchat_enabled? ? 'rgba(239, 68, 68, 0.1)' : 'rgba(100, 116, 139, 0.1)' %>; color: <%= @project.webchat_enabled? ? 'var(--primary)' : 'var(--slate)' %>;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
       </div>
-    <% end %>
+      <div class="stat-content" style="flex: 1;">
+        <span class="stat-label">WebChat</span>
+        <% if @project.webchat_enabled? && @container.running? %>
+          <a href="<%= @project.webchat_url %>" target="_blank" style="font-size: 1rem; font-weight: 700; color: var(--primary); text-decoration: none;">Open Chat ↗</a>
+        <% elsif @project.webchat_enabled? %>
+          <span class="stat-value" style="font-size: 1rem; color: var(--text-muted);">Enabled (offline)</span>
+        <% else %>
+          <span class="stat-value" style="font-size: 1rem; color: var(--text-dim);">Disabled</span>
+        <% end %>
+      </div>
+      <%= form_with url: update_settings_project_path(@project), method: :patch, local: true, style: "margin: 0; position: absolute; top: 1rem; right: 1rem;" do %>
+        <input type="hidden" name="webchat_enabled" value="<%= @project.webchat_enabled? ? '0' : '1' %>">
+        <button type="submit" class="btn" style="font-size: 0.7rem; padding: 0.3rem 0.75rem; height: auto; min-height: unset; background: <%= @project.webchat_enabled? ? 'rgba(100, 116, 139, 0.1)' : 'rgba(239, 68, 68, 0.1)' %>; color: <%= @project.webchat_enabled? ? 'var(--text-muted)' : 'var(--primary)' %>; border: 1px solid <%= @project.webchat_enabled? ? 'var(--border-default)' : 'rgba(239, 68, 68, 0.2)' %>; box-shadow: none;">
+          <%= @project.webchat_enabled? ? 'Turn Off' : 'Turn On' %>
+        </button>
+      <% end %>
+    </div>
   <% else %>
      <div class="stat-card">
        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
@@ -170,7 +170,7 @@
         </div>
         <div>
           <div style="font-weight: 600; color: var(--text-primary); font-size: 0.95rem;">Telegram Pairing</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted);">Manage connected users →</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Approve or revoke users →</div>
         </div>
       <% end %>
     <% else %>
