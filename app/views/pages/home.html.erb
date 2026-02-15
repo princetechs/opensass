@@ -1,5 +1,5 @@
-<% content_for :title, "1mins — Deploy AI Agents with Claude, ChatGPT, Gemini in Under 1 Minute" %>
-<% content_for :meta_description, "Deploy your own 24/7 AI assistant powered by Claude, ChatGPT, or Gemini. Managed hosting with Telegram and webchat. No servers, no DevOps. Live in under 1 minute. From $49/mo." %>
+<% content_for :title, "1mins — Managed OpenClaw Hosting | Deploy AI Agents with Claude, ChatGPT, Gemini" %>
+<% content_for :meta_description, "Managed OpenClaw cloud hosting — deploy your own 24/7 AI assistant powered by Claude, ChatGPT, or Gemini on Telegram and webchat. No servers, no DevOps. The easiest way to host OpenClaw. From $49/mo." %>
 
 <% content_for :json_ld do %>
 <script type="application/ld+json">
@@ -10,7 +10,8 @@
   "url": "https://1mins.in",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web",
-  "description": "Deploy your own 24/7 AI assistant powered by Claude, ChatGPT, or Gemini. Managed cloud hosting with Telegram and webchat integration.",
+  "description": "Managed OpenClaw hosting platform. Deploy your own 24/7 AI assistant powered by Claude, ChatGPT, or Gemini. Cloud hosting with Telegram and webchat integration. The easiest way to host OpenClaw.",
+  "alternativeName": "1mins - Managed OpenClaw Hosting",
   "offers": [
     {
       "@type": "Offer",
@@ -35,14 +36,19 @@
     "url": "https://1mins.in"
   },
   "featureList": [
-    "Claude (Anthropic) support",
-    "ChatGPT (OpenAI) support",
+    "Managed OpenClaw hosting",
+    "OpenClaw cloud deployment",
+    "Claude (Anthropic) support — Pro, Max, API keys",
+    "ChatGPT (OpenAI) support — GPT-4o, GPT-4, subscription tokens",
     "Gemini (Google) support",
-    "Telegram bot integration",
+    "Azure OpenAI support",
+    "Telegram AI bot integration",
     "Webchat interface",
     "Managed cloud infrastructure",
     "24/7 uptime with auto-restart",
-    "Bring your own API key"
+    "Bring your own API key — no AI markup",
+    "One-click deploy — live in under 1 minute",
+    "No servers, no SSH, no DevOps required"
   ]
 }
 </script>
@@ -82,6 +88,30 @@
         "@type": "Answer",
         "text": "1mins supports Claude by Anthropic (Pro/Max subscriptions and API keys), ChatGPT by OpenAI (GPT-4o, GPT-4), Google Gemini, and Azure OpenAI. More providers coming soon."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I host OpenClaw without a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "1mins is a managed OpenClaw hosting platform. Instead of setting up your own VPS, installing Docker, and configuring OpenClaw yourself, you sign in with Google, pick a plan, paste your API key, and we deploy a dedicated OpenClaw instance for you in under 60 seconds."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is 1mins an alternative to self-hosting OpenClaw?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. 1mins is the easiest way to run OpenClaw. Self-hosting requires a VPS, SSH access, Docker, Node.js, and ongoing maintenance. With 1mins, you get a fully managed OpenClaw instance with automatic updates, 24/7 uptime monitoring, and Telegram/webchat integration — no technical skills needed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use my Claude Max or ChatGPT Plus subscription?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. 1mins supports Claude Pro/Max subscription tokens, ChatGPT Plus/Pro subscription tokens, as well as standard API keys from Anthropic, OpenAI, Google, and Azure. You bring your own key and control your AI costs directly."
+      }
     }
   ]
 }
@@ -96,7 +126,7 @@
       Now Live — Start deploying today
     </div>
     <h1 style="font-size: 3.5rem; line-height: 1.08;">Your Own AI Assistant<br/><span class="gradient-text">Live in Under 1 Minute</span></h1>
-    <p style="font-size: 1.2rem; max-width: 640px; margin: 1.5rem auto 0;">Deploy a private, 24/7 AI assistant on Telegram or webchat. Bring your own API key, pick a plan, and you're live. No servers. No DevOps. No waiting.</p>
+    <p style="font-size: 1.2rem; max-width: 640px; margin: 1.5rem auto 0;">Managed <strong>OpenClaw</strong> hosting — deploy a private, 24/7 AI assistant on Telegram or webchat. Use Claude, ChatGPT, or Gemini with your own API key. No servers. No DevOps. No waiting.</p>
 
     <div class="landing-actions">
       <% if user_signed_in? %>
@@ -408,12 +438,14 @@
 
     <div style="max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem;">
       <% [
-        ["What is this exactly?", "1mins is a managed hosting platform for OpenClaw AI agents. You get a private, always-on AI assistant that runs on dedicated cloud servers — accessible via Telegram or webchat."],
-        ["Do I need technical skills?", "No. If you can sign in with Google and paste an API key, you can deploy an AI agent. We handle all the server stuff."],
-        ["What's OpenClaw?", "OpenClaw is an open-source AI agent platform that gives your assistant memory, tools, web browsing, file management, and more. It's like having a personal AI that actually does things — not just chats."],
-        ["Why do I need my own API key?", "Your API key means you control your AI costs directly with the provider (Anthropic, OpenAI, etc). No middleman markup. You pay them for AI usage, you pay us for hosting."],
-        ["Can I connect multiple channels?", "Currently we support Telegram and webchat. Discord, WhatsApp, and Slack are coming soon."],
-        ["What if I want to cancel?", "Cancel anytime from your dashboard. No contracts, no lock-in. Your data is deleted within 24 hours."]
+        ["What is 1mins?", "1mins is managed OpenClaw cloud hosting. We deploy and manage OpenClaw AI agent instances for you on dedicated cloud servers. You get a private, always-on AI assistant accessible via Telegram or webchat — powered by Claude, ChatGPT, Gemini, or any supported LLM."],
+        ["Do I need technical skills to host OpenClaw?", "No. Self-hosting OpenClaw requires a VPS, Docker, Node.js, and SSH access. With 1mins, you just sign in with Google, paste your API key, and click deploy. We handle all the infrastructure."],
+        ["What's OpenClaw?", "OpenClaw is an open-source AI agent platform that connects large language models like Claude, ChatGPT, and Gemini to messaging apps. It gives your AI assistant persistent memory, tools, web browsing, file management, cron jobs, and more. 1mins is the easiest way to host it."],
+        ["Which AI models and API keys work?", "We support Anthropic Claude (API keys + Pro/Max subscription tokens), OpenAI ChatGPT (API keys + Plus/Pro subscription tokens), Google Gemini (API keys), and Azure OpenAI. Bring your own key — no AI cost markup."],
+        ["Can I use my Claude Max or ChatGPT Plus subscription?", "Yes. 1mins supports Claude Pro and Max subscription tokens as well as ChatGPT Plus and Pro subscription tokens. You don't need a separate API key — just paste your subscription token."],
+        ["Can I connect Telegram, WhatsApp, or Discord?", "Currently we support Telegram bots and webchat. WhatsApp, Discord, and Slack integrations are coming soon."],
+        ["How is this different from running OpenClaw myself?", "Self-hosting takes 30-60 minutes and requires ongoing maintenance (updates, monitoring, SSH). 1mins deploys in under 60 seconds with zero maintenance — automatic updates, 24/7 uptime, and managed infrastructure."],
+        ["What if I want to cancel?", "Cancel anytime from your dashboard. No contracts, no lock-in. Your instance and data are removed within 24 hours."]
       ].each do |question, answer| %>
         <div class="card" style="cursor: default;">
           <h4 style="margin: 0 0 0.5rem; font-size: 1rem;"><%= question %></h4>
@@ -444,10 +476,32 @@
     </div>
   </section>
 
+  <!-- SEO Content Section -->
+  <section class="container" style="padding: 3rem 0 2rem;">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--text-primary);">The Easiest Way to Host OpenClaw</h2>
+      <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 1rem;">
+        <strong>1mins</strong> is the simplest managed OpenClaw hosting platform. OpenClaw is the open-source AI agent framework that connects Claude, ChatGPT, Gemini, and other large language models to your favorite chat apps — Telegram, WhatsApp, Discord, and more. Self-hosting OpenClaw requires a VPS, Docker, Node.js, SSH configuration, and ongoing maintenance. With 1mins, we handle all of that for you.
+      </p>
+      <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 1rem;">
+        Whether you want to deploy a <strong>Claude Telegram bot</strong>, run a <strong>ChatGPT personal assistant</strong>, or build an <strong>AI agent on Gemini</strong> — 1mins gets you live in under 60 seconds. Every instance runs on dedicated cloud infrastructure with 24/7 uptime monitoring, automatic restarts, and zero configuration.
+      </p>
+      <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 1rem;">
+        Bring your own API key from Anthropic, OpenAI, or Google — including <strong>Claude Pro and Max subscription tokens</strong>, <strong>ChatGPT Plus subscription tokens</strong>, or standard API keys. You control your AI costs directly with no middleman markup. We provide the managed cloud infrastructure, you provide the intelligence.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem;">
+        <% ["OpenClaw Hosting", "Managed OpenClaw", "Host OpenClaw", "Deploy OpenClaw", "OpenClaw Cloud", "Claude Telegram Bot", "ChatGPT Hosting", "AI Agent Platform", "Gemini Bot Hosting", "Personal AI Assistant", "Managed AI Hosting", "OpenClaw Alternative"].each do |tag| %>
+          <span style="font-size: 0.7rem; color: var(--text-dim); background: var(--bg-card); border: 1px solid var(--border-default); padding: 0.25rem 0.6rem; border-radius: 99px;"><%= tag %></span>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer style="text-align: center; padding: 3rem 1rem; border-top: 1px solid var(--border-default); margin-top: 2rem;">
     <div class="container">
       <div style="font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem;">1mins<span style="color: var(--primary);">.</span></div>
+      <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1rem; max-width: 500px; margin-left: auto; margin-right: auto;">Managed OpenClaw hosting platform. Deploy AI agents powered by Claude, ChatGPT, and Gemini on Telegram and webchat.</p>
       <div style="display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
         <a href="/privacy" style="font-size: 0.8rem; color: var(--text-dim); text-decoration: none;">Privacy Policy</a>
         <a href="/terms" style="font-size: 0.8rem; color: var(--text-dim); text-decoration: none;">Terms of Service</a>
