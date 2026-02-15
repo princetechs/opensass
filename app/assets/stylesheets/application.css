@@ -148,7 +148,7 @@ nav .logo:hover { color: var(--primary-light); opacity: 1; }
   text-decoration: none;
 }
 .btn:hover { box-shadow: 0 0 20px var(--primary-glow); transform: translateY(-1px); opacity: 1; }
-.btn:active { transform: translateY(0); }
+.btn:active { transform: translateY(0); opacity: 0.8; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 
 .btn-secondary {
@@ -344,6 +344,37 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
 
 .divider { height: 1px; background: var(--border-default); margin: 2rem 0; }
 
+/* Touch UX — larger tap targets on mobile */
+@media (pointer: coarse) {
+  .btn { min-height: 2.75rem; }
+  .btn-icon { min-width: 2.75rem; min-height: 2.75rem; }
+  .nav-link { padding: 0.5rem 0; }
+  .stat-card { padding: 1.25rem; }
+  input[type="text"], input[type="email"], input[type="password"],
+  input[type="number"], input[type="search"], input[type="url"], input[type="tel"],
+  .form-input { font-size: 16px; /* prevent iOS zoom on focus */ }
+}
+
+/* Loading spinner for form submissions */
+.btn-loading {
+  position: relative;
+  pointer-events: none;
+  color: transparent !important;
+}
+.btn-loading::after {
+  content: "";
+  position: absolute;
+  width: 1.25rem; height: 1.25rem;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Smooth page transitions */
+.card, .stat-card, .project-item { will-change: transform; }
+
 /* Plan & Provider cards (new project) */
 .plan-card:has(input:checked), .provider-card:has(input:checked) {
   border-color: var(--primary) !important;
@@ -421,8 +452,24 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
   .show-header-actions .btn { flex: 1; }
 
   /* Plan info card on project show */
-  .plan-info-card { flex-direction: column !important; align-items: flex-start !important; gap: 1rem !important; }
-  .plan-info-card > div { min-width: unset !important; text-align: left !important; }
+  .plan-info-card { flex-direction: column !important; align-items: flex-start !important; gap: 1rem !important; padding: 1rem !important; }
+  .plan-info-card > div { min-width: unset !important; text-align: left !important; width: 100% !important; }
+  .plan-info-card > div:last-child { border-left: none !important; padding-left: 0 !important; margin-left: 0 !important; border-top: 1px solid var(--border-default); padding-top: 1rem !important; }
+
+  /* Instance control buttons — stack on mobile */
+  .instance-control-btns { flex-direction: column !important; }
+  .instance-control-btns > * { flex: unset !important; width: 100% !important; min-width: unset !important; }
+
+  /* Quick links — single column */
+  .quick-links-grid { grid-template-columns: 1fr !important; }
+
+  /* Settings provider grid — 2 columns on mobile */
+  .settings-provider-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .settings-provider-grid-2 { grid-template-columns: repeat(2, 1fr) !important; }
+
+  /* Reconfigure section inside settings */
+  .reconfigure-section { flex-direction: column !important; gap: 0.75rem !important; align-items: flex-start !important; }
+  .reconfigure-section .btn { width: 100% !important; }
 
   /* Cards */
   .card { padding: 1rem; }
@@ -455,6 +502,17 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
   .control-grid-2col { grid-template-columns: 1fr !important; }
 }
 
+  /* Stats grid — 2 columns on tablet, not 1 */
+  .stats-grid { grid-template-columns: 1fr 1fr !important; gap: 0.75rem; }
+
+  /* Flash messages */
+  .flash { font-size: 0.85rem; padding: 0.75rem 1rem; }
+
+  /* Settings save bar */
+  .settings-save-bar { flex-direction: column !important; gap: 0.75rem !important; align-items: stretch !important; }
+  .settings-save-bar .btn { width: 100% !important; }
+}
+
 /* Responsive — Small phone */
 @media (max-width: 480px) {
   h1 { font-size: 1.5rem; }
@@ -463,8 +521,9 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
 
   nav .logo { font-size: 1.25rem; }
 
-  .stat-card { flex-direction: column; text-align: center; }
-  .stat-icon { margin: 0 auto; }
+  .stats-grid { grid-template-columns: 1fr !important; }
+  .stat-card { flex-direction: row; text-align: left; padding: 1rem; }
+  .stat-value { font-size: 1.25rem; }
 
   .pricing-price { font-size: 1.75rem; }
 
