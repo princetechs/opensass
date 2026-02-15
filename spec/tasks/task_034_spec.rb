@@ -70,11 +70,11 @@ RSpec.describe "Task 034: Warm Pool & Intent-Based Pre-Provisioning" do
         expect(manager.claim_warm_instance!).to be_nil
       end
 
-      it "enqueues WarmPoolReplenishJob after claiming" do
+      it "does NOT enqueue WarmPoolReplenishJob after claiming (deferred to provision)" do
         create(:worker_node, :warm_stopped, cloud_provider: cloud_provider)
 
         expect { manager.claim_warm_instance! }
-          .to have_enqueued_job(WarmPoolReplenishJob)
+          .not_to have_enqueued_job(WarmPoolReplenishJob)
       end
 
       it "handles cloud errors gracefully and returns nil" do
@@ -163,11 +163,11 @@ RSpec.describe "Task 034: Warm Pool & Intent-Based Pre-Provisioning" do
     end
 
     context "when no capacity and no warm instance" do
-      it "enqueues WarmPoolReplenishJob" do
+      it "does NOT cold-provision speculatively" do
         create(:worker_node, :full, cloud_provider: cloud_provider)
 
         expect { IntentDetectionJob.perform_now(user.id) }
-          .to have_enqueued_job(WarmPoolReplenishJob)
+          .not_to have_enqueued_job(WarmPoolReplenishJob)
       end
     end
 

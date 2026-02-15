@@ -28,6 +28,9 @@ class ContainerProvisionJob < ApplicationJob
     end
 
     Rails.logger.info("Successfully provisioned container for project #{project.id}")
+
+    # Now that a container is actually deployed, replenish the warm pool
+    WarmPoolReplenishJob.perform_later
   rescue => e
     project&.fail! if project&.may_fail?
     Rails.logger.error("Provision failed for project #{project_id}: #{e.message}\n#{e.backtrace&.first(5)&.join("\n")}")

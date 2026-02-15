@@ -35,8 +35,10 @@ class WarmPoolManager
 
     Rails.logger.info("[WarmPool] Started warm node ##{node.id} (#{node.instance_id}) — IP: #{new_ip}")
 
-    # Replenish the warm pool in background
-    WarmPoolReplenishJob.perform_later
+    # NOTE: Do NOT replenish here. Replenishment happens after a container
+    # is actually deployed (in ContainerProvisionJob) or when the idle reaper
+    # stops an unused instance. This prevents double EC2 launches when
+    # intent detection speculatively starts a warm instance.
 
     node
   rescue StandardError => e
