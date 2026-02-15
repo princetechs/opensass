@@ -1,4 +1,92 @@
-<% content_for :title, "1mins — Your AI Assistant, Live in Under 1 Minute" %>
+<% content_for :title, "1mins — Deploy AI Agents with Claude, ChatGPT, Gemini in Under 1 Minute" %>
+<% content_for :meta_description, "Deploy your own 24/7 AI assistant powered by Claude, ChatGPT, or Gemini. Managed hosting with Telegram and webchat. No servers, no DevOps. Live in under 1 minute. From $49/mo." %>
+
+<% content_for :json_ld do %>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "1mins",
+  "url": "https://1mins.in",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "description": "Deploy your own 24/7 AI assistant powered by Claude, ChatGPT, or Gemini. Managed cloud hosting with Telegram and webchat integration.",
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Standard",
+      "price": "49.00",
+      "priceCurrency": "USD",
+      "priceValidUntil": "2027-12-31",
+      "availability": "https://schema.org/InStock"
+    },
+    {
+      "@type": "Offer",
+      "name": "Pro",
+      "price": "65.00",
+      "priceCurrency": "USD",
+      "priceValidUntil": "2027-12-31",
+      "availability": "https://schema.org/InStock"
+    }
+  ],
+  "provider": {
+    "@type": "Organization",
+    "name": "PrinceTechs",
+    "url": "https://1mins.in"
+  },
+  "featureList": [
+    "Claude (Anthropic) support",
+    "ChatGPT (OpenAI) support",
+    "Gemini (Google) support",
+    "Telegram bot integration",
+    "Webchat interface",
+    "Managed cloud infrastructure",
+    "24/7 uptime with auto-restart",
+    "Bring your own API key"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is 1mins?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "1mins is a managed hosting platform for AI agents. You get a private, always-on AI assistant powered by Claude, ChatGPT, or Gemini that runs on dedicated cloud servers — accessible via Telegram or webchat."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need technical skills?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. If you can sign in with Google and paste an API key, you can deploy an AI agent. We handle all the server infrastructure."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do I need my own API key?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your API key means you control your AI costs directly with the provider (Anthropic, OpenAI, Google). No middleman markup. You pay them for AI usage, you pay us for hosting."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What LLMs are supported?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "1mins supports Claude by Anthropic (Pro/Max subscriptions and API keys), ChatGPT by OpenAI (GPT-4o, GPT-4), Google Gemini, and Azure OpenAI. More providers coming soon."
+      }
+    }
+  ]
+}
+</script>
+<% end %>
 
 <div class="landing-page">
   <!-- Hero -->
