@@ -22,8 +22,10 @@ class IntentDetectionJob < ApplicationJob
       # Schedule reaper — if no container deployed in 5 min, stop/terminate it
       IdleReaperJob.set(wait: 5.minutes).perform_later(node.id)
     else
-      Rails.logger.info("[IntentDetection] No warm instance available, replenishing pool")
-      WarmPoolReplenishJob.perform_later
+      # No warm instance available. Don't cold-provision speculatively —
+      # that's expensive and the user might not even create a project.
+      # Cold provisioning will happen on-demand in ContainerProvisionJob.
+      Rails.logger.info("[IntentDetection] No warm instance available for user ##{user_id}")
     end
   end
 end
