@@ -150,6 +150,7 @@ class ProjectsController < BaseController
     if result.success?
       if @project.container&.status == "running"
         Containers::ConfigUpdater.call(project: @project)
+        Containers::NginxUpdater.call
         redirect_to @project, notice: "Settings updated and container restarted."
       else
         redirect_to @project, notice: "Settings saved. Changes will apply on next start."
