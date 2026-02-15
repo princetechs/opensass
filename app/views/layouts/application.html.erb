@@ -16,11 +16,20 @@
   <meta property="og:title" content="<%= content_for?(:title) ? yield(:title) : "1mins — Deploy AI Agents in Under 1 Minute" %>">
   <meta property="og:description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "Deploy your own 24/7 AI assistant with Claude, ChatGPT, or Gemini. Telegram + webchat. No servers, no DevOps." %>">
   <meta property="og:site_name" content="1mins">
+  <meta property="og:image" content="https://1mins.in/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
   <%# Twitter Card %>
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<%= content_for?(:title) ? yield(:title) : "1mins — Deploy AI Agents in Under 1 Minute" %>">
   <meta name="twitter:description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "Deploy your own 24/7 AI assistant with Claude, ChatGPT, or Gemini. Live in under 1 minute." %>">
+  <meta name="twitter:image" content="https://1mins.in/og-image.png">
+
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- <meta name="google-site-verification" content="YOUR_CODE"> -->
 
   <%# JSON-LD Structured Data %>
   <% if content_for?(:json_ld) %>
