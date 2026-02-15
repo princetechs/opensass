@@ -1,4 +1,6 @@
 class AddPerformanceIndexes < ActiveRecord::Migration[8.0]
+  disable_ddl_transaction!
+  
   def change
     # Container cleanup queries performance
     add_index :containers, :stopped_at, algorithm: :concurrently
