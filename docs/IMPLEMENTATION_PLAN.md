@@ -78,6 +78,32 @@
 - [x] `HealthCheckSchedulerJob`
 - [x] `ApiTokenCleanupJob`
 
+## Warm Pool ✅ (Task 034)
+
+- [x] `Workers::WarmPoolManager` — maintain 1 stopped EC2 (~$0.80/mo)
+- [x] `IntentDetectionJob` — fires on New Project page visit
+- [x] `IdleReaperJob` — clean up warm instances idle >5 minutes
+- [x] WorkerNode states: `warm_stopped`, `starting`
+- [x] `PlacementScheduler` tries warm before cold provision
+- [x] Cloud-agnostic (AWS + Hetzner)
+
+## Live Config Updates ✅ (Task 033)
+
+- [x] `Containers::ConfigUpdater` — update API keys + Telegram tokens in running containers
+- [x] Settings UI for in-place config changes
+- [x] No container restart required for config updates
+
+## UI Improvements ✅
+
+- [x] Cancel button in plan card
+- [x] WebChat replaces port stat on project dashboard
+- [x] Reconfigure option inside Settings panel
+
+## Telegram Pairing ✅
+
+- [x] `PairingManager` reads OpenClaw format (`requests/{id}`)
+- [x] Shell escaping fixed for piped `tee` commands
+
 ---
 
 ## TODO / Planned
@@ -85,7 +111,6 @@
 ### Infrastructure
 - [ ] Elastic IP for management server
 - [ ] Pre-baked AMI with Docker + OpenClaw image
-- [ ] Warm worker pool (1 spare always ready)
 - [ ] Container migration between workers
 
 ### Features
@@ -95,7 +120,6 @@
 - [ ] Plan upgrade/downgrade flow
 - [ ] Multiple projects per tenant
 - [ ] Custom domain support (CNAME)
-- [ ] Telegram bot integration UI improvements
 
 ### Reliability
 - [ ] Worker health check job (SSH reachability)

@@ -103,6 +103,58 @@
 **Problem:** Original names (dplyr, OpenSass, OpenClawSaaS) didn't match the domain or product identity.
 **Solution:** Rebranded to **1mins.in** — "deploy in 1 minute." Domain: `1mins.in` with wildcard `*.1mins.in` for tenant subdomains.
 
+---
+
+## Warm Pool
+
+### Cold Start Latency
+**Problem:** Provisioning a new EC2 instance takes 3-5 minutes. Users wait too long after payment.
+**Solution:** `WarmPoolManager` maintains 1 stopped EC2 instance (~$0.80/mo EBS cost). `IntentDetectionJob` fires when user visits New Project page, ensuring a warm instance exists before they even pay. `PlacementScheduler` tries warm pool first — starting a stopped instance takes ~60s vs 3-5min cold provision.
+
+### Idle Warm Instances
+**Problem:** Warm instances could sit unused indefinitely if users don't complete payment.
+**Solution:** `IdleReaperJob` runs periodically and cleans up warm instances that have been idle for >5 minutes with no assignment.
+
+---
+
+## Live Configuration
+
+### API Key Changes Mid-Flight
+**Problem:** Users want to change API keys or Telegram tokens without destroying and re-provisioning containers.
+**Solution:** `Containers::ConfigUpdater` service writes updated config into running container via `docker cp` + `docker exec`, then triggers OpenClaw config reload. Settings UI exposes this as in-place edit.
+
+---
+
+## Telegram Pairing
+
+### OpenClaw Pairing Format
+**Problem:** OpenClaw stores pairing requests in `requests/{id}` format. PairingManager needed to read this correctly.
+**Solution:** Updated `PairingManager` to read OpenClaw's native format, iterating `requests/` directory entries.
+
+### Shell Escaping in Remote Commands
+**Problem:** SSH commands with special characters broke when piped through `tee` for logging.
+**Solution:** Fixed shell escaping by properly quoting commands passed through piped `tee`.
+
+---
+
+## Infrastructure Lessons
+
+### trustedProxies Exact IP Match
+**Problem:** OpenClaw's `trustedProxies` requires exact IP match for non-CIDR entries, not subnet guessing.
+**Solution:** Use exact Docker bridge IP or CIDR notation (`172.17.0.0/16`).
+
+### Docker Entrypoint Wipes Configs
+**Problem:** OpenClaw's Docker entrypoint overwrites config files on container start.
+**Solution:** Inject configs via `docker cp` after start, then restart the container to pick them up with `--allow-unconfigured`.
+
+### Session Lock Fix
+**Problem:** OpenClaw containers occasionally hit session lock errors preventing agent startup.
+**Solution:** Remove session files (`rm -rf sessions/`) and restart the container.
+
+---
+
+## Branding
+
 ### Design System
 **Colors:**
 - Background: `#0a0a0a` (near-black)

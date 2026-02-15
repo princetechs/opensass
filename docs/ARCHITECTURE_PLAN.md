@@ -82,6 +82,11 @@ Workers::NodeProvisioner
 ├── Launches instance, waits for SSH
 ├── Installs Docker + pulls OpenClaw image
 └── Marks worker ready
+
+Workers::WarmPoolManager
+├── .ensure_warm_instance         → Launch + stop 1 EC2 if none warm
+├── .claim_warm_instance(plan)    → Start a warm_stopped instance for use
+└── .warm_count                   → Number of warm_stopped workers
 ```
 
 ### Containers Namespace
@@ -100,6 +105,7 @@ Containers::HealthChecker     → Docker inspect + HTTP health check
 Containers::NginxUpdater      → Regenerate /etc/nginx/tenant-ports.conf
 Containers::ApiKeyResolver    → Resolve API keys from user/project/tenant
 Containers::TerminalService   → Docker exec sessions for web terminal
+Containers::ConfigUpdater     → Live-update API keys + Telegram tokens without restart
 ```
 
 ### Cloud Namespace
@@ -175,13 +181,17 @@ SSH credentials stored encrypted on `WorkerNode` (`ssh_private_key`, `ssh_user`)
 ### Worker State Machine
 ```
 provisioning → ready ⇄ full → draining → terminated
-                 ↓
-               error
+                 ↓                           ↑
+               error                         │
+                                             │
+warm_stopped → starting → ready ─────────────┘
 ```
 - `ready`: accepting new containers
 - `full`: at capacity (auto-set when allocated_memory + 1536 > total_memory OR container_count >= max_containers)
 - `draining`: marked for termination, no new containers
 - `terminated`: cloud instance destroyed
+- `warm_stopped`: pre-provisioned instance stopped (EBS-only cost ~$0.80/mo)
+- `starting`: warm instance being started for assignment
 
 ---
 
