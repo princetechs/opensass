@@ -68,8 +68,9 @@ class ProjectsController < BaseController
 
         @project.update(checkout_session_id: result["id"])
 
-        if result["url"]
-          redirect_to result["url"], allow_other_host: true
+        checkout_url = result["checkout_url"] || result["url"]
+        if checkout_url
+          redirect_to checkout_url, allow_other_host: true
           return
         end
       rescue Creem::Client::ApiError => e
@@ -98,8 +99,9 @@ class ProjectsController < BaseController
         subscription_id: result["id"]
       )
 
-      if result["url"]
-        redirect_to result["url"], allow_other_host: true
+      checkout_url = result["checkout_url"] || result["url"]
+      if checkout_url
+        redirect_to checkout_url, allow_other_host: true
         return
       end
     rescue Creem::Client::ApiError => e

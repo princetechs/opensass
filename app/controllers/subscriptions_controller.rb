@@ -46,7 +46,7 @@ class SubscriptionsController < ApplicationController
         metadata: { user_id: current_user.id.to_s, plan_id: plan[:id] }
       )
 
-      checkout_url = result["url"]
+      checkout_url = result["checkout_url"] || result["url"]
       if checkout_url.present?
         redirect_to checkout_url, allow_other_host: true
       else
