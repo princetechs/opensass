@@ -31,7 +31,7 @@ ActiveAdmin.register UserApiKey do
       key.masked_key
     end
     column :enabled do |key|
-      status_tag (key.enabled ? 'enabled' : 'disabled'), (key.enabled ? :yes : :no)
+      status_tag (key.enabled ? 'enabled' : 'disabled'), class: (key.enabled ? 'yes' : 'no')
     end
     column :created_at
     actions
@@ -55,7 +55,7 @@ ActiveAdmin.register UserApiKey do
         key.masked_key
       end
       row :enabled do |key|
-        status_tag (key.enabled ? 'enabled' : 'disabled'), (key.enabled ? :yes : :no)
+        status_tag (key.enabled ? 'enabled' : 'disabled'), class: (key.enabled ? 'yes' : 'no')
       end
       row :created_at
       row :updated_at

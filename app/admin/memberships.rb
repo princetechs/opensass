@@ -33,9 +33,9 @@ ActiveAdmin.register Membership do
     end
     column :status do |membership|
       if membership.accepted?
-        status_tag 'accepted', :ok
+        status_tag 'accepted', class: 'ok'
       else
-        status_tag 'pending', :warning
+        status_tag 'pending', class: 'warning'
       end
     end
     column :accepted_at
@@ -62,9 +62,9 @@ ActiveAdmin.register Membership do
       end
       row :status do |membership|
         if membership.accepted?
-          status_tag 'accepted', :ok
+          status_tag 'accepted', class: 'ok'
         else
-          status_tag 'pending', :warning
+          status_tag 'pending', class: 'warning'
         end
       end
       row :accepted_at

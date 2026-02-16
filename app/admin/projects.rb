@@ -32,7 +32,7 @@ ActiveAdmin.register Project do
       if project.container
         status_tag project.container.status
       else
-        status_tag 'no container', :error
+        status_tag 'no container', class: 'error'
       end
     end
     column :created_at
@@ -85,9 +85,9 @@ ActiveAdmin.register Project do
           row :host_port
           row :health_status do |container|
             if container.healthy?
-              status_tag 'healthy', :ok
+              status_tag 'healthy', class: 'ok'
             else
-              status_tag container.health_status || 'unknown', :error
+              status_tag container.health_status || 'unknown', class: 'error'
             end
           end
           row :uptime do |container|
@@ -108,7 +108,7 @@ ActiveAdmin.register Project do
         column :provider
         column :model_name
         column :enabled do |config|
-          status_tag (config.enabled ? 'enabled' : 'disabled'), (config.enabled ? :yes : :no)
+          status_tag (config.enabled ? 'enabled' : 'disabled'), class: (config.enabled ? 'yes' : 'no')
         end
         column :created_at
       end

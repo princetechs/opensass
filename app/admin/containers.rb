@@ -29,9 +29,9 @@ ActiveAdmin.register Container do
     end
     column :health_status do |container|
       if container.healthy?
-        status_tag 'healthy', :ok
+        status_tag 'healthy', class: 'ok'
       else
-        status_tag container.health_status || 'unknown', :error
+        status_tag container.health_status || 'unknown', class: 'error'
       end
     end
     column :host_port
@@ -60,9 +60,9 @@ ActiveAdmin.register Container do
       end
       row :health_status do |container|
         if container.healthy?
-          status_tag 'healthy', :ok
+          status_tag 'healthy', class: 'ok'
         else
-          status_tag container.health_status || 'unknown', :error
+          status_tag container.health_status || 'unknown', class: 'error'
         end
       end
       row :last_health_check

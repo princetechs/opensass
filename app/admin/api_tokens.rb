@@ -32,11 +32,11 @@ ActiveAdmin.register ApiToken do
     end
     column :status do |token|
       if token.revoked?
-        status_tag 'revoked', :error
+        status_tag 'revoked', class: 'error'
       elsif token.expired?
-        status_tag 'expired', :warning
+        status_tag 'expired', class: 'warning'
       else
-        status_tag 'active', :ok
+        status_tag 'active', class: 'ok'
       end
     end
     column :last_used_at
@@ -65,15 +65,15 @@ ActiveAdmin.register ApiToken do
       end
       row :status do |token|
         if token.revoked?
-          status_tag 'revoked', :error
+          status_tag 'revoked', class: 'error'
         elsif token.expired?
-          status_tag 'expired', :warning
+          status_tag 'expired', class: 'warning'
         else
-          status_tag 'active', :ok
+          status_tag 'active', class: 'ok'
         end
       end
       row :valid_for_use do |token|
-        status_tag (token.valid_for_use? ? 'yes' : 'no'), (token.valid_for_use? ? :yes : :no)
+        status_tag (token.valid_for_use? ? 'yes' : 'no'), class: (token.valid_for_use? ? 'yes' : 'no')
       end
       row :last_used_at
       row :expires_at
