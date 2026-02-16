@@ -39,11 +39,9 @@ class SubscriptionsController < ApplicationController
     plan = subscription_plan
 
     begin
-      polar = Polar::Client.new
-      result = polar.create_checkout(
+      creem = Creem::Client.new
+      result = creem.create_checkout(
         product_id: plan[:product_id],
-        customer_email: current_user.email,
-        customer_name: current_user.full_name.presence || current_user.email.split("@").first,
         success_url: success_subscriptions_url,
         metadata: { user_id: current_user.id.to_s, plan_id: plan[:id] }
       )
@@ -54,11 +52,11 @@ class SubscriptionsController < ApplicationController
       else
         redirect_to new_subscription_path, alert: "Could not create checkout session. Please try again."
       end
-    rescue Polar::Client::ApiError => e
-      Rails.logger.error "Polar checkout failed: #{e.message}"
+    rescue Creem::Client::ApiError => e
+      Rails.logger.error "Creem checkout failed: #{e.message}"
       redirect_to new_subscription_path, alert: "Payment error: #{e.message}"
     rescue StandardError => e
-      Rails.logger.error "Polar error: #{e.message}"
+      Rails.logger.error "Creem error: #{e.message}"
       redirect_to new_subscription_path, alert: "Unable to create payment session. Please try again."
     end
   end
@@ -83,7 +81,7 @@ class SubscriptionsController < ApplicationController
   def subscription_plan
     {
       id: "starter",
-      product_id: ENV.fetch("POLAR_PRODUCT_STANDARD", "d2325641-57a5-4305-bbec-1d8715e6e26b"),
+      product_id: ENV.fetch("CREEM_PRODUCT_STANDARD", "prod_3gt9LfYYn5HRboKSJb04ae"),
       name: "Starter",
       price: 44.10,
       currency: "USD",

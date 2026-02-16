@@ -57,13 +57,11 @@ class ProjectsController < BaseController
         @project.save
       end
 
-      # Create Polar checkout session
+      # Create Creem checkout session
       begin
-        polar = Polar::Client.new
-        result = polar.create_checkout(
-          product_id: @project.polar_product_id,
-          customer_name: current_user.full_name.presence || current_user.email.split("@").first,
-          customer_email: current_user.email,
+        creem = Creem::Client.new
+        result = creem.create_checkout(
+          product_id: @project.creem_product_id,
           success_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}",
           metadata: { user_id: current_user.id.to_s, project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s }
         )
@@ -74,8 +72,8 @@ class ProjectsController < BaseController
           redirect_to result["url"], allow_other_host: true
           return
         end
-      rescue Polar::Client::ApiError => e
-        Rails.logger.error("[Projects] Polar checkout failed: #{e.message}")
+      rescue Creem::Client::ApiError => e
+        Rails.logger.error("[Projects] Creem checkout failed: #{e.message}")
         # Fall through to project page — user can retry
       end
 
@@ -88,11 +86,9 @@ class ProjectsController < BaseController
 
   def checkout
     begin
-      polar = Polar::Client.new
-      result = polar.create_checkout(
-        product_id: @project.polar_product_id,
-        customer_name: current_user.full_name.presence || current_user.email.split("@").first,
-        customer_email: current_user.email,
+      creem = Creem::Client.new
+      result = creem.create_checkout(
+        product_id: @project.creem_product_id,
         success_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}",
         metadata: { user_id: current_user.id.to_s, project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s }
       )
@@ -106,8 +102,8 @@ class ProjectsController < BaseController
         redirect_to result["url"], allow_other_host: true
         return
       end
-    rescue Polar::Client::ApiError => e
-      Rails.logger.error("[Projects] Polar checkout failed: #{e.message}")
+    rescue Creem::Client::ApiError => e
+      Rails.logger.error("[Projects] Creem checkout failed: #{e.message}")
     end
 
     redirect_to @project, alert: "Could not create checkout session. Please try again."
@@ -121,13 +117,13 @@ class ProjectsController < BaseController
 
     @project.update!(subscription_status: "cancelled")
 
-    # Call Polar API to cancel subscription if subscription_id present
+    # Call Creem API to cancel subscription if subscription_id present
     if @project.subscription_id.present?
       begin
-        polar = Polar::Client.new
-        polar.cancel_subscription(@project.subscription_id)
+        creem = Creem::Client.new
+        creem.cancel_subscription(@project.subscription_id)
       rescue => e
-        Rails.logger.error("[Projects] Polar cancellation failed: #{e.message}")
+        Rails.logger.error("[Projects] Creem cancellation failed: #{e.message}")
         # Continue — local cancel still applies
       end
     end

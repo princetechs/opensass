@@ -19,7 +19,7 @@ Rails.application.routes.draw do
 
   # Payment webhooks
   namespace :webhooks do
-    post "polar", to: "polar#create"
+    post "creem", to: "creem#create"
   end
 
   # Dashboard
@@ -36,7 +36,7 @@ Rails.application.routes.draw do
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
-  # (Polar webhook registered above)
+  # (Creem webhook registered above)
 
   # Projects
   resources :projects do

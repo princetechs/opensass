@@ -2,7 +2,7 @@
 
 class BaseController < ApplicationController
   include TenantScoped
-  # include SubscriptionRequired  # Disabled — payments handled per-project via Polar
+  # include SubscriptionRequired  # Disabled — payments handled per-project via Creem
 
 end
 
