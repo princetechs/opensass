@@ -66,6 +66,7 @@ bin/rails tasks:status
 | 037 | Fix ActiveAdmin Forms | Complete |
 | 038 | Use-Case Blog Posts & Landing Page Links | Complete |
 | 039 | Umami Analytics (self-hosted, Docker) | Pending |
+| 040 | Competitive Response: Pricing, Free AI, Trial, NanoBot | Pending |
 
 ## Quick Commands
 
