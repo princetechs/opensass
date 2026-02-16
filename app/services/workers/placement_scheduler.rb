@@ -46,16 +46,20 @@ module Workers
     end
 
     def self.launch_new_worker(min_memory)
-      provider = CloudProvider.where(tenant_id: nil).active.first
+      # Prefer Hetzner (cheaper), fall back to AWS
+      provider = CloudProvider.where(tenant_id: nil).active.order(Arel.sql("CASE provider_type WHEN 'hetzner' THEN 0 WHEN 'aws' THEN 1 ELSE 2 END")).first
       raise "No cloud provider configured" unless provider
 
       # Always launch 4GB servers to pack multiple Standard (2GB) users.
       # c7i-flex.large (4GB, 2 vCPU) fits 2x Standard or 1x Pro.
       # Only launch bigger for Pro plans needing >4GB.
-      instance_type = if min_memory > 4096
-        provider.provider_type == "aws" ? "m7i-flex.large" : "CX32"
+      instance_type = case provider.provider_type
+      when "aws"
+        min_memory > 4096 ? "m7i-flex.large" : "c7i-flex.large"
+      when "hetzner"
+        min_memory > 4096 ? "cpx31" : (provider.default_size || "cpx21")
       else
-        provider.provider_type == "aws" ? "c7i-flex.large" : "CX22"
+        provider.default_size || "cpx21"
       end
 
       Workers::NodeProvisioner.call(
