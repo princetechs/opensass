@@ -316,14 +316,14 @@
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
       <% [
-        ["Email & Inbox", "Read, summarize, draft replies, and manage your email automatically", "ai-email-assistant-manage-inbox-automatically"],
-        ["Calendar & Scheduling", "Get reminders, plan your week, take meeting notes, sync across timezones", "ai-calendar-scheduling-assistant-guide"],
-        ["Customer Support", "Answer tickets, handle FAQs, route complex issues to humans", "ai-customer-support-bot-small-business"],
-        ["Research & Analysis", "Search the web, summarize documents, compare options, generate reports", "ai-research-assistant-web-search-reports"],
-        ["Smart Home", "Control devices, set routines, monitor cameras, get weather alerts", "ai-smart-home-assistant-control-devices"],
-        ["Finance & Tracking", "Track expenses, manage subscriptions, compare quotes, do your taxes", "ai-finance-tracking-expense-management"],
-        ["Translation", "Real-time message translation in any language, across all your chats", "ai-real-time-translation-multilingual-chat"],
-        ["DevOps & Code", "Monitor servers, run scripts, deploy code, manage infrastructure from chat", "ai-devops-assistant-server-monitoring-chat"]
+        ["Email & Inbox", "Read, summarize, draft replies, and manage your email automatically", "ai-email-inbox-management"],
+        ["Calendar & Scheduling", "Get reminders, plan your week, take meeting notes, sync across timezones", "ai-calendar-management"],
+        ["Customer Support", "Answer tickets, handle FAQs, route complex issues to humans", "ai-customer-support-agent"],
+        ["Research & Analysis", "Search the web, summarize documents, compare options, generate reports", "ai-research-document-analysis"],
+        ["Smart Home", "Control devices, set routines, monitor cameras, get weather alerts", "ai-smart-home-telegram-control"],
+        ["Finance & Tracking", "Track expenses, manage subscriptions, compare quotes, do your taxes", "ai-personal-finance-expense-tracking"],
+        ["Translation", "Real-time message translation in any language, across all your chats", "ai-real-time-translation"],
+        ["DevOps & Code", "Monitor servers, run scripts, deploy code, manage infrastructure from chat", "ai-devops-chatops-automation"]
       ].each do |title, desc, slug| %>
         <a href="/blog/<%= slug %>" style="text-decoration: none; color: inherit;">
           <div style="padding: 1.25rem; background: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-md); transition: all 0.2s; cursor: pointer;" onmouseover="this.style.borderColor='var(--primary)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border-default)'; this.style.transform='translateY(0)'">
