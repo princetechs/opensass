@@ -64,7 +64,8 @@ bin/rails tasks:status
 | 035 | Replace Dodo Payments with Polar.sh → Creem.io | Complete |
 | 036 | Blog Content Marketing System | Complete |
 | 037 | Fix ActiveAdmin Forms | Complete |
-| 038 | Use-Case Blog Posts & Landing Page Links | In Progress |
+| 038 | Use-Case Blog Posts & Landing Page Links | Complete |
+| 039 | Umami Analytics (self-hosted, Docker) | Pending |
 
 ## Quick Commands
 
