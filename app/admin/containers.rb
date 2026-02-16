@@ -1,8 +1,11 @@
 ActiveAdmin.register Container do
   menu priority: 4
 
-  # Permit parameters
-  permit_params :project_id, :docker_id, :host_port, :status, :health_status
+  # Disable new action since containers are provisioned automatically
+  actions :all, except: [:new, :create]
+
+  # Permit parameters (for updates only)
+  permit_params :health_status
 
   # Filters
   filter :project
@@ -75,15 +78,15 @@ ActiveAdmin.register Container do
     end
   end
 
-  # Form
+  # Form (for edit only - health_status updates)
   form do |f|
     f.semantic_errors
     f.inputs 'Container Details' do
-      f.input :project, as: :select, collection: Project.all.map { |p| [p.name, p.id] }
-      f.input :docker_id
-      f.input :host_port
-      f.input :status, as: :select, collection: ['created', 'running', 'stopped', 'error', 'removed']
-      f.input :health_status
+      f.input :project, as: :select, collection: Project.all.map { |p| [p.name, p.id] }, input_html: { disabled: true }
+      f.input :docker_id, input_html: { disabled: true }
+      f.input :host_port, input_html: { disabled: true }
+      f.input :status, input_html: { disabled: true }, hint: 'Status is managed by AASM state machine'
+      f.input :health_status, hint: 'Only field that can be manually updated'
     end
     f.actions
   end

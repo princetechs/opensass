@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_15_002629) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_16_152722) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -126,6 +126,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_15_002629) do
     t.index ["tenant_id"], name: "index_memberships_on_tenant_id"
     t.index ["user_id", "tenant_id"], name: "index_memberships_on_user_id_and_tenant_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "posts", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.text "body", null: false
+    t.string "meta_description"
+    t.string "meta_keywords"
+    t.datetime "published_at"
+    t.string "author_name"
+    t.integer "reading_time_minutes"
+    t.boolean "featured", default: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_posts_on_slug", unique: true
   end
 
   create_table "projects", force: :cascade do |t|

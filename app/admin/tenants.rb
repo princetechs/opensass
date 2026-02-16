@@ -100,11 +100,12 @@ ActiveAdmin.register Tenant do
   form do |f|
     f.semantic_errors
     f.inputs 'Tenant Details' do
-      f.input :name
-      f.input :subdomain
-      f.input :plan, as: :select, collection: Tenant.plans
+      f.input :name, required: true
+      f.input :subdomain, required: true, hint: 'Must start with letter, lowercase letters/numbers/hyphens only'
+      f.input :plan, as: :select, collection: Tenant.plans, required: true
       f.input :active
       f.input :trial_ends_at, as: :datetime_select
+      f.input :settings, as: :text, hint: 'JSON format settings (optional)'
     end
     f.actions
   end
