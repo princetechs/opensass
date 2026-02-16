@@ -83,7 +83,7 @@ gem "lograge"
 gem "http"
 
 # DodoPayments SDK
-gem "dodopayments", "~> 1.75.0"
+gem "dodopayments", "~> 1.81.1"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

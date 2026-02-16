@@ -163,7 +163,7 @@ GEM
     docker-api (2.4.0)
       excon (>= 0.64.0)
       multi_json
-    dodopayments (1.75.1)
+    dodopayments (1.81.1)
       cgi
       connection_pool
     domain_name (0.6.20240107)
@@ -627,7 +627,7 @@ DEPENDENCIES
   debug
   devise
   docker-api (~> 2.2)
-  dodopayments (~> 1.75.0)
+  dodopayments (~> 1.81.1)
   dotenv-rails
   factory_bot_rails
   faker
