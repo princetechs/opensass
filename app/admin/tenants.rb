@@ -104,7 +104,7 @@ ActiveAdmin.register Tenant do
       f.input :subdomain
       f.input :plan, as: :select, collection: Tenant.plans
       f.input :active
-      f.input :trial_ends_at, as: :datepicker
+      f.input :trial_ends_at, as: :datetime_select
     end
     f.actions
   end

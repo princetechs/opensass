@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>1mins Blog</title>
+    <description>Guides, tutorials, and insights about AI hosting, OpenClaw, and personal AI assistants</description>
+    <link>https://1mins.in/blog</link>
+    <atom:link href="https://1mins.in/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <language>en-us</language>
+    <lastBuildDate><%= Time.current.rfc2822 %></lastBuildDate>
+    <generator>1mins Rails Blog System</generator>
+    
+    <% @posts.each do |post| %>
+    <item>
+      <title><%= post.title %></title>
+      <description><![CDATA[<%= post.excerpt(300) %>]]></description>
+      <link>https://1mins.in<%= blog_post_path(post) %></link>
+      <guid isPermaLink="true">https://1mins.in<%= blog_post_path(post) %></guid>
+      <pubDate><%= post.published_at.rfc2822 %></pubDate>
+      <author><%= post.author_name || "1mins Team" %></author>
+      <category>AI Hosting</category>
+    </item>
+    <% end %>
+  </channel>
+</rss>

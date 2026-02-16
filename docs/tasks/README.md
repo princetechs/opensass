@@ -61,6 +61,8 @@ bin/rails tasks:status
 | 032 | Cancel & Reactivate Subscription | Complete |
 | 033 | Live Config Update (API Key & Telegram) | Complete |
 | 034 | Warm Pool & Intent-Based Pre-Provisioning | Complete |
+| 035 | Replace Dodo Payments with Polar.sh | In Progress |
+| 036 | Blog Content Marketing System | In Progress |
 
 ## Quick Commands
 

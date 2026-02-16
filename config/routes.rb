@@ -87,6 +87,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # Blog
+  get "blog", to: "blog#index"
+  get "blog/feed.xml", to: "blog#feed", defaults: { format: "xml" }
+  get "blog/:slug", to: "blog#show", as: :blog_post
+
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check
 end

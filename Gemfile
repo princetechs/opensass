@@ -62,6 +62,9 @@ gem "pagy"
 # State machine
 gem "aasm"
 
+# Markdown rendering
+gem "redcarpet"
+
 
 # PostgreSQL (primary database for all environments)
 gem "pg"

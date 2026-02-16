@@ -57,7 +57,7 @@ ActiveAdmin.register Post do
       f.input :slug, hint: "Leave blank to auto-generate from title"
       f.input :author_name
       f.input :featured
-      f.input :published_at, as: :datetime_picker, hint: "Leave blank for draft"
+      f.input :published_at, as: :datetime_select, hint: "Leave blank for draft"
     end
     
     f.inputs "SEO" do

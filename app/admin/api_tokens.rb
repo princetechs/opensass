@@ -90,7 +90,7 @@ ActiveAdmin.register ApiToken do
       f.input :name
       f.input :user, as: :select, collection: User.all.map { |u| [u.full_name, u.id] }
       f.input :tenant, as: :select, collection: Tenant.all.map { |t| [t.name, t.id] }
-      f.input :expires_at, as: :datepicker
+      f.input :expires_at, as: :datetime_select
     end
     f.actions
   end

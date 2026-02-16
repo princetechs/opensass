@@ -80,7 +80,7 @@ ActiveAdmin.register Membership do
       f.input :user, as: :select, collection: User.all.map { |u| [u.full_name, u.id] }
       f.input :tenant, as: :select, collection: Tenant.all.map { |t| [t.name, t.id] }
       f.input :role, as: :select, collection: Membership.roles
-      f.input :accepted_at, as: :datepicker
+      f.input :accepted_at, as: :datetime_select
     end
     f.actions
   end

@@ -54,7 +54,6 @@ ActiveAdmin.register Container do
         container.docker_name
       end
       row :host_port
-      row :image_name
       row :status do |container|
         status_tag container.status
       end
@@ -83,7 +82,6 @@ ActiveAdmin.register Container do
       f.input :project, as: :select, collection: Project.all.map { |p| [p.name, p.id] }
       f.input :docker_id
       f.input :host_port
-      f.input :image_name
       f.input :status, as: :select, collection: ['created', 'running', 'stopped', 'error', 'removed']
       f.input :health_status
     end
