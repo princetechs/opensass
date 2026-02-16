@@ -2,7 +2,7 @@
 
 class ServerPlan
   attr_reader :id, :provider, :name, :display_name, :vcpus, :ram_gb, :disk_gb,
-              :price_cents, :regions, :featured, :internal, :dodo_product_id
+              :price_cents, :regions, :featured, :internal, :polar_product_id
 
   def initialize(attrs = {})
     attrs.each { |k, v| instance_variable_set(:"@#{k}", v) }
@@ -30,15 +30,15 @@ class ServerPlan
     {
       id: "standard", provider: "aws", name: "t3.small",
       display_name: "Starter", vcpus: 2, ram_gb: 2, disk_gb: 20,
-      price_cents: 4900, featured: false, internal: false,
-      dodo_product_id: ENV.fetch("DODO_PRODUCT_STARTER", "pdt_0NYOm4GxsvBT6TeplkYAg"),
+      price_cents: 4410, featured: false, internal: false,
+      polar_product_id: ENV.fetch("POLAR_PRODUCT_STANDARD", "d2325641-57a5-4305-bbec-1d8715e6e26b"),
       regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
     },
     {
       id: "pro", provider: "aws", name: "c7i-flex.large",
       display_name: "Pro", vcpus: 2, ram_gb: 4, disk_gb: 40,
-      price_cents: 6500, featured: true, internal: false,
-      dodo_product_id: ENV.fetch("DODO_PRODUCT_PRO", "pdt_0NYOm4Hhy6NnuqX3eEImm"),
+      price_cents: 5720, featured: true, internal: false,
+      polar_product_id: ENV.fetch("POLAR_PRODUCT_PRO", "0ca6c162-4d46-4bfc-b458-4909e662d3a3"),
       regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
     }
   ].freeze
@@ -60,27 +60,6 @@ class ServerPlan
       plans.reject(&:internal)
     end
 
-    def sync_prices!
-      client = Dodo::Client.new
-      synced = PLAN_DEFINITIONS.map do |defn|
-        attrs = defn.dup
-        begin
-          product = client.fetch_product(defn[:dodo_product_id])
-          if product && product["price"]
-            price_data = product["price"]
-            # price_data is a Hash like {"type":"recurring_price","price":4900,"currency":"USD",...}
-            attrs[:price_cents] = price_data["price"].to_i if price_data.is_a?(Hash)
-          end
-        rescue => e
-          Rails.logger.warn("[ServerPlan] Failed to fetch price for #{defn[:id]}: #{e.message}")
-        end
-        new(attrs)
-      end
-      @cached_plans = synced
-      @cache_time = Time.current
-      synced
-    end
-
     def reset_cache!
       @cached_plans = nil
       @cache_time = nil
@@ -93,14 +72,9 @@ class ServerPlan
         return @cached_plans
       end
 
-      begin
-        sync_prices!
-      rescue => e
-        Rails.logger.warn("[ServerPlan] Price sync failed, using defaults: #{e.message}")
-        @cached_plans = PLAN_DEFINITIONS.map { |d| new(d) }
-        @cache_time = Time.current
-        @cached_plans
-      end
+      @cached_plans = PLAN_DEFINITIONS.map { |d| new(d) }
+      @cache_time = Time.current
+      @cached_plans
     end
   end
 

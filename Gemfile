@@ -82,8 +82,7 @@ gem "lograge"
 # HTTP client for payment API calls
 gem "http"
 
-# DodoPayments SDK
-gem "dodopayments", "~> 1.75.0"
+# Polar payments (REST API, no gem needed)
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

@@ -37,32 +37,29 @@ class SubscriptionsController < ApplicationController
 
   def create
     plan = subscription_plan
-    
-    begin
-      unless DodoPaymentsHelper.configured?
-        redirect_to new_subscription_path, alert: 'Payment system is not configured. Please contact support.'
-        return
-      end
 
-      # Create checkout session using official DodoPayments SDK
-      session = DODO_CLIENT.checkout_sessions.create(
-        product_cart: [
-          { product_id: plan[:product_id], quantity: 1 }
-        ],
-        return_url: success_subscriptions_url,
-        metadata: {
-          user_id: current_user.id.to_s,
-          plan_id: plan[:id]
-        }
+    begin
+      polar = Polar::Client.new
+      result = polar.create_checkout(
+        product_id: plan[:product_id],
+        customer_email: current_user.email,
+        customer_name: current_user.full_name.presence || current_user.email.split("@").first,
+        success_url: success_subscriptions_url,
+        metadata: { user_id: current_user.id.to_s, plan_id: plan[:id] }
       )
-      
-      redirect_to session.checkout_url, allow_other_host: true
-    rescue Dodopayments::Errors::APIError => e
-      Rails.logger.error "DodoPayments checkout failed: #{e.message}"
+
+      checkout_url = result["url"]
+      if checkout_url.present?
+        redirect_to checkout_url, allow_other_host: true
+      else
+        redirect_to new_subscription_path, alert: "Could not create checkout session. Please try again."
+      end
+    rescue Polar::Client::ApiError => e
+      Rails.logger.error "Polar checkout failed: #{e.message}"
       redirect_to new_subscription_path, alert: "Payment error: #{e.message}"
     rescue StandardError => e
-      Rails.logger.error "DodoPayments error: #{e.message}"
-      redirect_to new_subscription_path, alert: 'Unable to create payment session. Please try again.'
+      Rails.logger.error "Polar error: #{e.message}"
+      redirect_to new_subscription_path, alert: "Unable to create payment session. Please try again."
     end
   end
 
@@ -72,7 +69,6 @@ class SubscriptionsController < ApplicationController
   end
 
   def cancel
-    # Payment cancelled page - Dodo return URL
     @message = 'Payment was cancelled. You can try again anytime.'
   end
 
@@ -85,15 +81,15 @@ class SubscriptionsController < ApplicationController
   end
 
   def subscription_plan
-    { 
-      id: 'starter', 
-      product_id: ENV.fetch('DODO_PRODUCT_ID', 'pdt_0NY8nZ4AvlcVQjFe0fSyv'),
-      name: 'Starter', 
-      price: 7, 
-      currency: 'USD',
-      interval: 'month',
+    {
+      id: "starter",
+      product_id: ENV.fetch("POLAR_PRODUCT_STANDARD", "d2325641-57a5-4305-bbec-1d8715e6e26b"),
+      name: "Starter",
+      price: 44.10,
+      currency: "USD",
+      interval: "month",
       duration: 1.month,
-      description: 'Full access to all features, billed monthly'
+      description: "Full access to all features, billed monthly"
     }
   end
 end

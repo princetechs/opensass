@@ -57,25 +57,25 @@ class ProjectsController < BaseController
         @project.save
       end
 
-      # Create Dodo checkout session
+      # Create Polar checkout session
       begin
-        dodo = Dodo::Client.new
-        result = dodo.create_subscription(
-          product_id: @project.dodo_product_id,
+        polar = Polar::Client.new
+        result = polar.create_checkout(
+          product_id: @project.polar_product_id,
           customer_name: current_user.full_name.presence || current_user.email.split("@").first,
           customer_email: current_user.email,
-          metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
-          return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
+          success_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}",
+          metadata: { user_id: current_user.id.to_s, project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s }
         )
 
-        @project.update(checkout_session_id: result["subscription_id"])
+        @project.update(checkout_session_id: result["id"])
 
-        if result["payment_link"]
-          redirect_to result["payment_link"], allow_other_host: true
+        if result["url"]
+          redirect_to result["url"], allow_other_host: true
           return
         end
-      rescue Dodo::Client::ApiError => e
-        Rails.logger.error("[Projects] Dodo checkout failed: #{e.message}")
+      rescue Polar::Client::ApiError => e
+        Rails.logger.error("[Projects] Polar checkout failed: #{e.message}")
         # Fall through to project page — user can retry
       end
 
@@ -88,26 +88,26 @@ class ProjectsController < BaseController
 
   def checkout
     begin
-      dodo = Dodo::Client.new
-      result = dodo.create_subscription(
-        product_id: @project.dodo_product_id,
+      polar = Polar::Client.new
+      result = polar.create_checkout(
+        product_id: @project.polar_product_id,
         customer_name: current_user.full_name.presence || current_user.email.split("@").first,
         customer_email: current_user.email,
-        metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
-        return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
+        success_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}",
+        metadata: { user_id: current_user.id.to_s, project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s }
       )
 
       @project.update(
-        checkout_session_id: result["subscription_id"],
-        subscription_id: result["subscription_id"]
+        checkout_session_id: result["id"],
+        subscription_id: result["id"]
       )
 
-      if result["payment_link"]
-        redirect_to result["payment_link"], allow_other_host: true
+      if result["url"]
+        redirect_to result["url"], allow_other_host: true
         return
       end
-    rescue Dodo::Client::ApiError => e
-      Rails.logger.error("[Projects] Dodo checkout failed: #{e.message}")
+    rescue Polar::Client::ApiError => e
+      Rails.logger.error("[Projects] Polar checkout failed: #{e.message}")
     end
 
     redirect_to @project, alert: "Could not create checkout session. Please try again."
@@ -121,13 +121,13 @@ class ProjectsController < BaseController
 
     @project.update!(subscription_status: "cancelled")
 
-    # Call Dodo API to cancel subscription if subscription_id present
+    # Call Polar API to cancel subscription if subscription_id present
     if @project.subscription_id.present?
       begin
-        dodo = Dodo::Client.new
-        dodo.cancel_subscription(@project.subscription_id)
+        polar = Polar::Client.new
+        polar.cancel_subscription(@project.subscription_id)
       rescue => e
-        Rails.logger.error("[Projects] Dodo cancellation failed: #{e.message}")
+        Rails.logger.error("[Projects] Polar cancellation failed: #{e.message}")
         # Continue — local cancel still applies
       end
     end

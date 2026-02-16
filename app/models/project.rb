@@ -21,8 +21,8 @@ class Project < ApplicationRecord
     ServerPlan.find(server_plan) if server_plan.present?
   end
 
-  def dodo_product_id
-    server_plan_info&.dodo_product_id
+  def polar_product_id
+    server_plan_info&.polar_product_id
   end
 
   # Callbacks
