@@ -384,7 +384,7 @@ input[type="checkbox"] { width: 1.125rem; height: 1.125rem; cursor: pointer; acc
 .plan-card:hover, .provider-card:hover { border-color: var(--border-emphasis) !important; transform: translateY(-1px); }
 
 /* Pricing */
-.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
 .pricing-card {
   background: var(--bg-card); border: 1px solid var(--border-default);
   border-radius: var(--radius-md); padding: 2rem;

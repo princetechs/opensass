@@ -25,20 +25,20 @@ class PassUpgradeJob < ApplicationJob
   def upgrade_to_starter(project)
     return if project.subscription_id.blank?
 
-    starter_plan = ServerPlan.find("starter")
-    return unless starter_plan
+    standard_plan = ServerPlan.find("standard")
+    return unless standard_plan
 
     client = Creem::Client.new
     client.upgrade_subscription(
       project.subscription_id,
-      starter_plan.creem_product_id
+      standard_plan.creem_product_id
     )
 
     project.update!(
-      server_plan: "starter",
+      server_plan: "standard",
       pass_expires_at: nil
     )
 
-    Rails.logger.info("[PassUpgradeJob] Upgraded project #{project.id} from pass to starter")
+    Rails.logger.info("[PassUpgradeJob] Upgraded project #{project.id} from pass to standard")
   end
 end

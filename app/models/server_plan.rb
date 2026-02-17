@@ -28,28 +28,18 @@ class ServerPlan
     is_pass == true
   end
 
-  # Default regions (handled internally, not shown to user)
   DEFAULT_AWS_REGION = "ap-south-1"
   DEFAULT_HETZNER_REGION = "ash"
 
   PLAN_DEFINITIONS = [
     {
       id: "pass", provider: "hetzner", name: "cpx21",
-      display_name: "7-Day Pass", vcpus: 3, ram_gb: 1, disk_gb: 40,
+      display_name: "7-Day Pass", vcpus: 3, ram_gb: 2, disk_gb: 40,
       price_cents: 200, featured: false, internal: false,
-      is_pass: true, pass_days: 7, upgrades_to: "starter",
-      memory_limit_mb: 1024,
-      description: "Try for 7 days. Auto-upgrades to Starter.",
+      is_pass: true, pass_days: 7, upgrades_to: "standard",
+      memory_limit_mb: 1536,
+      description: "Try for 7 days. Auto-upgrades to Standard.",
       creem_product_id: ENV.fetch("CREEM_PRODUCT_PASS", "prod_77SBrRLsqYSJxeipsV3nVk"),
-      regions: [{ id: DEFAULT_HETZNER_REGION, name: "Ashburn, US" }]
-    },
-    {
-      id: "starter", provider: "hetzner", name: "cpx21",
-      display_name: "Starter", vcpus: 3, ram_gb: 1, disk_gb: 40,
-      price_cents: 699, featured: false, internal: false,
-      memory_limit_mb: 1024,
-      description: "Perfect for personal AI assistants.",
-      creem_product_id: ENV.fetch("CREEM_PRODUCT_STARTER", "prod_6KyFjvfWCtioqiDZvKz7yr"),
       regions: [{ id: DEFAULT_HETZNER_REGION, name: "Ashburn, US" }]
     },
     {
@@ -57,7 +47,7 @@ class ServerPlan
       display_name: "Standard", vcpus: 3, ram_gb: 2, disk_gb: 40,
       price_cents: 999, featured: true, internal: false,
       memory_limit_mb: 1536,
-      description: "For power users. More memory, more channels.",
+      description: "For personal AI assistants and daily use.",
       creem_product_id: ENV.fetch("CREEM_PRODUCT_STANDARD", "prod_77hXlpuuhaEhE9pxQXKzo3"),
       regions: [{ id: DEFAULT_HETZNER_REGION, name: "Ashburn, US" }]
     },
