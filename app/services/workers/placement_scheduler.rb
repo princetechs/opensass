@@ -8,12 +8,16 @@ module Workers
       required_memory = plan == "pro" ? 3840 : 1792
       required_cpus = plan == "pro" ? 2.0 : 0.75
 
-      # Find existing worker with capacity (best fit — least free space that still fits)
+      # Find existing worker with capacity (prefer Hetzner, then best-fit)
       worker = WorkerNode.ready
+        .joins(:cloud_provider)
         .where("total_memory_mb - allocated_memory_mb >= ?", required_memory)
         .where("total_cpus - allocated_cpus >= ?", required_cpus)
         .where("container_count < max_containers")
-        .order(Arel.sql("(total_memory_mb - allocated_memory_mb) ASC"))
+        .order(
+          Arel.sql("CASE cloud_providers.provider_type WHEN 'hetzner' THEN 0 WHEN 'aws' THEN 1 ELSE 2 END"),
+          Arel.sql("(total_memory_mb - allocated_memory_mb) ASC")
+        )
         .lock("FOR UPDATE SKIP LOCKED")
         .first
 
@@ -46,21 +50,10 @@ module Workers
     end
 
     def self.launch_new_worker(min_memory)
-      # Prefer Hetzner (cheaper), fall back to AWS
-      provider = CloudProvider.where(tenant_id: nil).active.order(Arel.sql("CASE provider_type WHEN 'hetzner' THEN 0 WHEN 'aws' THEN 1 ELSE 2 END")).first
+      provider = CloudProvider.platform.prefer_hetzner.first
       raise "No cloud provider configured" unless provider
 
-      # Always launch 4GB servers to pack multiple Standard (2GB) users.
-      # c7i-flex.large (4GB, 2 vCPU) fits 2x Standard or 1x Pro.
-      # Only launch bigger for Pro plans needing >4GB.
-      instance_type = case provider.provider_type
-      when "aws"
-        min_memory > 4096 ? "m7i-flex.large" : "c7i-flex.large"
-      when "hetzner"
-        min_memory > 4096 ? "cpx31" : (provider.default_size || "cpx21")
-      else
-        provider.default_size || "cpx21"
-      end
+      instance_type = provider.default_instance_type(min_memory)
 
       Workers::NodeProvisioner.call(
         cloud_provider: provider,
