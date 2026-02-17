@@ -1,0 +1,28 @@
+{
+  "name": "opensass",
+  "version": "1.0.0",
+  "description": "This README would normally document whatever steps are necessary to get the application up and running.",
+  "main": "tailwind-active_admin.config.js",
+  "directories": {
+    "doc": "docs",
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/princetechs/opensass.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/princetechs/opensass/issues"
+  },
+  "homepage": "https://github.com/princetechs/opensass#readme",
+  "dependencies": {
+    "@playwright/test": "^1.58.2"
+  }
+}
