@@ -32,20 +32,24 @@
       <h2 style="margin-top: 0; margin-bottom: 0.25rem;">Choose Plan</h2>
       <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Select the hardware for your agent. You can upgrade later.</p>
 
-      <div class="plan-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div class="plan-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
         <% @server_plans.each do |plan| %>
-          <label class="plan-card" style="display: block; cursor: pointer; padding: 1.5rem; border-radius: 12px; border: 2px solid var(--border-default); background: var(--bg-surface); transition: all 0.2s; position: relative;">
+          <label class="plan-card" style="display: block; cursor: pointer; padding: 1.25rem; border-radius: 12px; border: 2px solid var(--border-default); background: var(--bg-surface); transition: all 0.2s; position: relative;">
             <input type="radio" name="project[server_plan]" value="<%= plan.id %>" style="position: absolute; opacity: 0;" <%= 'checked' if plan.featured %>>
             <% if plan.featured %>
               <span style="position: absolute; top: -10px; right: 12px; background: var(--gradient-primary); color: white; font-size: 0.65rem; font-weight: 700; padding: 2px 10px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em;">Popular</span>
             <% end %>
-            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-primary);"><%= plan.display_name %></div>
-            <div style="display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
-              <span>• <%= plan.vcpus %> vCPU</span>
+            <% if plan.pass? %>
+              <span style="position: absolute; top: -10px; right: 12px; background: var(--bg-surface); color: var(--primary); font-size: 0.65rem; font-weight: 700; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--primary); text-transform: uppercase; letter-spacing: 0.05em;">Try it</span>
+            <% end %>
+            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; color: var(--text-primary);"><%= plan.display_name %></div>
+            <% if plan.description.present? %>
+              <div style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.5rem;"><%= plan.description %></div>
+            <% end %>
+            <div style="display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
               <span><%= plan.ram_gb %> GB RAM</span>
-              <span><%= plan.disk_gb %> GB SSD</span>
             </div>
-            <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);"><%= plan.price_label %></div>
+            <div style="font-size: 1.4rem; font-weight: 800; color: var(--primary);"><%= plan.price_label %></div>
           </label>
         <% end %>
       </div>
@@ -59,19 +63,11 @@
       <div class="form-group">
         <label>AI Provider</label>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem;">
-          <!-- 1mins AI (default - no key needed) -->
-          <label class="provider-card" id="platform-card" style="display: block; cursor: pointer; padding: 1.25rem 1rem; border-radius: 10px; border: 2px solid var(--primary); background: rgba(239, 68, 68, 0.05); text-align: center; transition: all 0.2s;">
-            <input type="radio" name="api_key_provider" value="platform" style="position: absolute; opacity: 0;" checked>
-            <div style="font-weight: 700; font-size: 1rem; color: var(--primary);">1mins AI</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">$17 credits included</div>
-            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 0.25rem;">No API key needed</div>
-          </label>
-          <!-- Bring your own key -->
-          <label class="provider-card" id="byok-card" style="display: block; cursor: pointer; padding: 1.25rem 1rem; border-radius: 10px; border: 2px solid var(--border-default); background: var(--bg-surface); text-align: center; transition: all 0.2s;">
-            <input type="radio" name="api_key_provider" value="byok" style="position: absolute; opacity: 0;">
-            <div style="font-weight: 700; font-size: 1rem; color: var(--text-primary);">Bring Your Own Key</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">Unlimited usage</div>
-            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 0.25rem;">Use your own API key</div>
+          <!-- Bring your own key (default) -->
+          <label class="provider-card" id="byok-card" style="display: block; cursor: pointer; padding: 1.25rem 1rem; border-radius: 10px; border: 2px solid var(--primary); background: rgba(239, 68, 68, 0.05); text-align: center; transition: all 0.2s; grid-column: 1 / -1;">
+            <input type="radio" name="api_key_provider" value="byok" style="position: absolute; opacity: 0;" checked>
+            <div style="font-weight: 700; font-size: 1rem; color: var(--text-primary);">Bring Your Own API Key (BYOK)</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Use your Claude, ChatGPT, or Gemini key. No AI cost markup.</div>
           </label>
         </div>
       </div>
@@ -118,12 +114,7 @@
         </div>
       </div>
 
-      <!-- Platform AI info -->
-      <div id="platform-info" style="margin-top: 1rem; padding: 1rem; background: rgba(239, 68, 68, 0.03); border: 1px solid rgba(239, 68, 68, 0.1); border-radius: 8px;">
-        <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
-          <strong style="color: var(--text-primary);">$17/mo AI credits included</strong> with your plan. Powered by Claude Sonnet. Switch to your own API key anytime from project settings for unlimited usage.
-        </div>
-      </div>
+      <!-- BYOK is the only option for now -->
     </div>
 
     <!-- Telegram Bot Token -->
@@ -156,25 +147,12 @@ document.addEventListener('DOMContentLoaded', function() {
   };
 
   const byokSection = document.getElementById('byok-section');
-  const platformInfo = document.getElementById('platform-info');
-  const platformCard = document.getElementById('platform-card');
   const byokCard = document.getElementById('byok-card');
   const keyLabel = document.getElementById('key-label');
   const keyInput = document.getElementById('api_key_value');
   const keyHelp = document.getElementById('key-help');
-  const topRadios = document.querySelectorAll('input[name="api_key_provider"]');
   const byokRadios = document.querySelectorAll('input[name="byok_provider"]');
   const byokProviderCards = document.querySelectorAll('.byok-provider');
-
-  function toggleByokSection(showByok) {
-    byokSection.style.display = showByok ? 'block' : 'none';
-    platformInfo.style.display = showByok ? 'none' : 'block';
-    platformCard.style.borderColor = showByok ? 'var(--border-default)' : 'var(--primary)';
-    platformCard.style.background = showByok ? 'var(--bg-surface)' : 'rgba(239, 68, 68, 0.05)';
-    byokCard.style.borderColor = showByok ? 'var(--primary)' : 'var(--border-default)';
-    byokCard.style.background = showByok ? 'rgba(239, 68, 68, 0.05)' : 'var(--bg-surface)';
-    if (!showByok) keyInput.value = '';
-  }
 
   function updateByokUI(provider) {
     const config = providerConfigs[provider];
@@ -190,16 +168,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Initial state: platform selected
-  toggleByokSection(false);
+  // Initial state: BYOK selected, show provider section
+  byokSection.style.display = 'block';
   updateByokUI('anthropic_subscription');
-
-  // Top-level toggle: platform vs BYOK
-  topRadios.forEach(radio => {
-    radio.addEventListener('change', function() {
-      toggleByokSection(this.value === 'byok');
-    });
-  });
 
   // BYOK provider selection
   byokRadios.forEach(radio => {
@@ -215,11 +186,15 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
-  // Card clicks for top-level
-  [platformCard, byokCard].forEach(card => {
+  // Plan card selection styling
+  document.querySelectorAll('.plan-card').forEach(card => {
     card.addEventListener('click', function() {
-      const radio = this.querySelector('input[type="radio"]');
-      if (radio) { radio.checked = true; toggleByokSection(radio.value === 'byok'); }
+      document.querySelectorAll('.plan-card').forEach(c => {
+        c.style.borderColor = 'var(--border-default)';
+        c.style.background = 'var(--bg-surface)';
+      });
+      this.style.borderColor = 'var(--primary)';
+      this.style.background = 'rgba(239, 68, 68, 0.05)';
     });
   });
 

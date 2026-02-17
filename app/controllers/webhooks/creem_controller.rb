@@ -27,6 +27,8 @@ module Webhooks
           handle_subscription_active(event)
         when "subscription.canceled", "subscription.scheduled_cancel"
           handle_subscription_canceled(event)
+        when "subscription.upgraded"
+          handle_subscription_upgraded(event)
         when "checkout.completed"
           handle_checkout_completed(event)
         else
@@ -73,21 +75,25 @@ module Webhooks
       user_id = metadata["user_id"]
       project_id = metadata["project_id"]
       sub_id = data["id"]
+      product_id = data["product_id"] || data.dig("product", "id")
+
+      plan = resolve_plan(product_id)
 
       if user_id.present?
         user = User.find_by(id: user_id)
         if user
+          duration = plan&.pass? ? plan.pass_days.days : 1.month
           user.activate_subscription!(
             provider: "creem",
             customer_id: data["customer_id"],
-            duration: 1.month
+            duration: duration
           )
           user.update(
             last_payment_at: Time.current,
-            subscription_plan_name: plan_name_from_product(data["product_id"]),
-            subscription_amount: plan_amount_from_product(data["product_id"])
+            subscription_plan_name: plan&.display_name || "Starter",
+            subscription_amount: plan ? plan.price_dollars : 6.99
           )
-          Rails.logger.info("[Creem Webhook] Activated subscription for user #{user_id}")
+          Rails.logger.info("[Creem Webhook] Activated #{plan&.id || 'unknown'} for user #{user_id}")
         end
       end
 
@@ -97,7 +103,9 @@ module Webhooks
           project.update(
             subscription_id: sub_id,
             subscription_status: "active",
-            payment_status: "paid"
+            payment_status: "paid",
+            server_plan: plan&.id || project.server_plan,
+            pass_expires_at: plan&.pass? ? plan.pass_days.days.from_now : nil
           )
           if project.pending_payment?
             project.mark_paid!
@@ -109,7 +117,6 @@ module Webhooks
     end
 
     def handle_subscription_active(event)
-      # Subscription created — log it, activation handled by subscription.paid
       data = event["object"] || event["data"] || {}
       metadata = data["metadata"] || {}
       Rails.logger.info("[Creem Webhook] Subscription active for user #{metadata['user_id']}")
@@ -129,26 +136,42 @@ module Webhooks
       end
     end
 
+    def handle_subscription_upgraded(event)
+      data = event["object"] || event["data"] || {}
+      metadata = data["metadata"] || {}
+      product_id = data["product_id"] || data.dig("product", "id")
+      plan = resolve_plan(product_id)
+
+      project = find_project(event)
+      if project && plan
+        project.update(
+          server_plan: plan.id,
+          pass_expires_at: nil,
+          subscription_status: "active"
+        )
+        Rails.logger.info("[Creem Webhook] Project #{project.id} upgraded to #{plan.id}")
+      end
+
+      if metadata["user_id"].present?
+        user = User.find_by(id: metadata["user_id"])
+        if user
+          user.update(
+            subscription_plan_name: plan&.display_name,
+            subscription_amount: plan&.price_dollars
+          )
+        end
+      end
+    end
+
     def handle_checkout_completed(event)
       data = event["object"] || event["data"] || {}
       metadata = data["metadata"] || {}
       Rails.logger.info("[Creem Webhook] Checkout completed for user #{metadata['user_id']}")
     end
 
-    def plan_name_from_product(product_id)
-      case product_id
-      when ENV["CREEM_PRODUCT_STANDARD"] then "Starter"
-      when ENV["CREEM_PRODUCT_PRO"] then "Pro"
-      else "Starter"
-      end
-    end
-
-    def plan_amount_from_product(product_id)
-      case product_id
-      when ENV["CREEM_PRODUCT_STANDARD"] then 44.10
-      when ENV["CREEM_PRODUCT_PRO"] then 57.20
-      else 44.10
-      end
+    def resolve_plan(product_id)
+      return nil if product_id.blank?
+      ServerPlan.find_by_creem_product(product_id)
     end
   end
 end

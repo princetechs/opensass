@@ -15,7 +15,8 @@ module Containers
     def perform
       validate_inputs!
       
-      @memory_mb = @plan == "pro" ? 3584 : 1536
+      plan_info = ServerPlan.find(@plan)
+      @memory_mb = plan_info&.memory_limit_mb || (@plan == "pro" ? 3584 : 1536)
       @cpus = @plan == "pro" ? 2.0 : 0.75
       @port = Workers::PlacementScheduler.allocate_port(@worker_node)
 

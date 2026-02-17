@@ -32,6 +32,13 @@ module Creem
       post("/subscriptions/cancel", { subscription_id: subscription_id })
     end
 
+    def upgrade_subscription(subscription_id, new_product_id)
+      post("/subscriptions/upgrade", {
+        subscription_id: subscription_id,
+        new_product_id: new_product_id
+      })
+    end
+
     private
 
     def base_url

@@ -16,7 +16,7 @@
     {
       "@type": "Offer",
       "name": "Standard",
-      "price": "49.00",
+      "price": "6.99",
       "priceCurrency": "USD",
       "priceValidUntil": "2027-12-31",
       "availability": "https://schema.org/InStock"
@@ -24,7 +24,7 @@
     {
       "@type": "Offer",
       "name": "Pro",
-      "price": "65.00",
+      "price": "19.99",
       "priceCurrency": "USD",
       "priceValidUntil": "2027-12-31",
       "availability": "https://schema.org/InStock"
@@ -378,17 +378,29 @@
       <p style="color: var(--text-muted);">No setup fees. No hidden charges. Cancel anytime.</p>
     </div>
 
-    <div class="pricing-grid" style="max-width: 700px; margin: 0 auto;">
+    <!-- 7-Day Pass highlight -->
+    <div style="max-width: 900px; margin: 0 auto 2rem; text-align: center;">
+      <div style="display: inline-block; border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 1rem 2rem; background: var(--primary-glow);">
+        <span style="font-weight: 600; color: var(--primary);">Try it first</span>
+        <span style="color: var(--text-secondary); margin: 0 0.5rem;">—</span>
+        <span style="font-size: 1.25rem; font-weight: 700;">$2</span>
+        <span style="color: var(--text-muted);"> for 7 days.</span>
+        <span style="color: var(--text-dim); font-size: 0.85rem; display: block; margin-top: 0.25rem;">Auto-upgrades to Starter after 7 days. Cancel anytime.</span>
+      </div>
+    </div>
+
+    <div class="pricing-grid" style="max-width: 900px; margin: 0 auto;">
+      <!-- Starter -->
       <div class="pricing-card">
-        <h3 style="margin-bottom: 0.25rem;">Standard</h3>
+        <h3 style="margin-bottom: 0.25rem;">Starter</h3>
         <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">Perfect for personal AI assistants</p>
-        <div class="pricing-price">$49<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
+        <div class="pricing-price">$6.99<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
         <ul class="pricing-specs">
-          <li>2 vCPUs shared</li>
-          <li>2 GB RAM</li>
-          <li>Webchat + Telegram</li>
+          <li>3 vCPUs shared</li>
+          <li>1 GB RAM</li>
+          <li>Telegram</li>
           <li>24/7 uptime, auto-restart</li>
-          <li>Your own API key</li>
+          <li>Your own API key (BYOK)</li>
         </ul>
         <% if user_signed_in? %>
           <%= link_to "Get Started", new_project_path, class: "btn btn-secondary", style: "width: 100%;" %>
@@ -397,25 +409,45 @@
         <% end %>
       </div>
 
+      <!-- Standard -->
       <div class="pricing-card featured">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
-          <h3>Pro</h3>
+          <h3>Standard</h3>
           <span class="badge" style="background: var(--primary-glow); color: var(--primary); border-color: rgba(239,68,68,0.2);">Popular</span>
         </div>
-        <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">For power users & production workloads</p>
-        <div class="pricing-price" style="color: var(--primary);">$65<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
+        <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">More memory, more channels</p>
+        <div class="pricing-price" style="color: var(--primary);">$9.99<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
         <ul class="pricing-specs">
-          <li>4 dedicated vCPUs</li>
-          <li>4 GB RAM</li>
-          <li>Webchat + Telegram</li>
+          <li>3 vCPUs shared</li>
+          <li>2 GB RAM</li>
+          <li>Telegram + WhatsApp</li>
           <li>24/7 uptime, auto-restart</li>
-          <li>Your own API key</li>
-          <li>Priority provisioning</li>
+          <li>Your own API key (BYOK)</li>
         </ul>
         <% if user_signed_in? %>
           <%= link_to "Get Started", new_project_path, class: "btn", style: "width: 100%;" %>
         <% else %>
           <%= link_to "Get Started", new_user_registration_path, class: "btn", style: "width: 100%;" %>
+        <% end %>
+      </div>
+
+      <!-- Pro -->
+      <div class="pricing-card">
+        <h3 style="margin-bottom: 0.25rem;">Pro</h3>
+        <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">Dedicated resources, all channels</p>
+        <div class="pricing-price">$19.99<span style="font-size: 1rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
+        <ul class="pricing-specs">
+          <li>3 dedicated vCPUs</li>
+          <li>4 GB RAM</li>
+          <li>All channels</li>
+          <li>24/7 uptime, auto-restart</li>
+          <li>Your own API key (BYOK)</li>
+          <li>Priority support</li>
+        </ul>
+        <% if user_signed_in? %>
+          <%= link_to "Get Started", new_project_path, class: "btn btn-secondary", style: "width: 100%;" %>
+        <% else %>
+          <%= link_to "Get Started", new_user_registration_path, class: "btn btn-secondary", style: "width: 100%;" %>
         <% end %>
       </div>
     </div>
