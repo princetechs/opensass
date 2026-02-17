@@ -8,8 +8,13 @@ module Creem
   class Client
     class ApiError < StandardError; end
 
-    BASE_URL = ENV.fetch("CREEM_API_BASE", "https://api.creem.io/v1")
-    API_KEY = ENV.fetch("CREEM_API_KEY", "")
+    def self.base_url
+      ENV.fetch("CREEM_API_BASE", "https://api.creem.io/v1")
+    end
+
+    def self.api_key
+      ENV.fetch("CREEM_API_KEY", "")
+    end
 
     def create_checkout(product_id:, success_url:, metadata: {})
       post("/checkouts", {
@@ -30,13 +35,13 @@ module Creem
     private
 
     def base_url
-      BASE_URL.chomp("/")
+      self.class.base_url.chomp("/")
     end
 
     def get(path)
       uri = URI("#{base_url}#{path}")
       req = Net::HTTP::Get.new(uri)
-      req["x-api-key"] = API_KEY
+      req["x-api-key"] = self.class.api_key
       req["Content-Type"] = "application/json"
       execute(uri, req)
     end
@@ -44,7 +49,7 @@ module Creem
     def post(path, body)
       uri = URI("#{base_url}#{path}")
       req = Net::HTTP::Post.new(uri)
-      req["x-api-key"] = API_KEY
+      req["x-api-key"] = self.class.api_key
       req["Content-Type"] = "application/json"
       req.body = body.to_json
       execute(uri, req)

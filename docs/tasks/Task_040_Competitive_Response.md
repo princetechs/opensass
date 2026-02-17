@@ -45,13 +45,7 @@ Respond to competitive pressure from ClawHosters (€19/mo, free AI, 3-day trial
 6. Create Lite plan UI — simplified project creation for NanoBot
 7. Test Telegram/WhatsApp integration with NanoBot
 
-### Phase 5: SSH Access (Priority: LOW)
-1. Add optional SSH key field to project settings
-2. Inject SSH key into container on deploy
-3. Expose container SSH port (2222) through Nginx
-4. Document SSH access for users
-
-### Phase 6: Auto-Updates (Priority: LOW)
+### Phase 5: Auto-Updates (Priority: LOW)
 1. Cron job to check for new OpenClaw/NanoBot Docker image versions
 2. Rolling container updates with zero downtime
 3. Notify users when update is applied
