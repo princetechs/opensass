@@ -39,7 +39,7 @@ module Containers
       add_error("Project not found") unless @project
       add_error("User not found") unless @user
       add_error("Worker node not found") unless @worker_node
-      add_error("Invalid plan") unless %w[standard pro].include?(@plan)
+      add_error("Invalid plan") unless %w[pass standard pro].include?(@plan)
       raise ActiveRecord::Rollback if errors.any?
     end
 
