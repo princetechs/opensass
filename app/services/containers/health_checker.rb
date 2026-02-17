@@ -61,6 +61,18 @@ module Containers
         handle_stopped_container
         "unhealthy"
       end
+    rescue Net::SSH::ConnectionTimeout, Errno::ECONNREFUSED, Errno::ETIMEDOUT, Errno::EHOSTUNREACH => e
+      # Track consecutive SSH failures on the worker node
+      failures = (worker.error_message&.match(/ssh_failures:(\d+)/)&.[](1).to_i || 0) + 1
+      worker.update!(error_message: "ssh_failures:#{failures} last:#{e.class}")
+
+      if failures >= 3 && worker.may_mark_error?
+        worker.mark_error!
+        Rails.logger.error("[HealthChecker] Node ##{worker.id} marked error after #{failures} consecutive SSH failures")
+      end
+
+      handle_stopped_container
+      "unreachable"
     end
 
     def check_port_health(host, port)

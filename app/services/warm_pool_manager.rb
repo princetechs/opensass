@@ -33,6 +33,10 @@ class WarmPoolManager
     # Wait for it to be running and get new public IP
     new_ip = wait_until_running(cloud, node.instance_id)
     node.update!(public_ip: new_ip)
+
+    # Wait for SSH to be ready before marking node as ready
+    wait_for_ssh(new_ip, node.ssh_user, node.ssh_private_key)
+
     node.mark_ready!
 
     Rails.logger.info("[WarmPool] Started warm node ##{node.id} (#{node.cloud_provider.provider_type}/#{node.instance_id}) — IP: #{new_ip}")
@@ -84,6 +88,23 @@ class WarmPoolManager
   rescue StandardError => e
     Rails.logger.error("[WarmPool] Failed to provision warm instance: #{e.message}")
     nil
+  end
+
+  def wait_for_ssh(ip, ssh_user, ssh_key, timeout: 60)
+    deadline = Time.current + timeout
+    last_error = nil
+    loop do
+      begin
+        Net::SSH.start(ip, ssh_user, key_data: [ssh_key], timeout: 5, non_interactive: true) do |ssh|
+          result = ssh.exec!("echo ok").to_s.strip
+          return true if result == "ok"
+        end
+      rescue => e
+        last_error = e
+      end
+      raise "SSH not ready on #{ip} after #{timeout}s: #{last_error&.message}" if Time.current > deadline
+      sleep 5
+    end
   end
 
   def wait_until_running(cloud, instance_id, timeout: 120)

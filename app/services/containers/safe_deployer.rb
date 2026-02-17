@@ -122,12 +122,8 @@ module Containers
 
     def deploy_remote_container
       @container_name = "openclaw-#{@project.id}"
-      
-      Net::SSH.start(@worker_node.public_ip, @worker_node.ssh_user,
-                     key_data: [@worker_node.ssh_private_key], 
-                     timeout: 30,
-                     non_interactive: true) do |ssh|
-        
+
+      ssh_with_retry(@worker_node) do |ssh|
         # Create temporary directory for configs
         ssh.exec!("mkdir -p /tmp/openclaw-configs")
         
@@ -294,6 +290,37 @@ module Containers
       end
       
       system("docker", "exec", container_id, "chown", "-R", "node:node", "/home/node/.openclaw")
+    end
+
+    # SSH with retry — handles warm start SSH delay and transient failures
+    # Retries up to 3 times with 10s backoff between attempts
+    def ssh_with_retry(worker_node, max_attempts: 3, backoff: 10, &block)
+      attempts = 0
+      last_error = nil
+
+      loop do
+        attempts += 1
+        begin
+          return Net::SSH.start(
+            worker_node.public_ip, worker_node.ssh_user,
+            key_data: [worker_node.ssh_private_key],
+            timeout: 30,
+            non_interactive: true,
+            &block
+          )
+        rescue Errno::ECONNREFUSED, Net::SSH::ConnectionTimeout, Errno::ETIMEDOUT, Errno::EHOSTUNREACH => e
+          last_error = e
+          if attempts < max_attempts
+            Rails.logger.warn("[SafeDeployer] SSH attempt #{attempts}/#{max_attempts} failed for #{worker_node.public_ip}: #{e.class} — retrying in #{backoff}s")
+            sleep backoff
+          else
+            # Mark node as problematic after all retries exhausted
+            worker_node.update!(error_message: "SSH unreachable after #{max_attempts} attempts: #{e.message}")
+            worker_node.mark_error! if worker_node.may_mark_error?
+            raise last_error
+          end
+        end
+      end
     end
   end
 end
