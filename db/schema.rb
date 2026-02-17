@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_16_152722) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_17_052800) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -159,6 +159,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_16_152722) do
     t.string "subscription_status"
     t.string "checkout_session_id"
     t.string "payment_status", default: "pending"
+    t.datetime "pass_expires_at"
     t.index ["created_by_id"], name: "index_projects_on_created_by_id"
     t.index ["payment_status"], name: "index_projects_on_payment_status"
     t.index ["status", "payment_status"], name: "index_projects_on_status_and_payment_status"

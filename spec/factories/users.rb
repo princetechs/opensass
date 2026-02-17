@@ -11,6 +11,8 @@ FactoryBot.define do
 
     trait :unconfirmed do
       confirmed_at { nil }
+      after(:build) { |user| user.skip_confirmation_notification! }
+      after(:create) { |user| user.skip_confirmation_notification! }
     end
 
     trait :admin do

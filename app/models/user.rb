@@ -24,7 +24,7 @@ class User < ApplicationRecord
 
   # Validations
   validates :first_name, presence: true, length: { maximum: 50 }
-  validates :last_name, length: { maximum: 50 }
+  validates :last_name, presence: true, length: { maximum: 50 }
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validate :reject_disposable_email, on: :create, unless: :oauth_user?
 
