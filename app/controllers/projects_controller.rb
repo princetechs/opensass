@@ -29,10 +29,11 @@ class ProjectsController < BaseController
     plan = ServerPlan.find(@project.server_plan)
     @project.server_region = plan&.default_region if plan
 
-    # Store telegram bot token in settings
-    if params[:telegram_bot_token].present?
-      @project.settings = (@project.settings || {}).merge("telegram_bot_token" => params[:telegram_bot_token])
-    end
+    # Store channel tokens in settings
+    settings = @project.settings || {}
+    settings["telegram_bot_token"] = params[:telegram_bot_token] if params[:telegram_bot_token].present?
+    settings["discord_bot_token"] = params[:discord_bot_token] if params[:discord_bot_token].present?
+    @project.settings = settings
 
     if @project.save
       # Store API key if user brought their own (not platform)
@@ -191,6 +192,6 @@ class ProjectsController < BaseController
   end
 
   def settings_params
-    params.permit(:api_key_provider, :api_key_value, :telegram_bot_token, :webchat_enabled)
+    params.permit(:api_key_provider, :api_key_value, :telegram_bot_token, :discord_bot_token, :webchat_enabled)
   end
 end

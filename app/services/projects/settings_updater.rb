@@ -19,6 +19,7 @@ module Projects
       
       update_api_key if api_key_value.present?
       update_telegram_token if telegram_bot_token.present?
+      update_discord_token if discord_bot_token.present?
       update_webchat_setting if webchat_enabled.present?
       
       add_error("No changes provided") unless @changed
@@ -84,6 +85,19 @@ module Projects
       end
     end
 
+    def update_discord_token
+      token = discord_bot_token.strip
+      settings = @project.settings || {}
+      settings["discord_bot_token"] = token
+      
+      if @project.update(settings: settings)
+        @changed = true
+        Rails.logger.info "[SettingsUpdater] Updated Discord bot token for project #{@project.id}"
+      else
+        add_error("Failed to update Discord token: #{@project.errors.full_messages.join(', ')}")
+      end
+    end
+
     def update_webchat_setting
       webchat_enabled_val = webchat_enabled == "1"
       settings = @project.settings || {}
@@ -108,6 +122,10 @@ module Projects
 
     def telegram_bot_token
       @settings_params[:telegram_bot_token] || @settings_params['telegram_bot_token']
+    end
+
+    def discord_bot_token
+      @settings_params[:discord_bot_token] || @settings_params['discord_bot_token']
     end
 
     def webchat_enabled
