@@ -133,13 +133,13 @@ module Containers
         }
       end
 
-      # Check for openai_codex provider
+      # Check for openai_codex provider (ChatGPT subscription via OAuth)
       codex_key = resolver.resolve("openai_codex")
       if codex_key.present?
         return {
           profile_name: "openai:codex",
           provider: "openai-codex",
-          model: "gpt-4o",
+          model: "gpt-5.3-codex",
           token: codex_key
         }
       end
