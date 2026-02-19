@@ -1,81 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://1mins.in/</loc>
-    <lastmod>2026-02-15</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/privacy</loc>
-    <lastmod>2026-02-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/terms</loc>
-    <lastmod>2026-02-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/refund</loc>
-    <lastmod>2026-02-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog/ai-email-inbox-management</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog/ai-calendar-management</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog/ai-customer-support-agent</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog/ai-research-document-analysis</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog/ai-smart-home-telegram-control</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog/ai-personal-finance-expense-tracking</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog/ai-real-time-translation</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://1mins.in/blog/ai-devops-chatops-automation</loc>
-    <lastmod>2026-02-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
+<url><loc>https://1mins.in/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+<url><loc>https://1mins.in/blog</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://1mins.in/privacy</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://1mins.in/terms</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://1mins.in/refund</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://1mins.in/blog/switch-claude-to-openai-openclaw</loc><lastmod>2026-02-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/whatsapp-risks-ai-agents-openclaw</loc><lastmod>2026-02-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/ai-email-assistant-manage-inbox-automatically</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/ai-calendar-scheduling-assistant-guide</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/getting-started-1mins-deploy-ai-bot-60-seconds</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/ai-customer-support-bot-small-business</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/how-to-host-claude-ai-on-telegram-complete-guide</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/ai-research-assistant-web-search-reports</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/ai-smart-home-assistant-control-devices</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/ai-finance-tracking-expense-management</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/openclaw-hosting-made-simple-no-devops-required</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/ai-real-time-translation-multilingual-chat</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/ai-devops-assistant-server-monitoring-chat</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/chatgpt-vs-claude-vs-gemini-ai-bot-comparison</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/run-ai-assistant-under-50-month</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/byok-bring-your-own-api-key-explained</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/personal-ai-bot-whatsapp-setup-guide</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/managed-ai-hosting-vs-diy-server-comparison</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/openclaw-vs-self-hosted-server-cost-analysis</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://1mins.in/blog/top-5-personal-ai-assistant-use-cases-2026</loc><lastmod>2026-02-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
