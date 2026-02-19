@@ -1,5 +1,13 @@
 <% content_for :title, @page_title %>
 <% content_for :meta_description, @meta_description %>
+
+<% content_for :og_image do %>
+  <% if @post.cover_image_url.present? %>
+    <%= @post.cover_image_url %>
+  <% else %>
+    <%= blog_post_og_image_url(@post.slug, format: :png) %>
+  <% end %>
+<% end %>
 <% if @meta_keywords.present? %>
   <meta name="keywords" content="<%= @meta_keywords %>">
 <% end %>

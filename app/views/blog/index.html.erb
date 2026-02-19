@@ -14,6 +14,9 @@
         <% @featured_posts.each do |post| %>
           <article class="featured-card">
             <%= link_to blog_post_path(post), class: "featured-link" do %>
+              <div class="card-thumbnail">
+                <img src="<%= post.cover_image_url.presence || blog_post_og_image_path(post.slug) %>" alt="<%= post.title %>" loading="lazy">
+              </div>
               <h3><%= post.title %></h3>
               <p class="featured-excerpt"><%= post.excerpt(120) %></p>
               <div class="featured-meta">
@@ -34,6 +37,9 @@
       <% @posts.each do |post| %>
         <article class="post-card">
           <%= link_to blog_post_path(post), class: "post-link" do %>
+            <div class="card-thumbnail">
+              <img src="<%= post.cover_image_url.presence || blog_post_og_image_path(post.slug) %>" alt="<%= post.title %>" loading="lazy">
+            </div>
             <h3><%= post.title %></h3>
             <p class="post-excerpt"><%= post.excerpt(150) %></p>
             <div class="post-meta">
@@ -110,6 +116,21 @@
 .featured-link {
   text-decoration: none;
   color: inherit;
+}
+
+.card-thumbnail {
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  background: #f8fafc;
+}
+
+.card-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .featured-card h3 {

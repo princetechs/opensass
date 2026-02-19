@@ -91,6 +91,7 @@ Rails.application.routes.draw do
   get "blog", to: "blog#index"
   get "blog/feed.xml", to: "blog#feed", defaults: { format: "xml" }
   get "blog/:slug", to: "blog#show", as: :blog_post
+  get "blog/:slug/og.png", to: "og_images#show", as: :blog_post_og_image
 
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check
