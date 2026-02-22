@@ -306,9 +306,10 @@ module Containers
             key_data: [worker_node.ssh_private_key],
             timeout: 30,
             non_interactive: true,
+            verify_host_key: :never,
             &block
           )
-        rescue Errno::ECONNREFUSED, Net::SSH::ConnectionTimeout, Errno::ETIMEDOUT, Errno::EHOSTUNREACH => e
+        rescue Errno::ECONNREFUSED, Net::SSH::ConnectionTimeout, Errno::ETIMEDOUT, Errno::EHOSTUNREACH, Net::SSH::HostKeyMismatch => e
           last_error = e
           if attempts < max_attempts
             Rails.logger.warn("[SafeDeployer] SSH attempt #{attempts}/#{max_attempts} failed for #{worker_node.public_ip}: #{e.class} — retrying in #{backoff}s")

@@ -146,7 +146,7 @@ module Containers
       require "net/ssh"
       
       Net::SSH.start(worker_node.public_ip, worker_node.ssh_user,
-        key_data: [worker_node.ssh_private_key], timeout: 30) do |ssh|
+        key_data: [worker_node.ssh_private_key], timeout: 30, verify_host_key: :never) do |ssh|
         
         result = ssh.exec!("sudo docker exec #{container_name} cat /home/node/.openclaw/credentials/#{filename} 2>/dev/null")
         result&.strip&.empty? ? nil : result&.strip
@@ -160,7 +160,7 @@ module Containers
       require "net/ssh"
       
       Net::SSH.start(worker_node.public_ip, worker_node.ssh_user,
-        key_data: [worker_node.ssh_private_key], timeout: 30) do |ssh|
+        key_data: [worker_node.ssh_private_key], timeout: 30, verify_host_key: :never) do |ssh|
         
         # Use piped tee to avoid shell escaping issues
         ssh.exec!("sudo docker exec -u root #{container_name} mkdir -p /home/node/.openclaw/credentials")

@@ -52,7 +52,7 @@ module Cloud
       require "net/scp"
 
       Net::SSH.start(public_ip, cloud_provider.ssh_user,
-                     key_data: [ssh_private_key], timeout: 30, non_interactive: true) do |ssh|
+                     key_data: [ssh_private_key], timeout: 30, non_interactive: true, verify_host_key: :never) do |ssh|
         # Install Docker (idempotent — skips if already present)
         install_docker(ssh)
 
@@ -78,7 +78,7 @@ module Cloud
       require "net/ssh"
 
       Net::SSH.start(public_ip, cloud_provider.ssh_user,
-                     key_data: [ssh_private_key], timeout: 10, non_interactive: true) do |ssh|
+                     key_data: [ssh_private_key], timeout: 10, non_interactive: true, verify_host_key: :never) do |ssh|
         result = ssh.exec!("sudo docker ps --filter name=openclaw --format '{{.Status}}'")
         return result.to_s.include?("Up") ? "healthy" : "unhealthy"
       end
@@ -92,7 +92,7 @@ module Cloud
       require "net/ssh"
 
       Net::SSH.start(public_ip, cloud_provider.ssh_user,
-                     key_data: [ssh_private_key], timeout: 10, non_interactive: true) do |ssh|
+                     key_data: [ssh_private_key], timeout: 10, non_interactive: true, verify_host_key: :never) do |ssh|
         ssh.exec!("sudo docker stop openclaw")
       end
     end

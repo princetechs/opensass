@@ -44,7 +44,7 @@ module Containers
     def stop_remote_container(worker)
       require "net/ssh"
       Net::SSH.start(worker.public_ip, worker.ssh_user,
-        key_data: [worker.ssh_private_key], timeout: 30) do |ssh|
+        key_data: [worker.ssh_private_key], timeout: 30, verify_host_key: :never) do |ssh|
         ssh.exec!("sudo docker stop #{Shellwords.escape(@container.docker_id)} 2>&1")
       end
       @container.stop!

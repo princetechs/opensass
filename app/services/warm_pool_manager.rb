@@ -95,7 +95,7 @@ class WarmPoolManager
     last_error = nil
     loop do
       begin
-        Net::SSH.start(ip, ssh_user, key_data: [ssh_key], timeout: 5, non_interactive: true) do |ssh|
+        Net::SSH.start(ip, ssh_user, key_data: [ssh_key], timeout: 5, non_interactive: true, verify_host_key: :never, verify_host_key: :never) do |ssh|
           result = ssh.exec!("echo ok").to_s.strip
           return true if result == "ok"
         end

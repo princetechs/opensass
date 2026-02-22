@@ -51,7 +51,7 @@ module Containers
     def check_remote_health(worker)
       require "net/ssh"
       result = Net::SSH.start(worker.public_ip, worker.ssh_user,
-        key_data: [worker.ssh_private_key], timeout: 10) do |ssh|
+        key_data: [worker.ssh_private_key], timeout: 10, verify_host_key: :never) do |ssh|
         ssh.exec!("sudo docker inspect --format '{{.State.Running}}' #{Shellwords.escape(@container.docker_id)} 2>/dev/null")
       end
 

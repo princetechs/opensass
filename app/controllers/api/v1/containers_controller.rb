@@ -49,7 +49,7 @@ module Api
         else
           require "net/ssh"
           log_output = Net::SSH.start(worker.public_ip, worker.ssh_user,
-            key_data: [worker.ssh_private_key], timeout: 10) do |ssh|
+            key_data: [worker.ssh_private_key], timeout: 10, verify_host_key: :never) do |ssh|
             ssh.exec!("sudo docker logs #{Shellwords.escape(@container.docker_id)} --tail #{tail.to_i} 2>&1")
           end
         end

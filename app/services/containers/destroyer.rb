@@ -37,7 +37,7 @@ module Containers
       container_name = @container.docker_id
 
       Net::SSH.start(worker_node.public_ip, worker_node.ssh_user,
-        key_data: [worker_node.ssh_private_key], timeout: 30) do |ssh|
+        key_data: [worker_node.ssh_private_key], timeout: 30, verify_host_key: :never) do |ssh|
         ssh.exec!("sudo docker stop #{container_name} 2>/dev/null || true")
         ssh.exec!("sudo docker rm -f #{container_name} 2>/dev/null || true")
       end
