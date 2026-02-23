@@ -1,0 +1,44 @@
+<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#f8fafc"/>
+    </linearGradient>
+    <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#dots)" opacity="0.5"/>
+  
+  <!-- Red accent bars -->
+  <rect width="1200" height="5" fill="#ef4444"/>
+  <rect x="0" y="625" width="1200" height="5" fill="#ef4444"/>
+  <rect x="0" y="0" width="5" height="630" fill="#ef4444"/>
+  
+  <!-- Brand -->
+  <text x="80" y="90" font-family="'Segoe UI', system-ui, sans-serif" font-size="32" font-weight="800" fill="#ef4444">1mins.in</text>
+  <text x="252" y="90" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" fill="#94a3b8" font-weight="400">/ blog</text>
+  
+  <!-- Decorative elements -->
+  <rect x="1060" y="40" width="80" height="80" rx="16" fill="#ef4444" opacity="0.06"/>
+  <rect x="1000" y="70" width="40" height="40" rx="8" fill="#ef4444" opacity="0.04"/>
+  <rect x="1080" y="500" width="60" height="60" rx="12" fill="#ef4444" opacity="0.06"/>
+  
+  <!-- Title -->
+  <text x="80" y="260" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="46" font-weight="700" fill="#1e293b">How to Connect a Discord Bot</text>
+    <text x="80" y="322" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="46" font-weight="700" fill="#1e293b">to OpenClaw (Complete Guide)</text>
+  
+  <!-- Red divider -->
+  <rect x="80" y="404" width="120" height="4" rx="2" fill="#ef4444"/>
+  
+  <!-- Author + meta -->
+  <text x="80" y="510" font-family="'Segoe UI', system-ui, sans-serif" font-size="20" fill="#64748b" font-weight="500">Sandip Parida</text>
+  <circle cx="230" cy="504" r="3" fill="#cbd5e1"/>
+  <text x="244" y="510" font-family="'Segoe UI', system-ui, sans-serif" font-size="20" fill="#94a3b8">4 min read</text>
+  
+  <!-- Bottom tagline -->
+  <text x="80" y="570" font-family="'Segoe UI', system-ui, sans-serif" font-size="16" fill="#cbd5e1">Deploy AI Agents in Under 1 Minute</text>
+</svg>
