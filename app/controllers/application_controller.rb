@@ -18,7 +18,12 @@ class ApplicationController < ActionController::Base
 
   # After sign in, go to dashboard
   def after_sign_in_path_for(resource)
-    dashboard_path
+    # Send new users straight to project creation — skip the empty dashboard
+    if resource.is_a?(User) && resource.tenant&.projects&.count&.zero?
+      new_project_path
+    else
+      dashboard_path
+    end
   end
 end
 
