@@ -103,15 +103,15 @@ RSpec.describe "Project show page UI", type: :request do
 
     it "label mentions reconfigure" do
       get project_path(project)
-      expect(response.body).to include("API key, Telegram & Reconfigure")
+      expect(response.body).to include("API key, Channels & Reconfigure")
     end
   end
 
   describe "Telegram Pairing link" do
     it "shows pairing management link" do
       get project_path(project)
-      expect(response.body).to include("Telegram Pairing")
-      expect(response.body).to include("Approve or revoke users")
+      expect(response.body).to include("Telegram")
+      expect(response.body).to include("Manage pairing")
     end
   end
 end

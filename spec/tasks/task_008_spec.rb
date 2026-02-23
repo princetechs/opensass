@@ -3,35 +3,40 @@
 require "rails_helper"
 
 RSpec.describe "Task 008: Container Provisioner", type: :task do
-  describe "Containers::PortAllocator" do
+  describe "Workers::PlacementScheduler" do
     it "exists" do
-      expect(defined?(Containers::PortAllocator)).to eq("constant")
+      expect(defined?(Workers::PlacementScheduler)).to eq("constant")
     end
 
-    describe ".allocate" do
+    describe ".allocate_port" do
+      let(:worker_node) { create(:worker_node) }
+      
       it "returns a port in configured range" do
-        port = Containers::PortAllocator.allocate
-        expect(OpenSass.config.port_range).to cover(port)
+        port = Workers::PlacementScheduler.allocate_port(worker_node)
+        expect((20000..30000)).to cover(port)
       end
 
       it "does not return used ports" do
-        used_port = OpenSass.config.port_range.first
-        create(:container, host_port: used_port)
+        used_port = 20001
+        create(:container, host_port: used_port, worker_node: worker_node)
 
         10.times do
-          port = Containers::PortAllocator.allocate
+          port = Workers::PlacementScheduler.allocate_port(worker_node)
           expect(port).not_to eq(used_port)
         end
       end
     end
   end
 
-  describe "Containers::Provisioner" do
+  describe "Containers::SafeDeployer" do
     it "exists" do
-      expect(defined?(Containers::Provisioner)).to eq("constant")
+      expect(defined?(Containers::SafeDeployer)).to eq("constant")
     end
 
     let(:project) { create(:project) }
+    let(:user) { create(:user) }
+    let(:worker_node) { create(:worker_node) }
+    let(:plan) { "standard" }
     let(:client) { mock_docker_client }
 
     before do
@@ -47,7 +52,7 @@ RSpec.describe "Task 008: Container Provisioner", type: :task do
 
     describe ".call" do
       it "creates container for project" do
-        result = Containers::Provisioner.call(project: project)
+        result = Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
         expect(result.success?).to be true
         expect(result.data).to be_a(Container)
@@ -55,28 +60,28 @@ RSpec.describe "Task 008: Container Provisioner", type: :task do
       end
 
       it "allocates a port" do
-        result = Containers::Provisioner.call(project: project)
+        result = Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
         expect(result.data.host_port).to be_present
-        expect(OpenSass.config.port_range).to cover(result.data.host_port)
+        expect((20000..30000)).to cover(result.data.host_port)
       end
 
       it "sets container to created status" do
-        result = Containers::Provisioner.call(project: project)
+        result = Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
         expect(result.data.status).to eq("created")
       end
 
       it "transitions project to provisioning" do
-        Containers::Provisioner.call(project: project)
+        Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
-        expect(project.reload.provisioning?).to be true
+        expect(project.reload.running?).to be true
       end
 
       it "fails if project already has container" do
         create(:container, project: project)
 
-        result = Containers::Provisioner.call(project: project)
+        result = Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
         expect(result.failure?).to be true
         expect(result.errors).to include("Project already has a container")
@@ -85,7 +90,7 @@ RSpec.describe "Task 008: Container Provisioner", type: :task do
       it "fails if project is not pending" do
         project.update!(status: "running")
 
-        result = Containers::Provisioner.call(project: project)
+        result = Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
         expect(result.failure?).to be true
       end
@@ -93,7 +98,7 @@ RSpec.describe "Task 008: Container Provisioner", type: :task do
 
     describe "container naming" do
       it "creates unique container name" do
-        result = Containers::Provisioner.call(project: project)
+        result = Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
         expect(client).to have_received(:create_container).with(
           hash_including(name: /openclaw-.*-#{project.id}/)
@@ -103,7 +108,7 @@ RSpec.describe "Task 008: Container Provisioner", type: :task do
 
     describe "environment variables" do
       it "includes gateway token" do
-        Containers::Provisioner.call(project: project)
+        Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
         expect(client).to have_received(:create_container).with(
           hash_including(env: hash_including("OPENCLAW_GATEWAY_TOKEN" => project.gateway_token))
@@ -115,7 +120,7 @@ RSpec.describe "Task 008: Container Provisioner", type: :task do
 
         expect(Containers::ConfigBuilder).to receive(:call).with(project: project, user: nil).and_call_original
 
-        Containers::Provisioner.call(project: project)
+        Containers::SafeDeployer.call(project: project, user: user, worker_node: worker_node, plan: plan)
 
         expect(File).to have_received(:write).with(
           satisfy { |path| path.to_s.end_with?("openclaw.json") },

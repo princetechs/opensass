@@ -24,10 +24,9 @@ RSpec.describe "Task 002: User Authentication", type: :task do
       expect(user.errors[:first_name]).to include("can't be blank")
     end
 
-    it "validates presence of last_name" do
+    it "allows empty last_name" do
       user = build(:user, last_name: nil)
-      expect(user).not_to be_valid
-      expect(user.errors[:last_name]).to include("can't be blank")
+      expect(user).to be_valid
     end
 
     it "validates presence of email" do

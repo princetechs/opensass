@@ -17,7 +17,7 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 gem 'activeadmin', git: 'https://github.com/activeadmin/activeadmin.git'
-gem "activeadmin_assets"
+# gem "activeadmin_assets" # Removed - conflicts with custom TailwindCSS setup
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"

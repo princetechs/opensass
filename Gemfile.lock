@@ -60,9 +60,6 @@ GEM
       erubi (~> 1.11)
       rails-dom-testing (~> 2.2)
       rails-html-sanitizer (~> 1.6)
-    activeadmin_assets (1.2.0)
-      activeadmin (>= 4.0.0.beta19, < 5.0.0)
-      importmap-rails (>= 2.0.0)
     activejob (8.0.4)
       activesupport (= 8.0.4)
       globalid (>= 0.3.6)
@@ -614,7 +611,6 @@ PLATFORMS
 DEPENDENCIES
   aasm
   activeadmin!
-  activeadmin_assets
   aws-sdk-ec2
   aws-sdk-s3
   bootsnap
