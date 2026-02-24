@@ -10,6 +10,10 @@ FactoryBot.define do
     subscription_status { "active" }
     server_plan { "standard" }
 
+    trait :pending_payment do
+      status { "pending_payment" }
+    end
+
     trait :provisioning do
       status { "provisioning" }
     end
