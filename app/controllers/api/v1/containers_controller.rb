@@ -11,8 +11,12 @@ module Api
       end
 
       def start
-        result = Containers::Launcher.call(container: @container)
-        
+        result = if @project.orchestrator_managed?
+          orchestrator_action(:start_deployment)
+        else
+          Containers::Launcher.call(container: @container)
+        end
+
         if result.success?
           render json: container_json(@container.reload)
         else
@@ -21,8 +25,12 @@ module Api
       end
 
       def stop
-        result = Containers::Stopper.call(container: @container)
-        
+        result = if @project.orchestrator_managed?
+          orchestrator_action(:stop_deployment)
+        else
+          Containers::Stopper.call(container: @container)
+        end
+
         if result.success?
           render json: container_json(@container.reload)
         else
@@ -31,8 +39,12 @@ module Api
       end
 
       def restart
-        result = Containers::Launcher.call(container: @container, restart: true)
-        
+        result = if @project.orchestrator_managed?
+          orchestrator_action(:restart_deployment)
+        else
+          Containers::Launcher.call(container: @container, restart: true)
+        end
+
         if result.success?
           render json: container_json(@container.reload)
         else
@@ -41,6 +53,16 @@ module Api
       end
 
       def logs
+        if @project.orchestrator_managed?
+          result = orchestrator_action(:fetch_logs, tail: params[:tail] || 100)
+          if result.success?
+            render json: { logs: result.data.fetch("logs", "") }
+          else
+            render json: { errors: result.errors }, status: :service_unavailable
+          end
+          return
+        end
+
         worker = @container.worker_node
         tail = params[:tail] || 100
 
@@ -79,8 +101,19 @@ module Api
           health_status: container.health_status,
           started_at: container.started_at,
           stopped_at: container.stopped_at,
-          uptime: container.running? ? container.uptime_formatted : nil
+          uptime: container.running? ? container.uptime_formatted : nil,
+          orchestrator_deployment_id: @project.orchestrator_deployment_id
         }
+      end
+
+      def orchestrator_action(action, **kwargs)
+        client = Orchestrator::Client.new
+        deployment_id = @project.orchestrator_deployment_id
+        payload = kwargs.empty? ? [deployment_id] : [deployment_id, **kwargs]
+        data = client.public_send(action, *payload)
+        Orchestrator::Result.new(success: true, data: data)
+      rescue Orchestrator::Client::Error => e
+        Orchestrator::Result.new(success: false, errors: [e.message])
       end
     end
   end

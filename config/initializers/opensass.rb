@@ -12,4 +12,7 @@ OpenSass.configure do |config|
   config.container_memory_limit = ENV.fetch("CONTAINER_MEMORY_LIMIT", "2g")
   config.container_cpu_limit = ENV.fetch("CONTAINER_CPU_LIMIT", 1.0).to_f
   config.gateway_mode = ENV.fetch("GATEWAY_MODE", "local")
+  config.orchestrator_api_url = ENV["ORCHESTRATOR_API_URL"]
+  config.orchestrator_api_token = ENV["ORCHESTRATOR_API_TOKEN"]
+  config.orchestrator_enabled = ENV.fetch("ORCHESTRATOR_ENABLED", "false") == "true"
 end

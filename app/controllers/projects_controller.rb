@@ -33,6 +33,8 @@ class ProjectsController < BaseController
     settings = @project.settings || {}
     settings["telegram_bot_token"] = params[:telegram_bot_token] if params[:telegram_bot_token].present?
     settings["discord_bot_token"] = params[:discord_bot_token] if params[:discord_bot_token].present?
+    settings["telegram_allowed_users"] = params[:telegram_allowed_users] if params[:telegram_allowed_users].present?
+    settings["discord_allowed_users"] = params[:discord_allowed_users] if params[:discord_allowed_users].present?
     @project.settings = settings
 
     if @project.save
@@ -153,7 +155,14 @@ class ProjectsController < BaseController
     )
 
     if result.success?
-      if @project.container&.status == "running"
+      if @project.orchestrator_managed?
+        begin
+          Orchestrator::Client.new.reconfigure_deployment(@project.orchestrator_deployment_id, project: @project, user: current_user)
+          redirect_to @project, notice: "Settings updated. Orchestrator reconfiguration requested."
+        rescue Orchestrator::Client::Error => e
+          redirect_to @project, alert: "Settings saved, but orchestrator reconfiguration failed: #{e.message}"
+        end
+      elsif @project.container&.status == "running"
         Containers::ConfigUpdater.call(project: @project)
         Containers::NginxUpdater.call
         redirect_to @project, notice: "Settings updated and container restarted."
@@ -176,7 +185,17 @@ class ProjectsController < BaseController
   end
 
   def destroy
-    Containers::Destroyer.call(container: @project.container) if @project.container
+    if @project.orchestrator_managed?
+      begin
+        Orchestrator::Client.new.destroy_deployment(@project.orchestrator_deployment_id)
+      rescue Orchestrator::Client::Error => e
+        redirect_to @project, alert: "Could not destroy deployment: #{e.message}"
+        return
+      end
+    else
+      Containers::Destroyer.call(container: @project.container) if @project.container
+    end
+
     @project.destroy
     redirect_to projects_path, notice: "Project deleted."
   end
@@ -188,10 +207,10 @@ class ProjectsController < BaseController
   end
 
   def project_params
-    params.require(:project).permit(:name, :description, :server_plan)
+    params.require(:project).permit(:name, :description, :server_plan, :agent_stack)
   end
 
   def settings_params
-    params.permit(:api_key_provider, :api_key_value, :telegram_bot_token, :discord_bot_token, :webchat_enabled)
+    params.permit(:api_key_provider, :api_key_value, :telegram_bot_token, :discord_bot_token, :telegram_allowed_users, :discord_allowed_users, :webchat_enabled)
   end
 end

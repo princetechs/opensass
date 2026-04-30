@@ -33,6 +33,44 @@ class ContainerProvisionJob < ApplicationJob
     # Only transition if still pending (idempotent)
     project.provision! if project.may_provision?
 
+    if project.orchestrator_enabled?
+      perform_via_orchestrator(project, user)
+    else
+      perform_via_local_runtime(project, user)
+    end
+  end
+
+  def perform_via_orchestrator(project, user)
+    update_step(project, :finding_server)
+    update_step(project, :starting_server)
+    update_step(project, :installing_agent)
+
+    response = Orchestrator::Client.new.create_deployment(project: project, user: user)
+    deployment_id = response.fetch("deploymentId")
+    project.set_orchestrator_deployment_id!(deployment_id)
+
+    container = project.container || project.build_container
+    container.assign_attributes(
+      docker_id: deployment_id,
+      status: "created",
+      health_status: "unknown"
+    )
+    container.save!
+
+    update_step(project, :configuring)
+    update_step(project, :finalizing)
+
+    warnings = detect_warnings(project)
+    project.update(warnings: warnings.to_json) if warnings.any?
+
+    update_step(project, :complete, "Deployment accepted by orchestrator.")
+    Rails.logger.info("Queued orchestrator deployment for project #{project.id}: #{deployment_id}")
+  rescue Orchestrator::Client::Error => e
+    update_step(project, :failed, e.message)
+    raise
+  end
+
+  def perform_via_local_runtime(project, user)
     plan = project.server_plan || "standard"
 
     # Step 1: Find a server
@@ -88,6 +126,8 @@ class ContainerProvisionJob < ApplicationJob
 
     telegram_token = settings["telegram_bot_token"]
     discord_token = settings["discord_bot_token"]
+    telegram_allowed_users = settings["telegram_allowed_users"]
+    discord_allowed_users = settings["discord_allowed_users"]
 
     if telegram_token.blank? && discord_token.blank?
       warnings << { type: "warning", message: "No messaging channel configured. Add a Telegram or Discord bot token in Settings to start chatting with your agent." }
@@ -99,6 +139,21 @@ class ContainerProvisionJob < ApplicationJob
 
     if discord_token.present? && discord_token.length < 50
       warnings << { type: "warning", message: "Your Discord bot token looks invalid. Get a valid token from the Discord Developer Portal." }
+    end
+
+    if project.hermes_agent?
+      if telegram_token.present? && telegram_allowed_users.blank?
+        warnings << { type: "warning", message: "Hermes Telegram bots should set allowed user IDs. Add Telegram Allowed User IDs in Settings so the bot is not left open." }
+      end
+
+      if discord_token.present? && discord_allowed_users.blank?
+        warnings << { type: "warning", message: "Hermes Discord bots should set allowed user IDs. Add Discord Allowed User IDs in Settings so access is restricted." }
+      end
+
+      provider = (project.created_by || project.tenant&.users&.first)&.user_api_keys&.enabled&.order(updated_at: :desc)&.first&.provider
+      if provider == "openai_codex"
+        warnings << { type: "error", message: "Hermes deployment does not support ChatGPT/Codex OAuth JSON yet. Use Claude setup token, Anthropic API, OpenAI API, or Gemini API instead." }
+      end
     end
 
     # Check for API key
