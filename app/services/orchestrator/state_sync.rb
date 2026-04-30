@@ -30,10 +30,10 @@ module Orchestrator
       status_info = STATUS_MAP.fetch(data["status"].to_s, STATUS_MAP["accepted"])
 
       container.assign_attributes(
-        docker_id: data["deploymentId"] || project.orchestrator_deployment_id,
+        docker_id: data.dig("runtimeMetadata", "containerId") || data["deploymentId"] || project.orchestrator_deployment_id,
         status: status_info[:container],
         health_status: status_info[:health],
-        host_port: container.host_port
+        host_port: data.dig("runtimeMetadata", "hostPort") || container.host_port
       )
       set_container_timestamps(container, status_info[:container])
       container.save!

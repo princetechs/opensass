@@ -26,6 +26,7 @@ module Orchestrator
           allowSharedWorker: !dedicated?
         },
         config: project.settings || {},
+        secrets: build_secrets,
         capabilities: {
           webchatEnabled: project.webchat_enabled?,
           agentStack: project.agent_stack,
@@ -37,6 +38,7 @@ module Orchestrator
     def reconfigure_payload
       {
         config: project.settings || {},
+        secrets: build_secrets,
         capabilities: {
           webchatEnabled: project.webchat_enabled?,
           agentStack: project.agent_stack,
@@ -82,6 +84,70 @@ module Orchestrator
       return preferred if preferred.is_a?(Array) && preferred.any?
 
       %w[hetzner aws oracle]
+    end
+
+    def build_secrets
+      {
+        gatewayToken: project.gateway_token,
+        env: build_api_env,
+        authProfile: detect_auth_profile
+      }.compact
+    end
+
+    def build_api_env
+      resolver = Containers::ApiKeyResolver.new(user: user, project: project)
+      api_keys = {}
+
+      UserApiKey::PROVIDERS.each do |provider|
+        key = resolver.resolve(provider)
+        next unless key.present?
+        next if provider == "anthropic_subscription" || provider == "openai_codex"
+        next if anthropic_token_prefix?(key)
+
+        env_var_name = UserApiKey::API_KEY_ENV_MAPPING[provider]
+        api_keys[env_var_name] = key if env_var_name.present?
+      end
+
+      api_keys
+    end
+
+    def detect_auth_profile
+      resolver = Containers::ApiKeyResolver.new(user: user, project: project)
+
+      if (subscription_key = resolver.resolve("anthropic_subscription")).present?
+        return {
+          profile_name: "anthropic:claudemax",
+          provider: "anthropic",
+          model: "claude-sonnet-4-20250514",
+          token: subscription_key,
+          type: "token"
+        }
+      end
+
+      if (codex_key = resolver.resolve("openai_codex")).present?
+        return {
+          profile_name: "openai:codex",
+          provider: "openai-codex",
+          model: "gpt-5.3-codex",
+          token: codex_key,
+          type: "token"
+        }
+      end
+
+      anthropic_key = resolver.resolve("anthropic")
+      return unless anthropic_key.present? && anthropic_token_prefix?(anthropic_key)
+
+      {
+        profile_name: "anthropic:claudemax",
+        provider: "anthropic",
+        model: "claude-sonnet-4-20250514",
+        token: anthropic_key,
+        type: "token"
+      }
+    end
+
+    def anthropic_token_prefix?(key)
+      key.start_with?("sk-ant-oat01-", "sk-ant-sid02-")
     end
   end
 end
