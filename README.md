@@ -28,6 +28,10 @@ This orchestrator stays on infra you control and handles:
 - **Provider adapters**: create/stop/destroy VMs on multiple clouds
 - **Runtime adapters**: docker run, docker compose, later k8s/nomad if needed
 
+## Environment
+- `ORCHESTRATOR_API_TOKEN` — bearer token expected from the control plane
+- `DEPLOYMENT_STORE_PATH` — optional path for the JSON deployment store (defaults to `storage/deployments.json`)
+
 ## Repo layout
 - `contracts/` — API schemas between control plane and orchestrator
 - `docs/` — architecture, migration, and implementation notes
