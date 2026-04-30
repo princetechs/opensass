@@ -1,0 +1,239 @@
+openapi: 3.1.0
+info:
+  title: Stack Orchestrator API
+  version: 0.1.0
+servers:
+  - url: https://orchestrator.example.com
+paths:
+  /v1/deployments:
+    post:
+      summary: Create a deployment
+      operationId: createDeployment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeploymentRequest'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentAccepted'
+  /v1/deployments/{deploymentId}:
+    get:
+      summary: Get deployment state
+      operationId: getDeployment
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Deployment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deployment'
+    delete:
+      summary: Destroy deployment
+      operationId: destroyDeployment
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+      responses:
+        '202': { description: Accepted }
+  /v1/deployments/{deploymentId}/actions/start:
+    post:
+      summary: Start deployment
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+      responses:
+        '202': { description: Accepted }
+  /v1/deployments/{deploymentId}/actions/stop:
+    post:
+      summary: Stop deployment
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+      responses:
+        '202': { description: Accepted }
+  /v1/deployments/{deploymentId}/actions/restart:
+    post:
+      summary: Restart deployment
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+      responses:
+        '202': { description: Accepted }
+  /v1/deployments/{deploymentId}/actions/reconfigure:
+    post:
+      summary: Apply a new deployment revision
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReconfigureDeploymentRequest'
+      responses:
+        '202': { description: Accepted }
+  /v1/deployments/{deploymentId}/logs:
+    get:
+      summary: Fetch logs
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: tail
+          required: false
+          schema: { type: integer, default: 200 }
+      responses:
+        '200':
+          description: Logs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  logs:
+                    type: string
+  /v1/deployments/{deploymentId}/exec/sessions:
+    post:
+      summary: Open exec session
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Exec session created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sessionId: { type: string }
+                  websocketUrl: { type: string }
+  /v1/deployments/{deploymentId}/pairings:
+    get:
+      summary: List pending/approved pairings if supported by stack
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Pairings listed }
+  /v1/deployments/{deploymentId}/pairings/{senderId}/approve:
+    post:
+      summary: Approve pairing
+      parameters:
+        - in: path
+          name: deploymentId
+          required: true
+          schema: { type: string }
+        - in: path
+          name: senderId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Approved }
+components:
+  schemas:
+    CreateDeploymentRequest:
+      type: object
+      required:
+        - externalRef
+        - stack
+        - plan
+        - placement
+        - config
+      properties:
+        externalRef:
+          type: string
+        stack:
+          $ref: '#/components/schemas/StackRef'
+        plan:
+          type: object
+          properties:
+            slug: { type: string }
+            memoryMb: { type: integer }
+            cpus: { type: number }
+        placement:
+          $ref: '#/components/schemas/PlacementPreferences'
+        config:
+          type: object
+          additionalProperties: true
+        secrets:
+          type: object
+          additionalProperties: true
+        capabilities:
+          type: object
+          additionalProperties: true
+    ReconfigureDeploymentRequest:
+      type: object
+      required: [config]
+      properties:
+        config:
+          type: object
+          additionalProperties: true
+        secrets:
+          type: object
+          additionalProperties: true
+    StackRef:
+      type: object
+      required: [slug, version]
+      properties:
+        slug: { type: string }
+        version: { type: string }
+    PlacementPreferences:
+      type: object
+      properties:
+        providerPriority:
+          type: array
+          items: { type: string }
+        region: { type: string }
+        dedicated: { type: boolean }
+        allowSharedWorker: { type: boolean }
+        maxMonthlyBudgetCents: { type: integer }
+    DeploymentAccepted:
+      type: object
+      properties:
+        deploymentId: { type: string }
+        status: { type: string }
+    Deployment:
+      type: object
+      properties:
+        deploymentId: { type: string }
+        externalRef: { type: string }
+        stackSlug: { type: string }
+        status: { type: string }
+        provider: { type: string }
+        region: { type: string }
+        workerId: { type: string }
+        endpoints:
+          type: object
+          additionalProperties: true
+        runtimeMetadata:
+          type: object
+          additionalProperties: true

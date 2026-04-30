@@ -1,0 +1,54 @@
+slug: picoclaw
+name: PicoClaw Agent Stack
+version: 1
+runtime_kind: single_container
+images:
+  - name: main
+    image: ghcr.io/example/picoclaw:latest
+resources:
+  default_memory_mb: 768
+  default_cpus: 0.5
+capabilities:
+  terminal_access: true
+  log_access: true
+  pairing_support: false
+  web_ui: true
+  custom_domain: true
+  persistent_storage: true
+placement_policy:
+  default_mode: shared
+  allow_dedicated: true
+  provider_priority:
+    - hetzner
+    - oracle
+    - aws
+config_schema:
+  fields:
+    - key: app_port
+      type: integer
+      required: false
+      default: 3000
+    - key: primary_model
+      type: string
+      required: false
+      default: openai/gpt-4o-mini
+    - key: openai_api_key
+      type: string
+      secret: true
+      required: false
+    - key: anthropic_api_key
+      type: string
+      secret: true
+      required: false
+render_targets:
+  - path: /app/.env
+    format: dotenv
+healthcheck:
+  type: http
+  port_ref: main
+  path: /health
+exposed_endpoints:
+  - name: app
+    kind: browser
+  - name: api
+    kind: http
