@@ -84,7 +84,8 @@ module Orchestrator
       {
         "Authorization" => "Bearer #{@token}",
         "Content-Type" => "application/json",
-        "Accept" => "application/json"
+        "Accept" => "application/json",
+        "X-Request-Id" => SecureRandom.uuid
       }
     end
   end

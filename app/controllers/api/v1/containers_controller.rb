@@ -111,6 +111,7 @@ module Api
         deployment_id = @project.orchestrator_deployment_id
         payload = kwargs.empty? ? [deployment_id] : [deployment_id, **kwargs]
         data = client.public_send(action, *payload)
+        Orchestrator::StateSync.call(project: @project, payload: data)
         Orchestrator::Result.new(success: true, data: data)
       rescue Orchestrator::Client::Error => e
         Orchestrator::Result.new(success: false, errors: [e.message])

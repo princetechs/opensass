@@ -8,6 +8,7 @@ class ProjectsController < BaseController
   end
 
   def show
+    sync_orchestrator_state_if_needed
     @container = @project.container
     @llm_configs = @project.llm_configs
   end
@@ -201,6 +202,14 @@ class ProjectsController < BaseController
   end
 
   private
+
+  def sync_orchestrator_state_if_needed
+    return unless @project.orchestrator_managed?
+
+    Orchestrator::StateSync.call(project: @project)
+  rescue Orchestrator::Client::Error => e
+    Rails.logger.warn("[ProjectsController] Orchestrator sync failed for project #{@project.id}: #{e.message}")
+  end
 
   def set_project
     @project = current_tenant.projects.find(params[:id])

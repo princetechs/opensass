@@ -48,14 +48,7 @@ class ContainerProvisionJob < ApplicationJob
     response = Orchestrator::Client.new.create_deployment(project: project, user: user)
     deployment_id = response.fetch("deploymentId")
     project.set_orchestrator_deployment_id!(deployment_id)
-
-    container = project.container || project.build_container
-    container.assign_attributes(
-      docker_id: deployment_id,
-      status: "created",
-      health_status: "unknown"
-    )
-    container.save!
+    Orchestrator::StateSync.call(project: project, payload: response)
 
     update_step(project, :configuring)
     update_step(project, :finalizing)
