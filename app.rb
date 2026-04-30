@@ -4,12 +4,14 @@ require "json"
 require "sinatra/base"
 require_relative "./lib/deployment_store"
 require_relative "./lib/request_auth"
+require_relative "./lib/deployment_manager"
 
 module StackOrchestrator
   class App < Sinatra::Base
     configure do
       set :show_exceptions, false
       set :store, DeploymentStore.new
+      set :manager, DeploymentManager.new(store: settings.store)
     end
 
     before do
@@ -23,53 +25,50 @@ module StackOrchestrator
 
     post "/v1/deployments" do
       payload = parse_json_body
-      deployment = settings.store.create(payload)
+      deployment = settings.manager.create(payload)
 
       status 202
       json deployment.slice("deploymentId", "externalRef", "stackSlug", "status", "endpoints", "runtimeMetadata")
     end
 
     get "/v1/deployments/:id" do
-      deployment = settings.store.fetch(params[:id])
+      deployment = settings.manager.fetch(params[:id])
       halt 404, json(error: "not_found") unless deployment
 
       json deployment
     end
 
     post "/v1/deployments/:id/actions/start" do
-      mutate_status(params[:id], "running", "deployment start requested")
+      deployment = settings.manager.start(params[:id])
+      status 202
+      json deployment.slice("deploymentId", "status", "updatedAt", "runtimeMetadata", "endpoints")
     end
 
     post "/v1/deployments/:id/actions/stop" do
-      mutate_status(params[:id], "stopped", "deployment stop requested")
+      deployment = settings.manager.stop(params[:id])
+      status 202
+      json deployment.slice("deploymentId", "status", "updatedAt", "runtimeMetadata", "endpoints")
     end
 
     post "/v1/deployments/:id/actions/restart" do
-      mutate_status(params[:id], "running", "deployment restart requested")
+      deployment = settings.manager.restart(params[:id])
+      status 202
+      json deployment.slice("deploymentId", "status", "updatedAt", "runtimeMetadata", "endpoints")
     end
 
     post "/v1/deployments/:id/actions/reconfigure" do
-      deployment = settings.store.update(params[:id]) do |record|
-        record["config"] = parse_json_body.fetch("config", {})
-        record["status"] = "running"
-        settings.store.append_log(record, "deployment reconfigured")
-      end
-      halt 404, json(error: "not_found") unless deployment
-
+      deployment = settings.manager.reconfigure(params[:id], parse_json_body)
       status 202
-      json deployment.slice("deploymentId", "status", "updatedAt")
+      json deployment.slice("deploymentId", "status", "updatedAt", "runtimeMetadata", "endpoints")
     end
 
     get "/v1/deployments/:id/logs" do
-      deployment = settings.store.fetch(params[:id])
-      halt 404, json(error: "not_found") unless deployment
-
-      tail = params.fetch("tail", 200).to_i
-      json deploymentId: params[:id], logs: Array(deployment["logs"]).last(tail).join("\n")
+      logs = settings.manager.logs(params[:id], tail: params.fetch("tail", 200).to_i)
+      json deploymentId: params[:id], logs: logs.fetch("logs")
     end
 
     delete "/v1/deployments/:id" do
-      deployment = settings.store.destroy(params[:id])
+      deployment = settings.manager.destroy(params[:id])
       halt 404, json(error: "not_found") unless deployment
 
       status 202
@@ -82,22 +81,12 @@ module StackOrchestrator
     end
 
     error do
-      status 500
-      json error: env["sinatra.error"]&.message || "unknown_error"
+      error = env["sinatra.error"]
+      status error&.message == "Deployment not found" ? 404 : 500
+      json error: error&.message || "unknown_error"
     end
 
     private
-
-    def mutate_status(deployment_id, new_status, log_message)
-      deployment = settings.store.update(deployment_id) do |record|
-        record["status"] = new_status
-        settings.store.append_log(record, log_message)
-      end
-      halt 404, json(error: "not_found") unless deployment
-
-      status 202
-      json deployment.slice("deploymentId", "status", "updatedAt")
-    end
 
     def public_route?
       request.path_info == "/up"

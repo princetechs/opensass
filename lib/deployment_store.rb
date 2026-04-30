@@ -20,18 +20,17 @@ module StackOrchestrator
         "externalRef" => payload.fetch("externalRef"),
         "stackSlug" => payload.dig("stack", "slug"),
         "stackVersion" => payload.dig("stack", "version"),
-        "status" => "running",
+        "status" => "accepted",
         "plan" => payload["plan"] || {},
         "placement" => payload["placement"] || {},
         "config" => payload["config"] || {},
         "secrets" => payload["secrets"] || {},
         "capabilities" => payload["capabilities"] || {},
         "runtimeMetadata" => {
-          "stub" => true,
           "createdBy" => "stack-orchestrator",
           "createdAt" => Time.now.utc.iso8601
         },
-        "endpoints" => default_endpoints(payload),
+        "endpoints" => {},
         "logs" => ["[#{Time.now.utc.iso8601}] deployment created for #{payload.fetch("externalRef")}"],
         "createdAt" => Time.now.utc.iso8601,
         "updatedAt" => Time.now.utc.iso8601
@@ -102,11 +101,7 @@ module StackOrchestrator
     end
 
     def default_endpoints(payload)
-      slug = payload.fetch("externalRef")
-      {
-        "web" => "https://stub-#{slug}.example.internal",
-        "api" => "https://stub-#{slug}.example.internal/api"
-      }
+      {}
     end
   end
 end
