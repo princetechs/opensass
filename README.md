@@ -31,6 +31,9 @@ This orchestrator stays on infra you control and handles:
 ## Environment
 - `ORCHESTRATOR_API_TOKEN` — bearer token expected from the control plane
 - `DEPLOYMENT_STORE_PATH` — optional path for the JSON deployment store (defaults to `storage/deployments.json`)
+- `WORKER_STORE_PATH` — optional path for worker inventory state (defaults to `storage/workers.json`)
+- `ORCHESTRATOR_ENABLE_REMOTE_PROVISIONING=true` — enables cloud worker provisioning + remote Docker runtime
+- `ORCHESTRATOR_CLOUD_PROVIDERS_JSON` or `ORCHESTRATOR_CLOUD_PROVIDERS_FILE` — provider config map keyed by `hetzner` / `aws`
 
 ## Repo layout
 - `contracts/` — API schemas between control plane and orchestrator

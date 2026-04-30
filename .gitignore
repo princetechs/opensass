@@ -6,3 +6,4 @@
 /.idea
 /.vscode
 /storage/deployments.json
+/storage/workers.json
