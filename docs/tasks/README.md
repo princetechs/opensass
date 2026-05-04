@@ -61,6 +61,12 @@ bin/rails tasks:status
 | 032 | Cancel & Reactivate Subscription | Complete |
 | 033 | Live Config Update (API Key & Telegram) | Complete |
 | 034 | Warm Pool & Intent-Based Pre-Provisioning | Complete |
+| 035 | Replace Dodo Payments with Polar.sh → Creem.io | Complete |
+| 036 | Blog Content Marketing System | Complete |
+| 037 | Fix ActiveAdmin Forms | Complete |
+| 038 | Use-Case Blog Posts & Landing Page Links | Complete |
+| 039 | Umami Analytics (self-hosted, Docker) | Pending |
+| 040 | Competitive Response: Pricing, Free AI, Trial, NanoBot | Pending |
 
 ## Quick Commands
 

@@ -14,9 +14,11 @@ class WarmPoolManager
   end
 
   # Start a stopped warm instance and return it
-  # Returns nil if no warm instances available
+  # Prefers Hetzner nodes over AWS for cost optimization
   def claim_warm_instance!
     node = WorkerNode.where(status: "warm_stopped")
+      .joins(:cloud_provider)
+      .order(Arel.sql("CASE cloud_providers.provider_type WHEN 'hetzner' THEN 0 WHEN 'aws' THEN 1 ELSE 2 END"))
       .lock("FOR UPDATE SKIP LOCKED")
       .first
 
@@ -25,15 +27,19 @@ class WarmPoolManager
     node.start_warm!
     cloud = Cloud::ProviderFactory.for(node.cloud_provider)
 
-    # Start the EC2 instance
+    # Start the instance
     cloud.start_server(node.instance_id)
 
     # Wait for it to be running and get new public IP
     new_ip = wait_until_running(cloud, node.instance_id)
     node.update!(public_ip: new_ip)
+
+    # Wait for SSH to be ready before marking node as ready
+    wait_for_ssh(new_ip, node.ssh_user, node.ssh_private_key)
+
     node.mark_ready!
 
-    Rails.logger.info("[WarmPool] Started warm node ##{node.id} (#{node.instance_id}) — IP: #{new_ip}")
+    Rails.logger.info("[WarmPool] Started warm node ##{node.id} (#{node.cloud_provider.provider_type}/#{node.instance_id}) — IP: #{new_ip}")
 
     # NOTE: Do NOT replenish here. Replenishment happens after a container
     # is actually deployed (in ContainerProvisionJob) or when the idle reaper
@@ -59,15 +65,17 @@ class WarmPoolManager
   private
 
   def provision_warm_instance!
-    provider = CloudProvider.where(tenant_id: nil).active.first
+    # Prefer Hetzner (cheaper)
+    provider = CloudProvider.platform.prefer_hetzner.first
     return unless provider
 
-    Rails.logger.info("[WarmPool] Provisioning new warm instance...")
+    instance_type = provider.default_instance_type
 
-    # Provision a full worker, then stop it
+    Rails.logger.info("[WarmPool] Provisioning new warm #{provider.provider_type}/#{instance_type}...")
+
     worker = Workers::NodeProvisioner.call(
       cloud_provider: provider,
-      instance_type: "c7i-flex.large"
+      instance_type: instance_type
     )
 
     # Now stop it — it's ready for instant start later
@@ -75,11 +83,28 @@ class WarmPoolManager
     cloud.stop_server(worker.instance_id)
     worker.update!(status: "warm_stopped")
 
-    Rails.logger.info("[WarmPool] Warm instance ##{worker.id} (#{worker.instance_id}) provisioned and stopped")
+    Rails.logger.info("[WarmPool] Warm instance ##{worker.id} (#{provider.provider_type}/#{worker.instance_id}) provisioned and stopped")
     worker
   rescue StandardError => e
     Rails.logger.error("[WarmPool] Failed to provision warm instance: #{e.message}")
     nil
+  end
+
+  def wait_for_ssh(ip, ssh_user, ssh_key, timeout: 60)
+    deadline = Time.current + timeout
+    last_error = nil
+    loop do
+      begin
+        Net::SSH.start(ip, ssh_user, key_data: [ssh_key], timeout: 5, non_interactive: true, verify_host_key: :never, verify_host_key: :never) do |ssh|
+          result = ssh.exec!("echo ok").to_s.strip
+          return true if result == "ok"
+        end
+      rescue => e
+        last_error = e
+      end
+      raise "SSH not ready on #{ip} after #{timeout}s: #{last_error&.message}" if Time.current > deadline
+      sleep 5
+    end
   end
 
   def wait_until_running(cloud, instance_id, timeout: 120)

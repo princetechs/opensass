@@ -29,10 +29,11 @@ class ProjectsController < BaseController
     plan = ServerPlan.find(@project.server_plan)
     @project.server_region = plan&.default_region if plan
 
-    # Store telegram bot token in settings
-    if params[:telegram_bot_token].present?
-      @project.settings = (@project.settings || {}).merge("telegram_bot_token" => params[:telegram_bot_token])
-    end
+    # Store channel tokens in settings
+    settings = @project.settings || {}
+    settings["telegram_bot_token"] = params[:telegram_bot_token] if params[:telegram_bot_token].present?
+    settings["discord_bot_token"] = params[:discord_bot_token] if params[:discord_bot_token].present?
+    @project.settings = settings
 
     if @project.save
       # Store API key if user brought their own (not platform)
@@ -57,25 +58,24 @@ class ProjectsController < BaseController
         @project.save
       end
 
-      # Create Dodo checkout session
+      # Create Creem checkout session
       begin
-        dodo = Dodo::Client.new
-        result = dodo.create_subscription(
-          product_id: @project.dodo_product_id,
-          customer_name: current_user.full_name.presence || current_user.email.split("@").first,
-          customer_email: current_user.email,
-          metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
-          return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
+        creem = Creem::Client.new
+        result = creem.create_checkout(
+          product_id: @project.creem_product_id,
+          success_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}",
+          metadata: { user_id: current_user.id.to_s, project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s }
         )
 
-        @project.update(checkout_session_id: result["subscription_id"])
+        @project.update(checkout_session_id: result["id"])
 
-        if result["payment_link"]
-          redirect_to result["payment_link"], allow_other_host: true
+        checkout_url = result["checkout_url"] || result["url"]
+        if checkout_url
+          redirect_to checkout_url, allow_other_host: true
           return
         end
-      rescue Dodo::Client::ApiError => e
-        Rails.logger.error("[Projects] Dodo checkout failed: #{e.message}")
+      rescue Creem::Client::ApiError => e
+        Rails.logger.error("[Projects] Creem checkout failed: #{e.message}")
         # Fall through to project page — user can retry
       end
 
@@ -88,26 +88,25 @@ class ProjectsController < BaseController
 
   def checkout
     begin
-      dodo = Dodo::Client.new
-      result = dodo.create_subscription(
-        product_id: @project.dodo_product_id,
-        customer_name: current_user.full_name.presence || current_user.email.split("@").first,
-        customer_email: current_user.email,
-        metadata: { project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s },
-        return_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}"
+      creem = Creem::Client.new
+      result = creem.create_checkout(
+        product_id: @project.creem_product_id,
+        success_url: "https://#{ENV.fetch('APP_DOMAIN', '1mins.in')}/projects/#{@project.id}",
+        metadata: { user_id: current_user.id.to_s, project_id: @project.id.to_s, tenant_id: @project.tenant_id.to_s }
       )
 
       @project.update(
-        checkout_session_id: result["subscription_id"],
-        subscription_id: result["subscription_id"]
+        checkout_session_id: result["id"],
+        subscription_id: result["id"]
       )
 
-      if result["payment_link"]
-        redirect_to result["payment_link"], allow_other_host: true
+      checkout_url = result["checkout_url"] || result["url"]
+      if checkout_url
+        redirect_to checkout_url, allow_other_host: true
         return
       end
-    rescue Dodo::Client::ApiError => e
-      Rails.logger.error("[Projects] Dodo checkout failed: #{e.message}")
+    rescue Creem::Client::ApiError => e
+      Rails.logger.error("[Projects] Creem checkout failed: #{e.message}")
     end
 
     redirect_to @project, alert: "Could not create checkout session. Please try again."
@@ -121,13 +120,13 @@ class ProjectsController < BaseController
 
     @project.update!(subscription_status: "cancelled")
 
-    # Call Dodo API to cancel subscription if subscription_id present
+    # Call Creem API to cancel subscription if subscription_id present
     if @project.subscription_id.present?
       begin
-        dodo = Dodo::Client.new
-        dodo.cancel_subscription(@project.subscription_id)
+        creem = Creem::Client.new
+        creem.cancel_subscription(@project.subscription_id)
       rescue => e
-        Rails.logger.error("[Projects] Dodo cancellation failed: #{e.message}")
+        Rails.logger.error("[Projects] Creem cancellation failed: #{e.message}")
         # Continue — local cancel still applies
       end
     end
@@ -193,6 +192,6 @@ class ProjectsController < BaseController
   end
 
   def settings_params
-    params.permit(:api_key_provider, :api_key_value, :telegram_bot_token, :webchat_enabled)
+    params.permit(:api_key_provider, :api_key_value, :telegram_bot_token, :discord_bot_token, :webchat_enabled)
   end
 end

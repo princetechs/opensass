@@ -26,8 +26,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
-    border: 1px solid rgba(16, 185, 129, 0.3);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+    border: 1px solid rgba(239, 68, 68, 0.3);
     border-radius: 12px;
     padding: 16px 24px;
     margin-bottom: 24px;
@@ -54,14 +54,14 @@
   }
 
   #dashboard-trial-countdown {
-    color: #10b981;
+    color: #ef4444;
     font-weight: 700;
     font-family: monospace;
     font-size: 1rem;
   }
 
   .trial-subscribe-btn {
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    background: #ef4444;
     color: #fff;
     padding: 10px 24px;
     border-radius: 8px;
@@ -72,7 +72,7 @@
 
   .trial-subscribe-btn:hover {
     transform: scale(1.05);
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
   }
 </style>
 
@@ -177,12 +177,19 @@
   </div>
 <% else %>
   <div class="empty-state">
-    <div class="empty-icon"></div>
-    <h3>No projects yet</h3>
-    <p>Get started by launching your first OpenClaw instance.</p>
-    <%= link_to new_project_path, class: "btn" do %>
-      Launch OpenClaw Instance
-    <% end %>
+    <h3>Deploy your AI agent in under 60 seconds</h3>
+    <p>Pick a plan, add your API key, connect Telegram or Discord — done.</p>
+    <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+      <%= link_to new_project_path, class: "btn" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        Get Started — Create Project
+      <% end %>
+    </div>
+    <div style="margin-top: 24px; display: flex; gap: 24px; color: var(--text-secondary); font-size: 0.85rem;">
+      <span>Step 1: Choose a plan ($2 to start)</span>
+      <span>Step 2: Add your AI API key</span>
+      <span>Step 3: Connect messaging app</span>
+    </div>
   </div>
 <% end %>
 

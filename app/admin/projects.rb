@@ -2,13 +2,13 @@ ActiveAdmin.register Project do
   menu priority: 3
 
   # Permit parameters
-  permit_params :name, :description, :tenant_id, :created_by_id, :status
+  permit_params :name, :description, :tenant_id, :created_by_id, :server_plan
 
   # Filters
   filter :name
   filter :tenant
   filter :created_by, as: :select, collection: -> { User.all.map { |u| [u.full_name, u.id] } }
-  filter :status, as: :select, collection: ['pending', 'provisioning', 'running', 'stopped', 'error']
+  filter :status, as: :select, collection: ['pending_payment', 'pending', 'provisioning', 'running', 'stopped', 'error']
   filter :created_at
   filter :updated_at
 
@@ -32,7 +32,7 @@ ActiveAdmin.register Project do
       if project.container
         status_tag project.container.status
       else
-        status_tag 'no container', :error
+        status_tag 'no container', class: 'error'
       end
     end
     column :created_at
@@ -85,9 +85,9 @@ ActiveAdmin.register Project do
           row :host_port
           row :health_status do |container|
             if container.healthy?
-              status_tag 'healthy', :ok
+              status_tag 'healthy', class: 'ok'
             else
-              status_tag container.health_status || 'unknown', :error
+              status_tag container.health_status || 'unknown', class: 'error'
             end
           end
           row :uptime do |container|
@@ -108,7 +108,7 @@ ActiveAdmin.register Project do
         column :provider
         column :model_name
         column :enabled do |config|
-          status_tag (config.enabled ? 'enabled' : 'disabled'), (config.enabled ? :yes : :no)
+          status_tag (config.enabled ? 'enabled' : 'disabled'), class: (config.enabled ? 'yes' : 'no')
         end
         column :created_at
       end
@@ -119,11 +119,11 @@ ActiveAdmin.register Project do
   form do |f|
     f.semantic_errors
     f.inputs 'Project Details' do
-      f.input :name
+      f.input :name, required: true
       f.input :description
-      f.input :tenant, as: :select, collection: Tenant.all.map { |t| [t.name, t.id] }
-      f.input :created_by, as: :select, collection: User.all.map { |u| [u.full_name, u.id] }
-      f.input :status, as: :select, collection: ['pending', 'provisioning', 'running', 'stopped', 'error']
+      f.input :tenant, as: :select, collection: Tenant.all.map { |t| [t.name, t.id] }, required: true
+      f.input :created_by, as: :select, collection: User.all.map { |u| [u.full_name, u.id] }, required: true
+      f.input :server_plan, as: :select, collection: ServerPlan.all.map { |p| [p.display_name, p.id] }, include_blank: 'Select a plan', hint: 'Server plan for project provisioning'
     end
     f.actions
   end

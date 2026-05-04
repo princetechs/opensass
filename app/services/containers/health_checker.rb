@@ -51,7 +51,7 @@ module Containers
     def check_remote_health(worker)
       require "net/ssh"
       result = Net::SSH.start(worker.public_ip, worker.ssh_user,
-        key_data: [worker.ssh_private_key], timeout: 10) do |ssh|
+        key_data: [worker.ssh_private_key], timeout: 10, verify_host_key: :never) do |ssh|
         ssh.exec!("sudo docker inspect --format '{{.State.Running}}' #{Shellwords.escape(@container.docker_id)} 2>/dev/null")
       end
 
@@ -61,6 +61,18 @@ module Containers
         handle_stopped_container
         "unhealthy"
       end
+    rescue Net::SSH::ConnectionTimeout, Errno::ECONNREFUSED, Errno::ETIMEDOUT, Errno::EHOSTUNREACH => e
+      # Track consecutive SSH failures on the worker node
+      failures = (worker.error_message&.match(/ssh_failures:(\d+)/)&.[](1).to_i || 0) + 1
+      worker.update!(error_message: "ssh_failures:#{failures} last:#{e.class}")
+
+      if failures >= 3 && worker.may_mark_error?
+        worker.mark_error!
+        Rails.logger.error("[HealthChecker] Node ##{worker.id} marked error after #{failures} consecutive SSH failures")
+      end
+
+      handle_stopped_container
+      "unreachable"
     end
 
     def check_port_health(host, port)

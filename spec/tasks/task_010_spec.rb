@@ -8,6 +8,10 @@ RSpec.describe "Task 010: Health Monitoring", type: :task do
   before do
     stub_container_lifecycle(client)
     stub_container_status(client)
+    
+    # Mock shell commands used by HealthChecker
+    allow_any_instance_of(Containers::HealthChecker).to receive(:`).with(/docker inspect/).and_return("true\n")
+    allow_any_instance_of(Containers::HealthChecker).to receive(:`).with(/curl/).and_return("200")
   end
 
   describe "Containers::HealthChecker" do
@@ -42,6 +46,9 @@ RSpec.describe "Task 010: Health Monitoring", type: :task do
 
       it "handles docker reporting stopped container" do
         stub_container_status(client, status: "exited", running: false)
+        
+        # Mock docker inspect to return false (container not running)
+        allow_any_instance_of(Containers::HealthChecker).to receive(:`).with(/docker inspect/).and_return("false\n")
 
         Containers::HealthChecker.call(container: container)
 

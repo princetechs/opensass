@@ -1,0 +1,232 @@
+<% content_for :title, @page_title %>
+<% content_for :meta_description, @meta_description %>
+
+<div class="blog-index">
+  <div class="blog-header">
+    <h1>Blog</h1>
+    <p class="subtitle">Guides, tutorials, and insights about AI hosting and OpenClaw</p>
+  </div>
+
+  <% if @featured_posts.any? %>
+    <section class="featured-posts">
+      <h2>Featured Posts</h2>
+      <div class="featured-grid">
+        <% @featured_posts.each do |post| %>
+          <article class="featured-card">
+            <%= link_to blog_post_path(post), class: "featured-link" do %>
+              <div class="card-thumbnail">
+                <img src="<%= post.cover_image_url.presence || blog_post_og_image_path(post.slug) %>" alt="<%= post.title %>" loading="lazy">
+              </div>
+              <h3><%= post.title %></h3>
+              <p class="featured-excerpt"><%= post.excerpt(120) %></p>
+              <div class="featured-meta">
+                <span class="post-author"><%= post.author_name || "1mins Team" %></span>
+                <span class="post-date"><%= post.published_at.strftime("%B %d, %Y") %></span>
+                <span class="reading-time"><%= post.reading_time_minutes %> min read</span>
+              </div>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="all-posts">
+    <h2>All Posts</h2>
+    <div class="posts-grid">
+      <% @posts.each do |post| %>
+        <article class="post-card">
+          <%= link_to blog_post_path(post), class: "post-link" do %>
+            <div class="card-thumbnail">
+              <img src="<%= post.cover_image_url.presence || blog_post_og_image_path(post.slug) %>" alt="<%= post.title %>" loading="lazy">
+            </div>
+            <h3><%= post.title %></h3>
+            <p class="post-excerpt"><%= post.excerpt(150) %></p>
+            <div class="post-meta">
+              <span class="post-author"><%= post.author_name || "1mins Team" %></span>
+              <span class="post-date"><%= post.published_at.strftime("%B %d, %Y") %></span>
+              <span class="reading-time"><%= post.reading_time_minutes %> min read</span>
+            </div>
+          <% end %>
+        </article>
+      <% end %>
+    </div>
+
+    <% if @posts.empty? %>
+      <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>No Posts Yet</h3>
+        <p>We're working on some great content. Check back soon!</p>
+      </div>
+    <% end %>
+  </section>
+</div>
+
+<style>
+.blog-index {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.blog-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.blog-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.blog-header .subtitle {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+.featured-posts {
+  margin-bottom: 4rem;
+}
+
+.featured-posts h2 {
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  color: var(--text-primary);
+}
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.featured-card {
+  background: var(--bg-card);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  transition: all var(--transition-base) var(--ease-out);
+}
+
+.featured-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 20px var(--primary-glow);
+}
+
+.featured-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.card-thumbnail {
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  background: #f8fafc;
+}
+
+.card-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featured-card h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.featured-excerpt {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.featured-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.all-posts h2 {
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  color: var(--text-primary);
+}
+
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.post-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  transition: all var(--transition-base) var(--ease-out);
+}
+
+.post-card:hover {
+  border-color: var(--border-emphasis);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.post-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.post-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.post-excerpt {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.post-author {
+  font-weight: 500;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .blog-index {
+    padding: 1rem;
+  }
+  
+  .blog-header h1 {
+    font-size: 2rem;
+  }
+  
+  .featured-grid, .posts-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .featured-card, .post-card {
+    padding: 1rem;
+  }
+}
+</style>

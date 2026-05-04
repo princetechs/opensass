@@ -29,13 +29,13 @@ ActiveAdmin.register LlmConfig do
     end
     column :llm_model
     column :has_api_key do |config|
-      status_tag (config.has_api_key? ? 'yes' : 'no'), (config.has_api_key? ? :yes : :error)
+      status_tag (config.has_api_key? ? 'yes' : 'no'), class: (config.has_api_key? ? 'yes' : 'error')
     end
     column :enabled do |config|
-      status_tag (config.enabled ? 'enabled' : 'disabled'), (config.enabled ? :yes : :no)
+      status_tag (config.enabled ? 'enabled' : 'disabled'), class: (config.enabled ? 'yes' : 'no')
     end
     column :is_primary do |config|
-      status_tag (config.is_primary ? 'primary' : 'secondary'), (config.is_primary ? :yes : :no)
+      status_tag (config.is_primary ? 'primary' : 'secondary'), class: (config.is_primary ? 'yes' : 'no')
     end
     column :created_at
     actions
@@ -56,13 +56,13 @@ ActiveAdmin.register LlmConfig do
         config.display_name
       end
       row :has_api_key do |config|
-        status_tag (config.has_api_key? ? 'yes' : 'no'), (config.has_api_key? ? :yes : :error)
+        status_tag (config.has_api_key? ? 'yes' : 'no'), class: (config.has_api_key? ? 'yes' : 'error')
       end
       row :enabled do |config|
-        status_tag (config.enabled ? 'enabled' : 'disabled'), (config.enabled ? :yes : :no)
+        status_tag (config.enabled ? 'enabled' : 'disabled'), class: (config.enabled ? 'yes' : 'no')
       end
       row :is_primary do |config|
-        status_tag (config.is_primary ? 'primary' : 'secondary'), (config.is_primary ? :yes : :no)
+        status_tag (config.is_primary ? 'primary' : 'secondary'), class: (config.is_primary ? 'yes' : 'no')
       end
       row :created_at
       row :updated_at

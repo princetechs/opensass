@@ -71,15 +71,25 @@ module Containers
         config[:agents][:defaults][:model] = { primary: "anthropic/claude-sonnet-4-20250514" }
       end
 
-      # Add Telegram channel if token provided
+      # Add messaging channels
+      channels = {}
+      plugins = {}
+
       telegram_token = @project.settings&.dig("telegram_bot_token")
       if telegram_token.present?
-        config[:channels] = {
-          telegram: { enabled: true, botToken: telegram_token }
-        }
-        config[:plugins] = {
-          entries: { telegram: { enabled: true } }
-        }
+        channels[:telegram] = { enabled: true, botToken: telegram_token }
+        plugins[:telegram] = { enabled: true }
+      end
+
+      discord_token = @project.settings&.dig("discord_bot_token")
+      if discord_token.present?
+        channels[:discord] = { enabled: true, token: discord_token }
+        plugins[:discord] = { enabled: true }
+      end
+
+      if channels.any?
+        config[:channels] = channels
+        config[:plugins] = { entries: plugins }
       end
 
       config
@@ -123,13 +133,13 @@ module Containers
         }
       end
 
-      # Check for openai_codex provider
+      # Check for openai_codex provider (ChatGPT subscription via OAuth)
       codex_key = resolver.resolve("openai_codex")
       if codex_key.present?
         return {
           profile_name: "openai:codex",
           provider: "openai-codex",
-          model: "gpt-4o",
+          model: "gpt-5.3-codex",
           token: codex_key
         }
       end

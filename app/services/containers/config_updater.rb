@@ -49,7 +49,7 @@ module Containers
       name = container.container_docker_name
       require "net/ssh"
       
-      Net::SSH.start(wn.public_ip, wn.ssh_user, key_data: [wn.ssh_private_key], timeout: 30) do |ssh|
+      Net::SSH.start(wn.public_ip, wn.ssh_user, key_data: [wn.ssh_private_key], timeout: 30, verify_host_key: :never) do |ssh|
         # Write config
         ssh.exec!("cat > /tmp/#{name}-config.json << 'OCEOF'\n#{build_result[:config_json]}\nOCEOF")
         ssh.exec!("sudo docker cp /tmp/#{name}-config.json #{name}:/home/node/.openclaw/openclaw.json")

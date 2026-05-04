@@ -16,7 +16,7 @@
   <meta property="og:title" content="<%= content_for?(:title) ? yield(:title) : "1mins — Deploy AI Agents in Under 1 Minute" %>">
   <meta property="og:description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "Deploy your own 24/7 AI assistant with Claude, ChatGPT, or Gemini. Telegram + webchat. No servers, no DevOps." %>">
   <meta property="og:site_name" content="1mins">
-  <meta property="og:image" content="https://1mins.in/og-image.png">
+  <meta property="og:image" content="<%= content_for?(:og_image) ? yield(:og_image) : "https://1mins.in/og-image.png" %>">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
 
@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<%= content_for?(:title) ? yield(:title) : "1mins — Deploy AI Agents in Under 1 Minute" %>">
   <meta name="twitter:description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "Deploy your own 24/7 AI assistant with Claude, ChatGPT, or Gemini. Live in under 1 minute." %>">
-  <meta name="twitter:image" content="https://1mins.in/og-image.png">
+  <meta name="twitter:image" content="<%= content_for?(:og_image) ? yield(:og_image) : "https://1mins.in/og-image.png" %>">
 
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -45,6 +45,8 @@
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css">
   <%= javascript_importmap_tags %>
+  <!-- Umami Analytics -->
+  <script defer src="https://analytics.1mins.in/script.js" data-website-id="d27ed41d-075a-4382-8c22-2cd9b64c9da1"></script>
 </head>
 <body>
   <nav>
@@ -57,6 +59,7 @@
           </div>
         <% else %>
           <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <%= link_to "Blog", blog_path, class: "nav-link" %>
             <%= link_to "Login", new_user_session_path, class: "btn btn-secondary", style: "height: 2.25rem; font-size: 0.85rem;" %>
             <%= link_to "Get Started", new_user_registration_path, class: "btn", style: "height: 2.25rem; font-size: 0.85rem;" %>
           </div>
@@ -67,6 +70,7 @@
           <div class="nav-links-row">
             <%= link_to "Dashboard", dashboard_path, class: "nav-link" %>
             <%= link_to "Projects", projects_path, class: "nav-link" %>
+            <%= link_to "Blog", blog_path, class: "nav-link" %>
             <%= link_to "API Keys", user_api_keys_path, class: "nav-link" %>
           </div>
           <div class="nav-user">

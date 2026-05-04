@@ -7,7 +7,12 @@ module Workers
       "c7i-flex.large"  => { total_memory_mb: 4096, total_cpus: 2.0, max_containers: 2 },
       "m7i-flex.large"  => { total_memory_mb: 7168, total_cpus: 1.5, max_containers: 3 },
       "CX22"            => { total_memory_mb: 3072, total_cpus: 2.0, max_containers: 2 },
-      "CX32"            => { total_memory_mb: 7168, total_cpus: 3.0, max_containers: 3 }
+      "CX32"            => { total_memory_mb: 7168, total_cpus: 3.0, max_containers: 3 },
+      "cpx11"           => { total_memory_mb: 2048, total_cpus: 2.0, max_containers: 1 },
+      "cpx21"           => { total_memory_mb: 4096, total_cpus: 3.0, max_containers: 2 },
+      "cpx31"           => { total_memory_mb: 8192, total_cpus: 4.0, max_containers: 4 },
+      "cax11"           => { total_memory_mb: 4096, total_cpus: 2.0, max_containers: 2 },
+      "cax21"           => { total_memory_mb: 8192, total_cpus: 4.0, max_containers: 4 }
     }.freeze
 
     def self.call(cloud_provider:, instance_type:)
@@ -80,7 +85,8 @@ module Workers
       require "net/ssh"
 
       Net::SSH.start(public_ip, ssh_user,
-                     key_data: [ssh_private_key], timeout: 30, non_interactive: true) do |ssh|
+                     key_data: [ssh_private_key], timeout: 30, non_interactive: true,
+                     verify_host_key: :never) do |ssh|
         commands = [
           "which docker > /dev/null 2>&1 && echo 'docker already installed' || (sudo yum install -y docker 2>/dev/null || sudo dnf install -y docker 2>/dev/null || (curl -fsSL https://get.docker.com | sh))",
           "sudo systemctl enable docker",

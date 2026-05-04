@@ -17,7 +17,7 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 gem 'activeadmin', git: 'https://github.com/activeadmin/activeadmin.git'
-gem "activeadmin_assets"
+# gem "activeadmin_assets" # Removed - conflicts with custom TailwindCSS setup
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -62,6 +62,9 @@ gem "pagy"
 # State machine
 gem "aasm"
 
+# Markdown rendering
+gem "redcarpet"
+
 
 # PostgreSQL (primary database for all environments)
 gem "pg"
@@ -82,8 +85,7 @@ gem "lograge"
 # HTTP client for payment API calls
 gem "http"
 
-# DodoPayments SDK
-gem "dodopayments", "~> 1.75.0"
+# Polar payments (REST API, no gem needed)
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

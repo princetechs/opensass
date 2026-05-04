@@ -2,7 +2,8 @@
 
 class ServerPlan
   attr_reader :id, :provider, :name, :display_name, :vcpus, :ram_gb, :disk_gb,
-              :price_cents, :regions, :featured, :internal, :dodo_product_id
+              :price_cents, :regions, :featured, :internal, :creem_product_id,
+              :memory_limit_mb, :is_pass, :upgrades_to, :pass_days, :description
 
   def initialize(attrs = {})
     attrs.each { |k, v| instance_variable_set(:"@#{k}", v) }
@@ -13,6 +14,7 @@ class ServerPlan
   end
 
   def price_label
+    return "$#{'%.2f' % price_dollars}/7 days" if is_pass
     price_cents.zero? ? "Free" : "$#{'%.2f' % price_dollars}/mo"
   end
 
@@ -22,24 +24,41 @@ class ServerPlan
     parts.join(" · ")
   end
 
-  # Default regions (handled internally, not shown to user)
+  def pass?
+    is_pass == true
+  end
+
   DEFAULT_AWS_REGION = "ap-south-1"
-  DEFAULT_HETZNER_REGION = "fsn1"
+  DEFAULT_HETZNER_REGION = "ash"
 
   PLAN_DEFINITIONS = [
     {
-      id: "standard", provider: "aws", name: "t3.small",
-      display_name: "Starter", vcpus: 2, ram_gb: 2, disk_gb: 20,
-      price_cents: 4900, featured: false, internal: false,
-      dodo_product_id: ENV.fetch("DODO_PRODUCT_STARTER", "pdt_0NYOm4GxsvBT6TeplkYAg"),
-      regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
+      id: "pass", provider: "hetzner", name: "cpx21",
+      display_name: "7-Day Pass", vcpus: 3, ram_gb: 2, disk_gb: 40,
+      price_cents: 200, featured: false, internal: false,
+      is_pass: true, pass_days: 7, upgrades_to: "standard",
+      memory_limit_mb: 1536,
+      description: "Try for 7 days. Auto-upgrades to Standard.",
+      creem_product_id: ENV.fetch("CREEM_PRODUCT_PASS", "prod_77SBrRLsqYSJxeipsV3nVk"),
+      regions: [{ id: DEFAULT_HETZNER_REGION, name: "Ashburn, US" }]
     },
     {
-      id: "pro", provider: "aws", name: "c7i-flex.large",
-      display_name: "Pro", vcpus: 2, ram_gb: 4, disk_gb: 40,
-      price_cents: 6500, featured: true, internal: false,
-      dodo_product_id: ENV.fetch("DODO_PRODUCT_PRO", "pdt_0NYOm4Hhy6NnuqX3eEImm"),
-      regions: [{ id: DEFAULT_AWS_REGION, name: "Mumbai, IN" }]
+      id: "standard", provider: "hetzner", name: "cpx21",
+      display_name: "Standard", vcpus: 3, ram_gb: 2, disk_gb: 40,
+      price_cents: 999, featured: true, internal: false,
+      memory_limit_mb: 1536,
+      description: "For personal AI assistants and daily use.",
+      creem_product_id: ENV.fetch("CREEM_PRODUCT_STANDARD", "prod_77hXlpuuhaEhE9pxQXKzo3"),
+      regions: [{ id: DEFAULT_HETZNER_REGION, name: "Ashburn, US" }]
+    },
+    {
+      id: "pro", provider: "hetzner", name: "cpx21",
+      display_name: "Pro", vcpus: 3, ram_gb: 4, disk_gb: 40,
+      price_cents: 1999, featured: false, internal: false,
+      memory_limit_mb: 3584,
+      description: "Dedicated resources. All channels. Priority support.",
+      creem_product_id: ENV.fetch("CREEM_PRODUCT_PRO", "prod_5c2diS2LTAYd1jFwNtTzxK"),
+      regions: [{ id: DEFAULT_HETZNER_REGION, name: "Ashburn, US" }]
     }
   ].freeze
 
@@ -60,25 +79,16 @@ class ServerPlan
       plans.reject(&:internal)
     end
 
-    def sync_prices!
-      client = Dodo::Client.new
-      synced = PLAN_DEFINITIONS.map do |defn|
-        attrs = defn.dup
-        begin
-          product = client.fetch_product(defn[:dodo_product_id])
-          if product && product["price"]
-            price_data = product["price"]
-            # price_data is a Hash like {"type":"recurring_price","price":4900,"currency":"USD",...}
-            attrs[:price_cents] = price_data["price"].to_i if price_data.is_a?(Hash)
-          end
-        rescue => e
-          Rails.logger.warn("[ServerPlan] Failed to fetch price for #{defn[:id]}: #{e.message}")
-        end
-        new(attrs)
-      end
-      @cached_plans = synced
-      @cache_time = Time.current
-      synced
+    def monthly_plans
+      plans.reject { |p| p.pass? || p.internal }
+    end
+
+    def pass_plan
+      plans.find(&:pass?)
+    end
+
+    def find_by_creem_product(product_id)
+      plans.find { |p| p.creem_product_id == product_id }
     end
 
     def reset_cache!
@@ -93,18 +103,13 @@ class ServerPlan
         return @cached_plans
       end
 
-      begin
-        sync_prices!
-      rescue => e
-        Rails.logger.warn("[ServerPlan] Price sync failed, using defaults: #{e.message}")
-        @cached_plans = PLAN_DEFINITIONS.map { |d| new(d) }
-        @cache_time = Time.current
-        @cached_plans
-      end
+      @cached_plans = PLAN_DEFINITIONS.map { |d| new(d) }
+      @cache_time = Time.current
+      @cached_plans
     end
   end
 
   def default_region
-    regions&.first&.dig(:id) || DEFAULT_AWS_REGION
+    regions&.first&.dig(:id) || DEFAULT_HETZNER_REGION
   end
 end

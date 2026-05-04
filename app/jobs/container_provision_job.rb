@@ -3,17 +3,47 @@
 class ContainerProvisionJob < ApplicationJob
   queue_as :default
 
+  PROVISION_STEPS = {
+    finding_server: "Finding the best server for you...",
+    starting_server: "Starting your server...",
+    installing_agent: "Installing your AI agent...",
+    configuring: "Configuring your channels...",
+    finalizing: "Almost ready...",
+    complete: "Your agent is live!",
+    failed: "Something went wrong"
+  }.freeze
+
+  # Retry up to 3 times with exponential backoff (30s, 60s, 120s)
+  retry_on StandardError, wait: :polynomially_longer, attempts: 3 do |job, error|
+    project_id = job.arguments.first
+    project = Project.find_by(id: project_id)
+    if project
+      project.update(provision_step: "failed", provision_log: error.message)
+      if project.may_fail?
+        project.fail!
+        Rails.logger.error("[ContainerProvisionJob] All retries exhausted for project #{project_id}: #{error.message}")
+      end
+    end
+  end
+
   def perform(project_id, user_id: nil, auto_start: true)
     project = Project.find(project_id)
     user = user_id ? User.find(user_id) : project.created_by
-    project.provision! if project.pending?
+
+    # Only transition if still pending (idempotent)
+    project.provision! if project.may_provision?
 
     plan = project.server_plan || "standard"
 
-    # Find or create a worker with capacity
+    # Step 1: Find a server
+    update_step(project, :finding_server)
     worker_node = Workers::PlacementScheduler.find_slot(plan)
 
-    # Deploy container using the secure service
+    # Step 2: Server is starting/ready
+    update_step(project, :starting_server)
+
+    # Step 3: Deploy container
+    update_step(project, :installing_agent)
     result = Containers::SafeDeployer.call(
       project: project,
       user: user,
@@ -22,17 +52,62 @@ class ContainerProvisionJob < ApplicationJob
     )
 
     unless result.success?
-      project.fail! if project.may_fail?
-      Rails.logger.error("Provision failed for project #{project.id}: #{result.errors.join(', ')}")
-      return
+      update_step(project, :failed, result.errors.join(", "))
+      raise "Provision failed: #{result.errors.join(', ')}"
     end
 
-    Rails.logger.info("Successfully provisioned container for project #{project.id}")
+    # Step 4: Configuring
+    update_step(project, :configuring)
+
+    # Step 5: Finalize — check for warnings
+    update_step(project, :finalizing)
+    warnings = detect_warnings(project)
+    project.update(warnings: warnings.to_json) if warnings.any?
+
+    # Done
+    update_step(project, :complete)
+
+    Rails.logger.info("Successfully provisioned container for project #{project.id} on #{worker_node.cloud_provider&.provider_type} node ##{worker_node.id}")
 
     # Now that a container is actually deployed, replenish the warm pool
     WarmPoolReplenishJob.perform_later
-  rescue => e
-    project&.fail! if project&.may_fail?
-    Rails.logger.error("Provision failed for project #{project_id}: #{e.message}\n#{e.backtrace&.first(5)&.join("\n")}")
+  end
+
+  private
+
+  def update_step(project, step, log_message = nil)
+    project.update(
+      provision_step: step.to_s,
+      provision_log: log_message || PROVISION_STEPS[step]
+    )
+  end
+
+  def detect_warnings(project)
+    warnings = []
+    settings = project.settings || {}
+
+    telegram_token = settings["telegram_bot_token"]
+    discord_token = settings["discord_bot_token"]
+
+    if telegram_token.blank? && discord_token.blank?
+      warnings << { type: "warning", message: "No messaging channel configured. Add a Telegram or Discord bot token in Settings to start chatting with your agent." }
+    end
+
+    if telegram_token.present? && (telegram_token.length < 20 || !telegram_token.include?(":"))
+      warnings << { type: "warning", message: "Your Telegram bot token looks invalid. It should be in the format 123456789:ABCdefGHI... Get one from @BotFather on Telegram." }
+    end
+
+    if discord_token.present? && discord_token.length < 50
+      warnings << { type: "warning", message: "Your Discord bot token looks invalid. Get a valid token from the Discord Developer Portal." }
+    end
+
+    # Check for API key
+    api_key = (project.created_by || project.tenant&.users&.first)&.user_api_keys&.first
+    using_platform = settings["using_platform_api"]
+    if api_key.nil? && !using_platform
+      warnings << { type: "error", message: "No AI provider API key configured. Your agent won't be able to respond. Add one in Settings." }
+    end
+
+    warnings
   end
 end

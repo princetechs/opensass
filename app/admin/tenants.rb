@@ -25,15 +25,15 @@ ActiveAdmin.register Tenant do
       status_tag tenant.plan
     end
     column :active do |tenant|
-      status_tag (tenant.active ? 'active' : 'inactive'), (tenant.active ? :yes : :no)
+      status_tag (tenant.active ? 'active' : 'inactive'), class: (tenant.active ? 'yes' : 'no')
     end
     column :trial_status do |tenant|
       if tenant.trial_active?
-        status_tag 'active trial', :ok
+        status_tag 'active trial', class: 'ok'
       elsif tenant.trial_expired?
-        status_tag 'expired', :error
+        status_tag 'expired', class: 'error'
       else
-        status_tag 'no trial', :warning
+        status_tag 'no trial', class: 'warning'
       end
     end
     column :projects_count do |tenant|
@@ -56,7 +56,7 @@ ActiveAdmin.register Tenant do
         status_tag tenant.plan
       end
       row :active do |tenant|
-        status_tag (tenant.active ? 'active' : 'inactive'), (tenant.active ? :yes : :no)
+        status_tag (tenant.active ? 'active' : 'inactive'), class: (tenant.active ? 'yes' : 'no')
       end
       row :trial_ends_at
       row :owner do |tenant|
@@ -100,11 +100,12 @@ ActiveAdmin.register Tenant do
   form do |f|
     f.semantic_errors
     f.inputs 'Tenant Details' do
-      f.input :name
-      f.input :subdomain
-      f.input :plan, as: :select, collection: Tenant.plans
+      f.input :name, required: true
+      f.input :subdomain, required: true, hint: 'Must start with letter, lowercase letters/numbers/hyphens only'
+      f.input :plan, as: :select, collection: Tenant.plans, required: true
       f.input :active
-      f.input :trial_ends_at, as: :datepicker
+      f.input :trial_ends_at, as: :datetime_select
+      f.input :settings, as: :text, hint: 'JSON format settings (optional)'
     end
     f.actions
   end

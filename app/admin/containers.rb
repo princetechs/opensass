@@ -1,8 +1,11 @@
 ActiveAdmin.register Container do
   menu priority: 4
 
-  # Permit parameters
-  permit_params :project_id, :docker_id, :host_port, :status, :health_status
+  # Disable new action since containers are provisioned automatically
+  actions :all, except: [:new, :create]
+
+  # Permit parameters (for updates only)
+  permit_params :health_status
 
   # Filters
   filter :project
@@ -29,9 +32,9 @@ ActiveAdmin.register Container do
     end
     column :health_status do |container|
       if container.healthy?
-        status_tag 'healthy', :ok
+        status_tag 'healthy', class: 'ok'
       else
-        status_tag container.health_status || 'unknown', :error
+        status_tag container.health_status || 'unknown', class: 'error'
       end
     end
     column :host_port
@@ -54,15 +57,14 @@ ActiveAdmin.register Container do
         container.docker_name
       end
       row :host_port
-      row :image_name
       row :status do |container|
         status_tag container.status
       end
       row :health_status do |container|
         if container.healthy?
-          status_tag 'healthy', :ok
+          status_tag 'healthy', class: 'ok'
         else
-          status_tag container.health_status || 'unknown', :error
+          status_tag container.health_status || 'unknown', class: 'error'
         end
       end
       row :last_health_check
@@ -76,16 +78,15 @@ ActiveAdmin.register Container do
     end
   end
 
-  # Form
+  # Form (for edit only - health_status updates)
   form do |f|
     f.semantic_errors
     f.inputs 'Container Details' do
-      f.input :project, as: :select, collection: Project.all.map { |p| [p.name, p.id] }
-      f.input :docker_id
-      f.input :host_port
-      f.input :image_name
-      f.input :status, as: :select, collection: ['created', 'running', 'stopped', 'error', 'removed']
-      f.input :health_status
+      f.input :project, as: :select, collection: Project.all.map { |p| [p.name, p.id] }, input_html: { disabled: true }
+      f.input :docker_id, input_html: { disabled: true }
+      f.input :host_port, input_html: { disabled: true }
+      f.input :status, input_html: { disabled: true }, hint: 'Status is managed by AASM state machine'
+      f.input :health_status, hint: 'Only field that can be manually updated'
     end
     f.actions
   end

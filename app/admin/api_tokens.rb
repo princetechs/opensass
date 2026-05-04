@@ -32,11 +32,11 @@ ActiveAdmin.register ApiToken do
     end
     column :status do |token|
       if token.revoked?
-        status_tag 'revoked', :error
+        status_tag 'revoked', class: 'error'
       elsif token.expired?
-        status_tag 'expired', :warning
+        status_tag 'expired', class: 'warning'
       else
-        status_tag 'active', :ok
+        status_tag 'active', class: 'ok'
       end
     end
     column :last_used_at
@@ -65,15 +65,15 @@ ActiveAdmin.register ApiToken do
       end
       row :status do |token|
         if token.revoked?
-          status_tag 'revoked', :error
+          status_tag 'revoked', class: 'error'
         elsif token.expired?
-          status_tag 'expired', :warning
+          status_tag 'expired', class: 'warning'
         else
-          status_tag 'active', :ok
+          status_tag 'active', class: 'ok'
         end
       end
       row :valid_for_use do |token|
-        status_tag (token.valid_for_use? ? 'yes' : 'no'), (token.valid_for_use? ? :yes : :no)
+        status_tag (token.valid_for_use? ? 'yes' : 'no'), class: (token.valid_for_use? ? 'yes' : 'no')
       end
       row :last_used_at
       row :expires_at
@@ -83,14 +83,49 @@ ActiveAdmin.register ApiToken do
     end
   end
 
-  # Form
+  # Custom controller for token generation
+  controller do
+    def create
+      @user = User.find(permitted_params[:api_token][:user_id])
+      @tenant = Tenant.find(permitted_params[:api_token][:tenant_id])
+      
+      expires_in = if permitted_params[:api_token][:expires_at].present?
+        expires_at = permitted_params[:api_token][:expires_at]
+        expires_at.to_time - Time.current if expires_at.to_time > Time.current
+      end
+      
+      @api_token, token = ApiToken.generate(
+        user: @user,
+        tenant: @tenant, 
+        name: permitted_params[:api_token][:name],
+        expires_in: expires_in
+      )
+      
+      if @api_token.persisted?
+        # Store the actual token temporarily for display (security note: only shown once)
+        flash[:notice] = "API Token created successfully. Token: #{token} (save this - you won't see it again!)"
+        redirect_to admin_api_token_path(@api_token)
+      else
+        @api_token.errors.add(:base, 'Failed to generate token')
+        render :new
+      end
+    end
+    
+    private
+    
+    def permitted_params
+      params.permit(api_token: [:name, :user_id, :tenant_id, :expires_at])
+    end
+  end
+
+  # Form  
   form do |f|
     f.semantic_errors
     f.inputs 'API Token Details' do
-      f.input :name
-      f.input :user, as: :select, collection: User.all.map { |u| [u.full_name, u.id] }
-      f.input :tenant, as: :select, collection: Tenant.all.map { |t| [t.name, t.id] }
-      f.input :expires_at, as: :datepicker
+      f.input :name, required: true
+      f.input :user, as: :select, collection: User.all.map { |u| [u.full_name, u.id] }, required: true
+      f.input :tenant, as: :select, collection: Tenant.all.map { |t| [t.name, t.id] }, required: true
+      f.input :expires_at, as: :datetime_select, hint: 'Leave blank for no expiration'
     end
     f.actions
   end

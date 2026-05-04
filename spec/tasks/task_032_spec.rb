@@ -58,7 +58,7 @@ RSpec.describe "Task 032: Cancel & Reactivate Subscription", type: :request do
   describe "Project show page" do
     it "shows cancel button for active projects" do
       get project_path(project)
-      expect(response.body).to include("Cancel Subscription")
+      expect(response.body).to include("Cancel Plan")
     end
 
     it "shows reactivate button for cancelled projects" do

@@ -17,7 +17,7 @@ module Cloud
         name: name,
         server_type: size,
         location: region || cloud_provider.region,
-        image: cloud_provider.ami_id || "ubuntu-24.04",
+        image: cloud_provider.config&.dig("image") || cloud_provider.ami_id || "ubuntu-24.04",
         ssh_keys: [ssh_key_id],
         labels: { "managed-by" => "opensass" }
       }

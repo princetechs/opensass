@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "resolv"
+
 class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
@@ -36,12 +38,28 @@ class User < ApplicationRecord
     maildrop.cc discard.email fakeinbox.com tempinbox.com mailcatch.com
     tempr.email temp-mail.io emailondeck.com 10minutemail.com minutemail.com
     getairmail.com mailnull.com spamgourmet.com mytemp.email mohmal.com
+    fentaoba.com newtrea.com tmail.com tmpmail.net tmpmail.org emailfake.com
+    crazymailing.com guerrillamail.com mailforspam.com safetymail.info
+    tempmailo.com burnermail.io inboxbear.com tempail.com mailsac.com
   ].freeze
 
   def reject_disposable_email
     domain = email.to_s.split("@").last&.downcase
+    return if domain.blank?
+
     if DISPOSABLE_DOMAINS.include?(domain)
       errors.add(:email, "disposable email addresses are not allowed")
+      return
+    end
+
+    # Check for no MX records (catches most throwaway domains)
+    begin
+      mx_records = Resolv::DNS.open { |dns| dns.getresources(domain, Resolv::DNS::Resource::IN::MX) }
+      if mx_records.empty?
+        errors.add(:email, "does not appear to be a valid email domain")
+      end
+    rescue StandardError
+      # DNS lookup failed — allow through rather than block
     end
   end
 
