@@ -13,7 +13,7 @@ Spin up a multi-tenant platform that provisions, bills, and scales [OpenClaw](ht
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 [![Live demo](https://img.shields.io/badge/Live%20demo-1mins.in-7c3aed)](https://1mins.in)
 
-[**Live demo**](https://1mins.in) · [**Quick start**](#-quick-start) · [**Architecture**](#-architecture) · [**Roadmap**](#-roadmap) · [**Contributing**](./CONTRIBUTING.md)
+ · [**Quick start**](#-quick-start) · [**Architecture**](#-architecture) · [**Roadmap**](#-roadmap) · [**Contributing**](./CONTRIBUTING.md)
 
 </div>
 
@@ -23,7 +23,7 @@ Spin up a multi-tenant platform that provisions, bills, and scales [OpenClaw](ht
 
 **opensass** is a production-ready Rails 8 SaaS platform that lets you run your own hosted "AI agent" product — like a multi-tenant **Claude.ai for self-hosted agents**. Users sign up, pay, and get a dedicated AI agent instance auto-provisioned on a Docker container, accessible via a unique subdomain.
 
-It's the same engine that powers [**1mins.in**](https://1mins.in), open-sourced so you can:
+, open-sourced so you can:
 
 - **Launch your own AI-agent SaaS** without rebuilding billing, auth, provisioning, and orchestration.
 - **Self-host a private multi-user AI agent platform** for your team or company.
@@ -96,6 +96,8 @@ Deep-dive docs:
 - [Challenges & solutions](./docs/CHALLENGES.md) — every rake we stepped on so you don't have to
 
 ---
+
+
 
 ## Tech stack
 
