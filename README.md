@@ -19,6 +19,32 @@ Spin up a multi-tenant platform that provisions, bills, and scales [OpenClaw](ht
 
 ---
 
+## Screenshots
+
+<div align="center">
+
+<img src="./docs/images/screenshot-1.avif" alt="opensass dashboard" width="800" />
+
+<br /><br />
+
+<img src="./docs/images/screenshot-2.avif" alt="opensass tenant view" width="800" />
+
+<br /><br />
+
+<img src="./docs/images/screenshot-3.avif" alt="opensass project view" width="800" />
+
+<br /><br />
+
+<img src="./docs/images/screenshot-4.avif" alt="opensass billing view" width="800" />
+
+<br /><br />
+
+<img src="./docs/images/screenshot-5.avif" alt="opensass admin panel" width="800" />
+
+</div>
+
+---
+
 ## What is opensass?
 
 **opensass** is a production-ready Rails 8 SaaS platform that lets you run your own hosted "AI agent" product — like a multi-tenant **Claude.ai for self-hosted agents**. Users sign up, pay, and get a dedicated AI agent instance auto-provisioned on a Docker container, accessible via a unique subdomain.
