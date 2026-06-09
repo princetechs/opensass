@@ -11,9 +11,8 @@ Spin up a multi-tenant platform that provisions, bills, and scales [OpenClaw](ht
 [![Rails](https://img.shields.io/badge/Rails-8.0-CC0000?logo=rubyonrails&logoColor=white)](Gemfile)
 [![CI](https://github.com/princetechs/opensass/actions/workflows/ci.yml/badge.svg)](https://github.com/princetechs/opensass/actions/workflows/ci.yml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
-[![Live demo](https://img.shields.io/badge/Live%20demo-1mins.in-7c3aed)](https://1mins.in)
 
- · [**Quick start**](#-quick-start) · [**Architecture**](#-architecture) · [**Roadmap**](#-roadmap) · [**Contributing**](./CONTRIBUTING.md)
+[**Quick start**](#-quick-start) · [**Architecture**](#-architecture) · [**Roadmap**](#-roadmap) · [**Contributing**](./CONTRIBUTING.md)
 
 </div>
 
@@ -49,7 +48,7 @@ Spin up a multi-tenant platform that provisions, bills, and scales [OpenClaw](ht
 
 **opensass** is a production-ready Rails 8 SaaS platform that lets you run your own hosted "AI agent" product — like a multi-tenant **Claude.ai for self-hosted agents**. Users sign up, pay, and get a dedicated AI agent instance auto-provisioned on a Docker container, accessible via a unique subdomain.
 
-, open-sourced so you can:
+Open-sourced so you can:
 
 - **Launch your own AI-agent SaaS** without rebuilding billing, auth, provisioning, and orchestration.
 - **Self-host a private multi-user AI agent platform** for your team or company.
@@ -68,7 +67,7 @@ Spin up a multi-tenant platform that provisions, bills, and scales [OpenClaw](ht
 | Single-tenant or per-user DB row    | Real per-tenant containers, isolated resources, subdomains  |
 | Kubernetes overhead                 | Direct `docker run` over SSH — boring, reliable, debuggable |
 | One cloud only                      | Cloud-agnostic: AWS EC2 + Hetzner today, pluggable provider |
-| Tutorials, no production deployment | Battle-tested in production at [1mins.in](https://1mins.in) |
+| Tutorials, no production deployment | Battle-tested in production                                  |
 
 ---
 
@@ -122,8 +121,6 @@ Deep-dive docs:
 - [Challenges & solutions](./docs/CHALLENGES.md) — every rake we stepped on so you don't have to
 
 ---
-
-
 
 ## Tech stack
 
@@ -186,7 +183,7 @@ See [`docs/QUICKSTART.md`](./docs/QUICKSTART.md) for a guided walkthrough includ
 
 ## Project status
 
-opensass is **production software** powering [1mins.in](https://1mins.in). The core (auth, billing, provisioning, scaling, admin) is stable. We're actively working on:
+opensass is **production software**. The core (auth, billing, provisioning, scaling, admin) is stable. We're actively working on:
 
 - Pluggable agent runtimes (today: OpenClaw; soon: arbitrary Docker images)
 - More cloud providers (DigitalOcean, Vultr, Linode)
@@ -233,7 +230,6 @@ If you're using opensass in production, please add yourself to [`USERS.md`](./US
 
 - **Discussions:** [GitHub Discussions](https://github.com/princetechs/opensass/discussions) — questions, ideas, show & tell
 - **Issues:** [GitHub Issues](https://github.com/princetechs/opensass/issues) — bugs and feature requests
-- **Hosted version:** [1mins.in](https://1mins.in) — if you'd rather skip the ops work
 
 If opensass helps you, **a GitHub star is the single best way to support the project.** ⭐
 
