@@ -85,16 +85,15 @@ RSpec.describe "Task 042: Provision Resilience" do
 
   describe "SafeDeployer validates pass plan" do
     it "accepts pass plan" do
+      project = double("Project", id: 1, container: nil, pending?: true, provisioning?: false)
+
       deployer = Containers::SafeDeployer.new(
-        project: double("Project", id: 1),
+        project: project,
         user: double("User"),
         worker_node: double("WorkerNode"),
         plan: "pass"
       )
       # validate_inputs! should not add "Invalid plan" error for "pass"
-      deployer.instance_variable_set(:@project, double("Project"))
-      deployer.instance_variable_set(:@user, double("User"))
-      deployer.instance_variable_set(:@worker_node, double("WorkerNode"))
       deployer.send(:validate_inputs!)
       expect(deployer.errors).not_to include("Invalid plan")
     end
@@ -104,6 +103,8 @@ RSpec.describe "Task 042: Provision Resilience" do
     let(:manager) { WarmPoolManager.new }
 
     it "waits and succeeds when SSH becomes available" do
+      allow(Rails.env).to receive(:test?).and_return(false)
+      allow(manager).to receive(:sleep)
       call_count = 0
       allow(Net::SSH).to receive(:start) do |*_args, &block|
         call_count += 1
@@ -122,6 +123,8 @@ RSpec.describe "Task 042: Provision Resilience" do
     end
 
     it "raises after timeout" do
+      allow(Rails.env).to receive(:test?).and_return(false)
+      allow(manager).to receive(:sleep)
       allow(Net::SSH).to receive(:start).and_raise(Errno::ECONNREFUSED, "refused")
 
       expect {

@@ -48,7 +48,8 @@ class ContainerProvisionJob < ApplicationJob
       project: project,
       user: user,
       worker_node: worker_node,
-      plan: plan
+      plan: plan,
+      auto_start: auto_start
     )
 
     unless result.success?

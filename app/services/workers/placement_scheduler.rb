@@ -8,7 +8,18 @@ module Workers
       required_memory = plan == "pro" ? 3840 : 1792
       required_cpus = plan == "pro" ? 2.0 : 0.75
 
-      # Find existing worker with capacity (prefer Hetzner, then best-fit)
+      local_worker = WorkerNode.ready
+        .where(public_ip: "127.0.0.1")
+        .where("total_memory_mb - allocated_memory_mb >= ?", required_memory)
+        .where("total_cpus - allocated_cpus >= ?", required_cpus)
+        .where("container_count < max_containers")
+        .order(Arel.sql("(total_memory_mb - allocated_memory_mb) ASC"))
+        .lock("FOR UPDATE SKIP LOCKED")
+        .first
+
+      return local_worker if local_worker
+
+      # Find existing remote worker with capacity (prefer Hetzner, then best-fit)
       worker = WorkerNode.ready
         .joins(:cloud_provider)
         .where("total_memory_mb - allocated_memory_mb >= ?", required_memory)
@@ -32,9 +43,8 @@ module Workers
     end
 
     def self.allocate_port(worker_node)
-      used_ports = Container.where(worker_node: worker_node).where.not(status: "removed").pluck(:port).compact
-      base_port = worker_node.local? ? 18790 : 18789
-      (base_port..base_port + 20).find { |p| !used_ports.include?(p) }
+      used_ports = Container.where(worker_node: worker_node).where.not(status: "removed").pluck(:host_port).compact
+      (20_000..30_000).find { |port| !used_ports.include?(port) }
     end
 
     def self.start_warm_instance

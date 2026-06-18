@@ -8,8 +8,8 @@ RSpec.describe "Task 011: Web Projects Controller", type: :task do
       expect(Rails.application.routes.recognize_path("/projects")).to include(controller: "projects", action: "index")
     end
 
-    it "has dashboard route as root" do
-      expect(Rails.application.routes.recognize_path("/")).to include(controller: "dashboard", action: "index")
+    it "has marketing home as root" do
+      expect(Rails.application.routes.recognize_path("/")).to include(controller: "pages", action: "home")
     end
   end
 
@@ -103,10 +103,12 @@ RSpec.describe "Task 011: Web Projects Controller", type: :task do
         }.to change(Project, :count).by(1)
       end
 
-      it "enqueues provision job" do
+      it "does not enqueue provision job before payment" do
         expect {
-          post projects_path, params: { project: { name: "Test Project" } }
-        }.to have_enqueued_job(ContainerProvisionJob)
+          post projects_path, params: { project: { name: "Test Project", server_plan: "standard" } }
+        }.not_to have_enqueued_job(ContainerProvisionJob)
+
+        expect(Project.last).to be_pending_payment
       end
 
       it "redirects to project on success" do

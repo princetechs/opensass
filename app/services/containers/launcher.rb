@@ -44,8 +44,7 @@ module Containers
       name = @container.docker_id
 
       if worker&.local? || worker.nil?
-        result = `docker start #{Shellwords.escape(name)} 2>&1`.strip
-        raise "Failed to start container: #{result}" unless $?.success?
+        Docker::Client.instance.start(name)
       else
         ssh_exec(worker, "sudo docker start #{Shellwords.escape(name)}")
       end
@@ -57,7 +56,8 @@ module Containers
       name = @container.docker_id
 
       if worker&.local? || worker.nil?
-        `docker restart #{Shellwords.escape(name)} 2>&1`
+        Docker::Client.instance.stop(name, timeout: 10)
+        Docker::Client.instance.start(name)
       else
         ssh_exec(worker, "sudo docker restart #{Shellwords.escape(name)}")
       end

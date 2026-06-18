@@ -7,7 +7,7 @@ RSpec.describe 'Task 019: UI Views', type: :system do
 
   before do
     driven_by(:rack_test)
-    login_as user # Use Warden helper for system specs usually, or sign_in if helpers included
+    login_as user, scope: :user
     # stub current_tenant
     allow_any_instance_of(ApplicationController).to receive(:current_tenant).and_return(tenant)
   end
@@ -38,15 +38,14 @@ RSpec.describe 'Task 019: UI Views', type: :system do
 
   describe 'New project form' do
     it 'creates project' do
+      allow_any_instance_of(Creem::Client).to receive(:create_checkout).and_raise(Creem::Client::ApiError, "offline")
+
       visit new_project_path
-      fill_in 'Name', with: 'New Test Project'
-      fill_in 'Description', with: 'A test description'
-      click_button 'Create Project' # Matches submit text "Create Project" or generic "Create Project"?
-      # _form.html.erb uses generic f.submit with no text, so it defaults to "Create Project" or "Update Project".
-      
-      expect(page).to have_content('Project created') # Depends on changes in controller flash messages?
-      # Wait, controller messages might be "Project was successfully created."
-      # I'll check if I need to adjust expectation.
+      fill_in 'project_name', with: 'New Test Project'
+      click_button 'Continue to Payment'
+
+      expect(page).to have_content('Project created')
+      expect(Project.find_by(name: 'New Test Project')).to be_present
     end
   end
 

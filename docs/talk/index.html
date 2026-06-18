@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>From a Weekend Experiment to a Paying Customer — Sandip Parida · RubyConf India 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0E0C1B;
+    --bg-soft: #15122A;
+    --cream: #EFE7D8;
+    --cream-dim: #C8BFB1;
+    --muted: #7A7388;
+    --rule: #221E36;
+
+    --accent: #6EE7E7;
+    --accent-soft: rgba(110, 231, 231, .14);
+
+    --serif: "Fraunces", ui-serif, Georgia, serif;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--cream); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(1200px 600px at 10% 0%, rgba(110,231,231,.06), transparent 60%),
+      radial-gradient(900px 500px at 95% 100%, rgba(245,196,107,.05), transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .deck { position: relative; z-index: 1; height: 100vh; overflow: hidden; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: clamp(28px, 4.5vw, 72px) clamp(32px, 7vw, 120px);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .42s ease, transform .42s ease;
+    pointer-events: none;
+  }
+  .slide.is-active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  .chrome-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px;
+    font-size: .82rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .eyebrow { font-weight: 600; color: var(--cream-dim); }
+  .mood {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-size: .72rem;
+  }
+  .mood::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .chrome-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--muted);
+    font-size: .78rem;
+    letter-spacing: .08em;
+  }
+  .counter { font-family: var(--mono); }
+
+  .body {
+    display: grid; align-content: center;
+    gap: clamp(18px, 2.4vw, 32px);
+    padding: clamp(20px, 3vw, 40px) 0;
+    max-width: 1180px;
+  }
+
+  h1.display, h2.display {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(2.2rem, 4.6vw, 4.8rem);
+    line-height: 1.04;
+    letter-spacing: -.02em;
+    margin: 0;
+    color: var(--cream);
+  }
+  h1.display em, h2.display em { font-style: italic; color: var(--accent); font-weight: 500; }
+
+  p.lede {
+    font-size: clamp(1.02rem, 1.45vw, 1.45rem);
+    line-height: 1.5;
+    color: var(--cream-dim);
+    max-width: 62ch;
+    margin: 0;
+  }
+  p.lede em { color: var(--accent); font-style: normal; font-weight: 600; }
+  p.lede strong { color: var(--cream); font-weight: 600; }
+
+  /* Q / A blocks */
+  .qa { display: grid; gap: 22px; max-width: 980px; }
+  .qa .row { display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start; }
+  .qa .marker {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.7rem, 2.8vw, 2.8rem);
+    line-height: 1;
+    color: var(--muted);
+    padding-top: 4px;
+  }
+  .qa .row.answer .marker { color: var(--accent); }
+  .qa .text {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(1.45rem, 2.4vw, 2.4rem);
+    line-height: 1.22;
+    letter-spacing: -.013em;
+    color: var(--cream);
+    margin: 0;
+  }
+  .qa .text em { color: var(--accent); font-style: normal; font-weight: 600; }
+  .qa .sub {
+    margin: 12px 0 0;
+    font-family: var(--sans);
+    font-size: clamp(.95rem, 1.2vw, 1.18rem);
+    line-height: 1.55;
+    color: var(--cream-dim);
+    max-width: 60ch;
+  }
+  .qa .sub em { color: var(--accent); font-style: normal; font-weight: 600; }
+  .qa .sub strong { color: var(--cream); font-weight: 600; }
+
+  /* numbers */
+  .stat-row { display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: end; }
+  .stat { display: grid; gap: 8px; }
+  .stat .number {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(3rem, 6vw, 5rem);
+    line-height: .96;
+    letter-spacing: -.03em;
+    color: var(--accent);
+  }
+  .stat .number small { font-size: .35em; color: var(--cream-dim); font-weight: 400; letter-spacing: 0; }
+  .stat .label { font-size: clamp(.92rem, 1.15vw, 1.05rem); color: var(--cream-dim); max-width: 28ch; line-height: 1.45; }
+  .stat-row.big .stat .number { font-size: clamp(4.5rem, 10vw, 8rem); }
+
+  /* code */
+  pre.code {
+    font-family: var(--mono);
+    font-size: clamp(.78rem, 1vw, .98rem);
+    line-height: 1.55;
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 20px 24px;
+    color: var(--cream);
+    max-width: 900px;
+    overflow-x: auto;
+    margin: 0;
+  }
+  pre.code .k { color: var(--accent); }
+  pre.code .c { color: var(--muted); font-style: italic; }
+  pre.code .s { color: #F5C46B; }
+  pre.code .e { color: #F08A5D; }
+
+  /* lists */
+  ul.deck-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 72ch; }
+  ul.deck-list li {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(1.05rem, 1.65vw, 1.5rem);
+    line-height: 1.35;
+    letter-spacing: -.005em;
+    color: var(--cream);
+    padding-left: 32px;
+    position: relative;
+  }
+  ul.deck-list li::before { content: "—"; position: absolute; left: 0; top: .12em; color: var(--accent); }
+  ul.deck-list.tight li { font-size: clamp(.95rem, 1.35vw, 1.25rem); }
+  ul.deck-list .k { color: var(--accent); font-family: var(--mono); font-size: .82em; font-weight: 600; }
+  ul.deck-list .e { color: #F08A5D; font-family: var(--mono); font-size: .82em; font-weight: 600; }
+
+  /* title */
+  .title-slide .body { max-width: 1300px; gap: clamp(20px, 3vw, 40px); }
+  .title-slide h1.display { font-size: clamp(2.4rem, 5.8vw, 5.8rem); }
+  .title-slide .subtitle {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.15rem, 1.8vw, 1.8rem);
+    color: var(--cream-dim);
+    max-width: 64ch;
+    line-height: 1.38;
+    margin: 0;
+  }
+  .title-slide .speaker {
+    margin-top: clamp(12px, 2vw, 24px);
+    display: flex; align-items: center; gap: 14px;
+    color: var(--cream-dim);
+    font-size: .95rem;
+    letter-spacing: .04em;
+  }
+  .title-slide .speaker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .start-hint {
+    position: absolute;
+    bottom: clamp(28px, 4vw, 48px);
+    right: clamp(32px, 6vw, 120px);
+    color: var(--muted);
+    font-size: .78rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+
+  blockquote.pull {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-style: italic;
+    font-size: clamp(1.6rem, 2.6vw, 2.6rem);
+    line-height: 1.22;
+    letter-spacing: -.012em;
+    color: var(--cream);
+    max-width: 28ch;
+    border-left: 3px solid var(--accent);
+    padding-left: clamp(20px, 2.4vw, 36px);
+  }
+
+  .closing-links { display: grid; gap: 8px; font-family: var(--mono); font-size: clamp(.95rem, 1.3vw, 1.15rem); color: var(--cream); }
+  .closing-links span { color: var(--muted); }
+
+  .progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; background: rgba(255,255,255,.04); z-index: 5; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width .35s ease, background .35s ease; }
+
+  .help {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    color: var(--muted); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+    opacity: 0; transition: opacity .3s ease;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .help.show { opacity: .65; }
+
+  @media (max-width: 720px) {
+    .slide { padding: 28px 22px; }
+    .chrome-top { font-size: .68rem; }
+    .qa .row { grid-template-columns: 34px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+<div class="help" id="help">← →  navigate · f  fullscreen · esc  exit</div>
+
+<main class="deck" id="deck">
+
+<!-- 01 — TITLE -->
+<section class="slide title-slide is-active" data-mood-color="#6EE7E7">
+  <div class="chrome-top">
+    <span class="eyebrow">RubyConf India · Pune · 2026</span>
+  </div>
+  <div class="body">
+    <h1 class="display">Architecting a multi-tenant VPS platform for an <em>AI agent</em>.</h1>
+    <p class="subtitle">From a weekend experiment to my first paying customer — in Rails 8, on $4 servers, without Kubernetes.</p>
+    <div class="speaker"><span class="dot"></span><span>Sandip Parida · @princetechs</span></div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">01</span></div>
+  <div class="start-hint">Press → to begin</div>
+</section>
+
+<!-- 02 — WHAT YOU'LL LEARN -->
+<section class="slide" data-mood-color="#6EE7E7">
+  <div class="chrome-top">
+    <span class="eyebrow">What you'll walk away with</span>
+    <span class="mood">a promise</span>
+  </div>
+  <div class="body">
+    <h2 class="display">A real story. Real code. Real numbers.</h2>
+    <ul class="deck-list">
+      <li>How to give every user a private "server" — without K8s, without Swarm.</li>
+      <li>Every challenge I hit, in order. And exactly how I solved it.</li>
+      <li>How I went from idea to first paying customer in six weeks, in Rails 8.</li>
+      <li>The decisions that nearly killed the product. And the one that saved it.</li>
+    </ul>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">02</span></div>
+</section>
+
+<!-- 03 — HOOK -->
+<section class="slide" data-mood-color="#6EE7E7">
+  <div class="chrome-top">
+    <span class="eyebrow">How it started</span>
+    <span class="mood">curious</span>
+  </div>
+  <div class="body">
+    <h2 class="display">One evening, I saw something I couldn't unsee.</h2>
+    <p class="lede">I was scrolling. Emergent AI had launched a thing where every user got their own AI agent. Their own subdomain. Their own little corner of the cloud. I sat with my coffee. I thought — wait. <em>How are they doing this?</em></p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">03</span></div>
+</section>
+
+<!-- 04 — Q: under the hood -->
+<section class="slide" data-mood-color="#6EE7E7">
+  <div class="chrome-top">
+    <span class="eyebrow">First instinct</span>
+    <span class="mood">curious</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">What is actually happening when a user signs up?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Somewhere, a server spins up. A container starts. A subdomain points at it. The user gets what feels like a <em>private machine</em> running just for them.</p>
+          <p class="sub">Not a database row. Not a tenant flag. An actual isolated process they can SSH-like-attach to, with its own memory, its own CPU, its own URL.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">04</span></div>
+</section>
+
+<!-- 05 — AHA -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">The quiet realization</span>
+    <span class="mood">turning point</span>
+  </div>
+  <div class="body">
+    <h2 class="display">Wait — this is just a <em>VPS</em>.</h2>
+    <p class="lede">A Virtual Private Server. Four dollars a month. Boring technology. The "magic" is that <strong>one box can serve many people</strong> if you're a little clever about how you split it up. I'd written Rails for years. I'd done Docker for years. So why couldn't I just <em>build this</em>?</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">05</span></div>
+</section>
+
+<!-- 06 — FIRST EXPERIMENT -->
+<section class="slide" data-mood-color="#E85D5D">
+  <div class="chrome-top">
+    <span class="eyebrow">The weekend</span>
+    <span class="mood">building</span>
+  </div>
+  <div class="body">
+    <h2 class="display">I started with the smallest thing that could be real.</h2>
+    <p class="lede">One EC2 (<code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">c7i-flex.large</code>, 2 cores, 4 GB). One Docker container. One OpenClaw agent paired to my Telegram. One subdomain. It ran. I sat back. I smiled. And then a much bigger question started crawling into my head.</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">06</span></div>
+</section>
+
+<!-- 07 — THE PIVOT QUESTION -->
+<section class="slide" data-mood-color="#6EE7E7">
+  <div class="chrome-top">
+    <span class="eyebrow">The pivot</span>
+    <span class="mood">curious</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">What if anyone could ship an agent like this?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Not just OpenClaw. <em>Any</em> Dockerfile.</p>
+          <p class="sub">Bring your own image. Bring your own LLM key. Sign in, pay, and get a private subdomain for your bot. That became the product. I called it <strong>opensass</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">07</span></div>
+</section>
+
+<!-- 08 — DAY 1 BITES -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">Day 1 — what bit me</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <h2 class="display">Three things broke in the first six hours.</h2>
+    <ul class="deck-list tight">
+      <li>Rails forced SSL but had no cert — every form returned <span class="e">InvalidAuthenticityToken</span>. Fix: drop <span class="k">config.force_ssl</span> until certs land.</li>
+      <li>The agent couldn't run <span class="k">docker</span> — socket permission denied. Fix: <span class="k">usermod -aG docker</span> + <span class="k">chmod</span> the socket.</li>
+      <li>Wildcard SSL needed a DNS challenge — Let's Encrypt wouldn't issue without it. Fix: Cloudflare DNS API token.</li>
+    </ul>
+    <p class="lede">I wrote each one in a file called <code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">memory/day-01.md</code>. I knew they'd bite again. They always do.</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">08</span></div>
+</section>
+
+<!-- 09 — Q: scale -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">The first wall</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">So how do you scale this past two users?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">You don't. Not the obvious way.</p>
+          <p class="sub">A dedicated EC2 per user dies before customer #5. I needed a real architecture, not a weekend tutorial. So I sat down to think.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">09</span></div>
+</section>
+
+<!-- 10 — HYBRID ARCHITECTURE -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">The hybrid plan</span>
+    <span class="mood">turning point</span>
+  </div>
+  <div class="body">
+    <h2 class="display">One server for me. <em>Many</em> servers for them.</h2>
+    <p class="lede">My personal stuff — my own OpenClaw, my landing page, my analytics — lives on one quiet box. Paying users live on a separate fleet of cheap workers. The fleet grows and shrinks with demand. No idle capacity. No Kubernetes. No regrets.</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">10</span></div>
+</section>
+
+<!-- 11 — Q: which user → which worker -->
+<section class="slide" data-mood-color="#6EE7E7">
+  <div class="chrome-top">
+    <span class="eyebrow">The placement question</span>
+    <span class="mood">curious</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Which user lands on which worker?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Best-fit bin-packing.</p>
+          <p class="sub">Find the worker with the <em>tightest</em> leftover space that still fits this container, and put it there. Greedy, dumb, and good enough. Capacity stays full. Idle boxes get terminated.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">11</span></div>
+</section>
+
+<!-- 12 — Q: concurrency -->
+<section class="slide" data-mood-color="#E85D5D">
+  <div class="chrome-top">
+    <span class="eyebrow">The concurrency question</span>
+    <span class="mood">building</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Two webhooks arrive at the same time. How do you not double-book a worker?</p></div>
+      <div class="row answer"><div class="marker">A.</div><p class="text">Postgres <em>FOR UPDATE SKIP LOCKED</em>. Boring. Reliable. The whole scheduler fits on one screen.</p></div>
+    </div>
+<pre class="code"><span class="c"># app/services/workers/placement_scheduler.rb</span>
+worker = WorkerNode.ready
+  .where(<span class="s">"total_memory_mb - allocated_memory_mb >= ?"</span>, required_memory)
+  .order(Arel.sql(<span class="s">"(total_memory_mb - allocated_memory_mb) ASC"</span>))
+  .lock(<span class="s">"FOR UPDATE SKIP LOCKED"</span>)
+  .first
+
+<span class="c"># Webhook A locks worker-3. Webhook B skips it and picks worker-7.</span>
+<span class="c"># No collisions. No race. No Redis.</span></pre>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">12</span></div>
+</section>
+
+<!-- 13 — Q: subdomain routing -->
+<section class="slide" data-mood-color="#E85D5D">
+  <div class="chrome-top">
+    <span class="eyebrow">The routing question</span>
+    <span class="mood">building</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">How does <code style="font-family:var(--mono);font-size:.85em;color:var(--accent);">mybot.opensass.dev</code> reach the right container on the right worker?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Wildcard SSL plus a Nginx <em>map</em> directive.</p>
+          <p class="sub">Rails writes a generated file <code style="font-family:var(--mono);font-size:.85em;color:var(--accent);">tenant-ports.conf</code> every time a container is provisioned. Nginx reloads. The subdomain now points at <code style="font-family:var(--mono);font-size:.85em;color:var(--accent);">worker_ip:port</code>. No ingress controller. No DNS dance per tenant.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">13</span></div>
+</section>
+
+<!-- 14 — Q: cold start problem -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">The next wall</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">But provisioning a new EC2 takes <em>three to five minutes</em>.</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Nobody waits that long.</p>
+          <p class="sub">They close the tab. The architecture works on paper, loses on first impression. I needed a trick.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">14</span></div>
+</section>
+
+<!-- 15 — WARM POOL -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">The trick</span>
+    <span class="mood">momentum</span>
+  </div>
+  <div class="body">
+    <h2 class="display">Warm them <em>before</em> they ask.</h2>
+    <p class="lede">The moment a user lands on the "Create Project" page — before they even click checkout — an <code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">IntentDetectionJob</code> fires. A stopped EC2 in the warm pool boots in the background. By the time payment clears, the server is ready.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="number">3–5 min<small> → 60 sec</small></div><div class="label">Cold provision → warm provision. The first time it worked, I laughed.</div></div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">15</span></div>
+</section>
+
+<!-- 16 — Q: double EC2 bug -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">A bug nobody saw coming</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Why is my AWS bill <em>doubling</em>?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Every warm-up was triggering a cold-up.</p>
+          <p class="sub"><code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">IntentDetectionJob</code> claimed a warm instance, which fired <code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">WarmPoolReplenishJob</code>, which launched a brand-new EC2 to replace it. <strong>Every. Single. Time.</strong> Even when the user closed the tab.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">16</span></div>
+</section>
+
+<!-- 17 — THE FIX -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">The fix</span>
+    <span class="mood">momentum</span>
+  </div>
+  <div class="body">
+    <h2 class="display">One line moved. Bill stopped doubling.</h2>
+    <p class="lede">Replenishment used to fire on <em>claim</em>. I moved it to <em>after_deploy</em>. Now the flow is: claim → deploy → verify → <em>then</em> replenish. If the user never completes, no orphan EC2 ever starts.</p>
+<pre class="code"><span class="c"># before</span>
+<span class="k">def</span> claim_warm_instance!
+  node = WorkerNode.warm_stopped.first
+  node&.update!(state: <span class="s">:starting</span>)
+  WarmPoolReplenishJob.perform_later  <span class="c"># ← runs every claim, even failures</span>
+  node
+<span class="k">end</span>
+
+<span class="c"># after</span>
+<span class="k">def</span> after_deploy(node)
+  node.update!(state: <span class="s">:ready</span>)
+  WarmPoolReplenishJob.perform_later  <span class="c"># ← only after a real customer lands</span>
+<span class="k">end</span></pre>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">17</span></div>
+</section>
+
+<!-- 18 — Q: still slow -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">Cold start, round two</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Cold provision is still <em>three minutes</em> when the warm pool is empty. Why?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Every fresh EC2 was reinstalling everything.</p>
+          <p class="sub">Install Docker. Pull the OpenClaw image (~1.5 GB). Configure. <em>Every time.</em> Of course it was slow.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">18</span></div>
+</section>
+
+<!-- 19 — PRE-BAKED AMI -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">Bake the oven</span>
+    <span class="mood">momentum</span>
+  </div>
+  <div class="body">
+    <h2 class="display">Snapshot it once. Boot it forever.</h2>
+    <p class="lede">I launched a fresh instance, installed Docker, pulled the image, and snapshot-froze it as <code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">ami-0bf1efcacdd44ac34</code>. Now <code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">NodeProvisioner</code> detects pre-baked layers and skips installation entirely.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="number">3–5 min<small> → 90 sec</small></div><div class="label">Cold provision after the AMI bake.</div></div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">19</span></div>
+</section>
+
+<!-- 20 — Q: AWS cost -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">The bill</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Is any of this profitable yet?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Not on AWS. Not even close.</p>
+          <p class="sub">The bill kept creeping. My margin kept shrinking. I needed a cloud that wasn't trying to sell me a hundred services I'd never use.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">20</span></div>
+</section>
+
+<!-- 21 — HETZNER -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">Enter Hetzner</span>
+    <span class="mood">momentum</span>
+  </div>
+  <div class="body">
+    <h2 class="display">€3.99 a month. <em>Four</em> gigs of RAM.</h2>
+    <div class="stat-row">
+      <div class="stat"><div class="number">2<small> tenants / box</small></div><div class="label">Standard plan on a CX22.</div></div>
+      <div class="stat"><div class="number">€4<small> / month</small></div><div class="label">Per worker. All-in.</div></div>
+      <div class="stat"><div class="number">96%<small> margin</small></div><div class="label">After fees, at the $49 plan.</div></div>
+    </div>
+    <p class="lede">Hetzner became the workhorse. AWS stayed as the backup. The math finally worked.</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">21</span></div>
+</section>
+
+<!-- 22 — Q: multi-cloud -->
+<section class="slide" data-mood-color="#E85D5D">
+  <div class="chrome-top">
+    <span class="eyebrow">The portability question</span>
+    <span class="mood">building</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">How do you support two clouds without leaking either one into the scheduler?</p></div>
+      <div class="row answer"><div class="marker">A.</div><p class="text">A small Adapter. A Factory. The scheduler never knows the difference.</p></div>
+    </div>
+<pre class="code"><span class="c"># app/services/cloud/provider_factory.rb</span>
+<span class="k">class</span> Cloud::ProviderFactory
+  <span class="k">def</span> self.for(name)
+    <span class="k">case</span> name
+    <span class="k">when</span> <span class="s">"aws"</span>     <span class="k">then</span> Cloud::AWS.new
+    <span class="k">when</span> <span class="s">"hetzner"</span> <span class="k">then</span> Cloud::Hetzner.new
+    <span class="k">else</span> raise <span class="s">"unknown provider: #{name}"</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c"># Add DigitalOcean tomorrow. Nothing else in the codebase moves.</span></pre>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">22</span></div>
+</section>
+
+<!-- 23 — Q: where could I be hacked -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">The audit</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Where could a stranger hack me right now?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Command injection. <em>Critical.</em></p>
+          <p class="sub">User-controlled project names were being concatenated into shell commands inside <code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">ContainerProvisionJob</code> and <code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">ContainersController</code>. A project called <code style="font-family:var(--mono);color:var(--accent);font-size:.85em;">mybot; rm -rf /</code> would do exactly what you think.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">23</span></div>
+</section>
+
+<!-- 24 — THE FIX (SafeDeployer) -->
+<section class="slide" data-mood-color="#E85D5D">
+  <div class="chrome-top">
+    <span class="eyebrow">The fix — and the rest of the audit</span>
+    <span class="mood">building</span>
+  </div>
+  <div class="body">
+    <h2 class="display">SafeDeployer. And four other landmines.</h2>
+    <ul class="deck-list tight">
+      <li>All shell calls now use array-form <span class="k">Process.spawn(["docker", "run", ...])</span>. No string interpolation, ever.</li>
+      <li>ActiveAdmin ransackable lists no longer expose encrypted columns. Search-by-cipher was a real thing.</li>
+      <li>Strict <span class="k">strong_parameters</span> on every controller. No mass assignment.</li>
+      <li>Webchat <span class="k">off by default</span>. Container exposure is opt-in, not opt-out.</li>
+      <li><span class="k">allowFrom: []</span> instead of <span class="k">["*"]</span>. Every Telegram user goes through pairing approval.</li>
+    </ul>
+    <p class="lede">120 tests passing after. 4 critical fixes shipped in one commit.</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">24</span></div>
+</section>
+
+<!-- 25 — Q: payment -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">First payment attempt</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Okay — can I actually charge for this?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">I tried Dodo Payments. The reply: <em>"We can't verify your deployment server."</em></p>
+          <p class="sub">Rejected. I sat with that one for a while. You build a product. You build the platform. And then someone won't let you take money for it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">25</span></div>
+</section>
+
+<!-- 26 — CREEM YES -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">Day 7</span>
+    <span class="mood">happy</span>
+  </div>
+  <div class="body">
+    <h2 class="display">Then the email arrived.</h2>
+    <blockquote class="pull">"Your Creem.io account has been approved."</blockquote>
+    <p class="lede">Stripe-style checkout. Webhooks. Real refunds. Same evening, my first Hetzner production deploy went live. End-to-end tests went green. For the first time, this wasn't a side project anymore.</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">26</span></div>
+</section>
+
+<!-- 27 — Q: nobody knows -->
+<section class="slide" data-mood-color="#E85D5D">
+  <div class="chrome-top">
+    <span class="eyebrow">Now the harder part</span>
+    <span class="mood">building</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">I have a product. Nobody knows. How do I market it without a team?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">I built the marketer.</p>
+          <p class="sub">A <strong>social-blog skill</strong> that drafts a daily post. A <strong>Buffer integration</strong> that schedules it. A <strong>Telegram bot</strong> that pings me on every webhook and every error. The agent I built to serve customers also started serving <em>me</em>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">27</span></div>
+</section>
+
+<!-- 28 — Q: Reddit blocks -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">The internet pushes back</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Reddit blocks datacenter IPs. X blocks headless browsers. Product Hunt distrusts the server geography.</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">Tailscale exit node.</p>
+          <p class="sub">My server's outbound traffic routes through <em>my phone</em> in India. Different IP. Different geography. Different rules. Off by default, on when I need to post.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">28</span></div>
+</section>
+
+<!-- 29 — NIGHT SCHOOL -->
+<section class="slide" data-mood-color="#6EE7E7">
+  <div class="chrome-top">
+    <span class="eyebrow">4 AM UTC</span>
+    <span class="mood">curious</span>
+  </div>
+  <div class="body">
+    <h2 class="display">The agent goes to <em>school</em> at night.</h2>
+    <p class="lede">While I sleep, the agent reads. It opens its own blocker list, researches each one, tries solutions in a sandbox. By the time I wake up, there's a written report waiting: <em>here's what I tried, here's what worked, here's what I still need from you.</em></p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">29</span></div>
+</section>
+
+<!-- 30 — Q: what Night School solved -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">One session</span>
+    <span class="mood">momentum</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">So — what did Night School actually solve, in one night?</p></div>
+      <div class="row answer"><div class="marker">A.</div><p class="text">Six blockers. While I slept.</p></div>
+    </div>
+    <ul class="deck-list tight">
+      <li>No SMTP service → <span class="k">Resend.com</span> (3K emails / month, free).</li>
+      <li>No search API → <span class="k">Perplexity</span> via OpenRouter.</li>
+      <li>Reddit blocks EC2 → <span class="k">Reddit API</span> is free at 100 queries / min.</li>
+      <li>X blocks headless browser → <span class="k">Buffer GraphQL API</span> (no browser).</li>
+      <li>Vaultwarden encryption — opaque → <span class="k">bw CLI</span> handles it natively.</li>
+      <li>OpenClaw version lag → <span class="k">2026.2.17</span> has 1M context. Upgrade queued.</li>
+    </ul>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">30</span></div>
+</section>
+
+<!-- 31 — ANTHROPIC EARTHQUAKE -->
+<section class="slide" data-mood-color="#F08A5D">
+  <div class="chrome-top">
+    <span class="eyebrow">Day 10</span>
+    <span class="mood">plot twist</span>
+  </div>
+  <div class="body">
+    <h2 class="display">Then the ground shifted.</h2>
+    <p class="lede">Anthropic banned Claude subscriptions inside AI agents. The whole community had been using Claude through OpenClaw to build... more agents. Anthropic said no. Andrew Warner's tweet hit <strong>624K views</strong> in a day. Twitter caught fire.</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">31</span></div>
+</section>
+
+<!-- 32 — PIVOT IN 17 MIN -->
+<section class="slide" data-mood-color="#F08A5D">
+  <div class="chrome-top">
+    <span class="eyebrow">The pivot</span>
+    <span class="mood">plot twist</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">What do you do when the model you built on disappears?</p></div>
+      <div class="row answer"><div class="marker">A.</div><p class="text">You ship faster than the panic does.</p></div>
+    </div>
+    <ul class="deck-list tight">
+      <li>Blog post — <em>"Why I'm switching to OpenAI"</em> — live that afternoon.</li>
+      <li><strong>KeyMux</strong> — an OpenAI-compatible proxy with round-robin / failover / least-used — TypeScript + Hono, <em>17 minutes flat</em>. 21 tests passing. 31.8 KB build.</li>
+      <li>Product Hunt launch the same week. <em>1mins.in</em> listed as "build your own AI agent."</li>
+    </ul>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">32</span></div>
+</section>
+
+<!-- 33 — Q: did anyone pay -->
+<section class="slide" data-mood-color="#D098B0">
+  <div class="chrome-top">
+    <span class="eyebrow">After all that —</span>
+    <span class="mood">setback</span>
+  </div>
+  <div class="body">
+    <div class="qa">
+      <div class="row"><div class="marker">Q.</div><p class="text">Did anyone actually pay?</p></div>
+      <div class="row answer"><div class="marker">A.</div>
+        <div>
+          <p class="text">The dashboard sat at zero.</p>
+          <p class="sub">AWS bill kept ticking. Stripe still wouldn't let me in. After eight days of staring at the empty page, I shut the platform down. I told myself I'd come back to it later. I think I half-believed it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">33</span></div>
+</section>
+
+<!-- 34 — THE TWIST -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">Seven days later</span>
+    <span class="mood">happy</span>
+  </div>
+  <div class="body">
+    <h2 class="display">I opened Creem out of habit.</h2>
+    <div class="stat-row">
+      <div class="stat"><div class="number">$4.00</div><div class="label">Subscription · 7-day trial</div></div>
+      <div class="stat"><div class="number">$3.50</div><div class="label">Net, after fees.</div></div>
+      <div class="stat"><div class="number">🇧🇷</div><div class="label">From Brazil. A stranger across the planet.</div></div>
+    </div>
+    <p class="lede">I sat staring at that dashboard for a full minute. Not for the money. For what it proved: <em>someone, somewhere, looked at this and trusted it with their card.</em></p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">34</span></div>
+</section>
+
+<!-- 35 — THE HONEST ENDING -->
+<section class="slide" data-mood-color="#7A7388">
+  <div class="chrome-top">
+    <span class="eyebrow">The honest ending</span>
+    <span class="mood">reflection</span>
+  </div>
+  <div class="body">
+    <h2 class="display">And then I shut it down again. On purpose.</h2>
+    <ul class="deck-list tight">
+      <li>The AI inference bill was spiraling — single users burning through tokens fast.</li>
+      <li>Stripe was still nowhere — Creem was a stopgap, not a platform.</li>
+      <li>OpenClaw had a class of <em>prompt-injection</em> risks I wasn't ready to point at strangers.</li>
+    </ul>
+    <p class="lede">Knowing when <em>not</em> to keep shipping is also a skill. I'm spending the pause studying prompt security and writing a playbook. The code stays public. The product comes back when I can defend it.</p>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">35</span></div>
+</section>
+
+<!-- 36 — TAKEAWAYS -->
+<section class="slide" data-mood-color="#6EE7E7">
+  <div class="chrome-top">
+    <span class="eyebrow">What to take home</span>
+    <span class="mood">closing</span>
+  </div>
+  <div class="body">
+    <h2 class="display">The architecture wasn't the hard part.</h2>
+    <ul class="deck-list">
+      <li>Vibe-coding gets you to a prototype. <em>Shipping</em> is everything that comes after.</li>
+      <li>Postgres can be your scheduler. Hetzner can be your cloud. Rails can be your whole stack.</li>
+      <li>Marketing is engineering. And so is knowing when to stop.</li>
+    </ul>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">36</span></div>
+</section>
+
+<!-- 37 — THANK YOU -->
+<section class="slide" data-mood-color="#F5C46B">
+  <div class="chrome-top">
+    <span class="eyebrow">The end</span>
+    <span class="mood">thank you</span>
+  </div>
+  <div class="body">
+    <h2 class="display">Thank you, RubyConf.</h2>
+    <p class="lede">All the code, the journal, the war stories — open source. Fork it, break it, ship something better than I did.</p>
+    <div class="closing-links">
+      <div><span>repo &nbsp;&nbsp;&nbsp;·</span> &nbsp;github.com/princetechs/opensass</div>
+      <div><span>journal ·</span> &nbsp;github.com/princetechs/devsanagent</div>
+      <div><span>me &nbsp;&nbsp;&nbsp;&nbsp;·</span> &nbsp;@princetechs</div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span></span><span class="counter">37</span></div>
+</section>
+
+</main>
+
+<script>
+  (function () {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+    const progress = document.getElementById('progressFill');
+    const help = document.getElementById('help');
+    let i = 0;
+
+    function applyMood(idx) {
+      const color = slides[idx].dataset.moodColor || '#6EE7E7';
+      const root = document.documentElement;
+      root.style.setProperty('--accent', color);
+      const hex = color.replace('#', '');
+      const r = parseInt(hex.substring(0, 2), 16);
+      const g = parseInt(hex.substring(2, 4), 16);
+      const b = parseInt(hex.substring(4, 6), 16);
+      root.style.setProperty('--accent-soft', `rgba(${r},${g},${b},.14)`);
+    }
+
+    function show(idx) {
+      idx = Math.max(0, Math.min(total - 1, idx));
+      slides[i].classList.remove('is-active');
+      i = idx;
+      slides[i].classList.add('is-active');
+      applyMood(i);
+      progress.style.width = `${((i + 1) / total) * 100}%`;
+      progress.style.background = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      const hint = document.querySelector('.start-hint');
+      if (hint && i > 0) hint.style.display = 'none';
+    }
+
+    function next() { show(i + 1); }
+    function prev() { show(i - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') { show(0); }
+      else if (e.key === 'End') { show(total - 1); }
+      else if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      } else if (e.key === '?') {
+        help.classList.toggle('show');
+      }
+    });
+
+    document.getElementById('deck').addEventListener('click', (e) => {
+      const w = window.innerWidth;
+      if (e.clientX > w * 0.55) next();
+      else if (e.clientX < w * 0.45) prev();
+    });
+
+    setTimeout(() => { help.classList.add('show'); setTimeout(() => help.classList.remove('show'), 3000); }, 500);
+
+    applyMood(0);
+    progress.style.width = `${(1 / total) * 100}%`;
+  })();
+</script>
+
+</body>
+</html>

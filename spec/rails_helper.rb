@@ -25,6 +25,7 @@ RSpec.configure do |config|
 
   # FactoryBot methods
   config.include FactoryBot::Syntax::Methods
+  config.include Rails.application.routes.url_helpers, type: :request
 end
 
 Shoulda::Matchers.configure do |config|
@@ -33,4 +34,3 @@ Shoulda::Matchers.configure do |config|
     with.library :rails
   end
 end
-

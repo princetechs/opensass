@@ -21,7 +21,7 @@
     
       <div>
         <%= form.label :provider %>
-        <%= form.select :provider, LlmConfig.providers.keys.map { |p| [p.titleize, p] }, {}, { class: "form-select" } %>
+        <%= form.select :provider, LlmConfig.providers.map { |p| [p.titleize, p] }, {}, { class: "form-select" } %>
       </div>
     
       <div>

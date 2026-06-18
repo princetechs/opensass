@@ -120,34 +120,19 @@ RSpec.describe "Task 023: User-Level API Keys", type: :task do
     end
   end
 
-  describe "Containers::Provisioner with user" do
+  describe "Containers::ConfigBuilder with user" do
     let(:user) { create(:user) }
     let(:project) { create(:project) }
-    let(:client) { instance_double(Docker::Client) }
 
     before do
-      allow(Docker::Client).to receive(:instance).and_return(client)
-      allow(client).to receive(:image_exists?).and_return(true)
-      allow(client).to receive(:create_container).and_return(double(id: "container-123"))
-
-      # Allow file operations
-      allow(FileUtils).to receive(:mkdir_p)
-      allow(FileUtils).to receive(:chmod)
-      allow(File).to receive(:write)
-
       UserApiKey.create!(user: user, provider: "openai", api_key: "user-openai-key")
     end
 
-    it "mounts the config file" do
-      expect(Containers::ConfigBuilder).to receive(:call).with(project: project, user: user).and_call_original
+    it "builds config with the user's provider API key" do
+      result = Containers::ConfigBuilder.call(project: project, user: user)
+      config = JSON.parse(result[:config_json])
 
-      Containers::Provisioner.call(project: project, user: user)
-
-      expect(client).to have_received(:create_container) do |args|
-        binds = args[:binds]
-        expect(binds.first).to include("openclaw.json")
-        expect(binds.first).to end_with(":/tmp/openclaw_config.json")
-      end
+      expect(config.dig("env", "OPENAI_API_KEY")).to eq("user-openai-key")
     end
   end
 end

@@ -2,12 +2,13 @@
 
 module Containers
   class SafeDeployer < BaseService
-    def initialize(project:, user:, worker_node:, plan:)
+    def initialize(project:, user:, worker_node:, plan:, auto_start: true)
       super()
       @project = project
       @user = user
       @worker_node = worker_node
       @plan = plan
+      @auto_start = auto_start
     end
 
     private
@@ -40,6 +41,8 @@ module Containers
       add_error("User not found") unless @user
       add_error("Worker node not found") unless @worker_node
       add_error("Invalid plan") unless %w[pass standard pro].include?(@plan)
+      add_error("Project already has a container") if @project&.container.present?
+      add_error("Project is not pending") if @project && !@project.pending? && !@project.provisioning?
       raise ActiveRecord::Rollback if errors.any?
     end
 
@@ -64,11 +67,8 @@ module Containers
       docker_client = Docker::Client.instance
       
       # Remove existing container if any
-      begin
-        existing_container = docker_client.find_container(@container_name)
+      if docker_client.container_exists?(@container_name)
         docker_client.remove(@container_name, force: true)
-      rescue Docker::DockerError => e
-        Rails.logger.debug("No existing container to remove: #{e.message}")
       end
 
       # Ensure image exists
@@ -89,12 +89,12 @@ module Containers
         binds: ["#{@container_name}-data:/home/node/.openclaw"]
       )
 
-      # Start container
-      docker_client.start(container.id)
       @docker_id = container.id[0..11]
 
-      # Configure container
-      configure_local_container(container.id)
+      if @auto_start
+        docker_client.start(container.id)
+        configure_local_container(container.id)
+      end
       
       Rails.logger.info("[SafeDeployer] Local container #{@container_name} deployed successfully")
     end
@@ -244,8 +244,8 @@ module Containers
         port: @port,
         memory_mb: @memory_mb,
         cpus: @cpus,
-        status: "running",
-        started_at: Time.current
+        status: @auto_start ? "running" : "created",
+        started_at: (@auto_start ? Time.current : nil)
       )
     end
 
@@ -263,7 +263,8 @@ module Containers
     end
 
     def update_project_status
-      @project.start! if @project.may_start?
+      @project.provision! if @project.may_provision?
+      @project.start! if @auto_start && @project.may_start?
       Containers::NginxUpdater.call
     end
 

@@ -49,15 +49,15 @@ module Containers
       docker_id = @container.docker_id
       project = @container.project
 
-      system("docker stop #{docker_id} 2>/dev/null")
-      system("docker rm -f #{docker_id} 2>/dev/null")
+      Docker::Client.instance.stop(docker_id, timeout: 10) if @container.running?
+      @container.stop! if @container.running? && @container.may_stop?
+      Docker::Client.instance.remove(docker_id, force: @force)
 
       # Also try finding by name pattern
       names = `docker ps -a --format "{{.Names}}" 2>/dev/null`.strip.split("\n")
       pattern = /openclaw-.*-#{project.id}$/
       names.select { |n| n.match?(pattern) }.each do |name|
-        system("docker stop #{name} 2>/dev/null")
-        system("docker rm -f #{name} 2>/dev/null")
+        Docker::Client.instance.remove(name, force: true)
       end
 
       config_path = "/tmp/openclaw-configs/#{container_name_for(project)}.json"

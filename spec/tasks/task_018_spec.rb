@@ -36,7 +36,8 @@ RSpec.describe "Task 018: Integration Tests", type: :request do
       expect(response.body).to include("Integration Project")
       
       # 2. Check Container Provisioning
-      # Execute the job manually since we are in test env
+      # Simulate payment completion, then execute the job manually since we are in test env
+      project.mark_paid! if project.may_mark_paid?
       ContainerProvisionJob.perform_now(project.id)
       project.reload
       

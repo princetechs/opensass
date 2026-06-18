@@ -36,8 +36,7 @@ module Containers
 
     def stop_local_container
       name = find_local_container_name
-      result = `docker stop #{Shellwords.escape(name)} 2>&1`.strip
-      Rails.logger.warn("[Stopper] Stop failed: #{result}") unless $?.success?
+      Docker::Client.instance.stop(name, timeout: 10)
       @container.stop!
     end
 

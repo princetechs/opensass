@@ -16,6 +16,14 @@ module Opensass
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    if ENV["RAILS_ENV"] == "test"
+      config.credentials.content_path = Rails.root.join("config/credentials/test.yml.enc")
+      config.credentials.key_path = Rails.root.join("config/credentials/test.key")
+      config.active_record.encryption.primary_key = "test_primary_key_12345678901234"
+      config.active_record.encryption.deterministic_key = "test_deterministic_key_12345678"
+      config.active_record.encryption.key_derivation_salt = "test_key_derivation_salt_123456"
+    end
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

@@ -41,20 +41,8 @@ module Api
       end
 
       def logs
-        worker = @container.worker_node
-        tail = params[:tail] || 100
-
-        if worker&.local? || worker.nil?
-          log_output = `docker logs #{Shellwords.escape(@container.docker_id)} --tail #{tail.to_i} 2>&1`
-        else
-          require "net/ssh"
-          log_output = Net::SSH.start(worker.public_ip, worker.ssh_user,
-            key_data: [worker.ssh_private_key], timeout: 10, verify_host_key: :never) do |ssh|
-            ssh.exec!("sudo docker logs #{Shellwords.escape(@container.docker_id)} --tail #{tail.to_i} 2>&1")
-          end
-        end
-
-        render json: { logs: log_output.to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "") }
+        result = Containers::LogsFetcher.call(container: @container)
+        render json: { logs: result.data.to_s }
       rescue StandardError => e
         render json: { error: e.message }, status: :service_unavailable
       end

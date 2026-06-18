@@ -101,6 +101,10 @@ RSpec.describe "Task 035: Replace Polar with Creem" do
       allow(ENV).to receive(:fetch).with("CREEM_WEBHOOK_SECRET", anything).and_return("")
     end
 
+    after do
+      Rails.application.reload_routes!
+    end
+
     let(:user) { create(:user) }
     let(:tenant) { user.tenants.first || create(:tenant) }
     let(:project) { create(:project, tenant: tenant, created_by: user, status: "pending_payment") }

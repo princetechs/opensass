@@ -5,7 +5,12 @@ RSpec.describe Post, type: :model do
     subject { Post.new(title: "Test", slug: "test", body: "Body") }
     
     it { should validate_presence_of(:title) }
-    it { should validate_presence_of(:slug) }
+      it "requires a slug when one cannot be generated" do
+        post = described_class.new(title: nil, slug: nil, body: "Body")
+
+        expect(post).not_to be_valid
+        expect(post.errors[:slug]).to include("can't be blank")
+      end
     it { should validate_presence_of(:body) }
     it { should validate_uniqueness_of(:slug) }
     it { should validate_length_of(:meta_description).is_at_most(160) }

@@ -15,6 +15,7 @@ Devise.setup do |config|
   # Devise will use the `secret_key_base` as its `secret_key`
   # by default. You can change it below and use your own secret key.
   # config.secret_key = '941cc5a79cedd606dcd721559561f2c7615f6c7da7535d525cf8a8a6c19046e37c9543c269093a7ea3dcdae413fed11a47a614b7d55d9037000dec1a93275951'
+  config.secret_key = "test-devise-secret-key" if Rails.env.test?
 
   # ==> Controller configuration
   # Configure the parent class to the devise controllers.

@@ -2,10 +2,30 @@
 
 module DockerMockHelpers
   def mock_docker_client
+    ensure_local_worker_node
+
     client = instance_double(Docker::Client)
     allow(Docker::Client).to receive(:instance).and_return(client)
     allow(client).to receive(:healthy?).and_return(true)
     client
+  end
+
+  def ensure_local_worker_node
+    return unless defined?(WorkerNode)
+
+    WorkerNode.find_or_create_by!(instance_id: "local-manager") do |worker|
+      worker.public_ip = "127.0.0.1"
+      worker.status = "ready"
+      worker.instance_type = "local"
+      worker.region = "local"
+      worker.total_memory_mb = 8192
+      worker.allocated_memory_mb = 0
+      worker.total_cpus = 4.0
+      worker.allocated_cpus = 0.0
+      worker.max_containers = 10
+      worker.container_count = 0
+      worker.launched_at = Time.current
+    end
   end
 
   def stub_container_create(client, container_id: nil)
