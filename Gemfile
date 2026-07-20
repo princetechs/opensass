@@ -121,4 +121,4 @@ end
 
 gem "letter_opener_web", "~> 3.0", group: :development
 
-gem "tailwindcss-rails", "~> 4.4"
+gem "tailwindcss-rails", "~> 4.6"
